@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>翻前範圍圖｜Ian</title>
+<style>
+  :root{--bg:#f4f6f5;--card:#fff;--ink:#16231f;--sub:#5b6b66;--line:#dde4e1;--accent:#0f6e63;
+        --raise:#d9534f;--call:#3a9b6b;--fold:#e4e8e6;--na:#fff;--cellink:#fff}
+  @media (prefers-color-scheme:dark){:root{--bg:#101716;--card:#18221f;--ink:#e8efec;--sub:#9db0aa;--line:#2a3834;--accent:#4fc3b0;
+        --raise:#c9453f;--call:#2f8a5c;--fold:#2a3532;--na:#141c1a}}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);line-height:1.7;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 14px 48px}
+  a{color:var(--accent)}
+  .back{display:inline-block;padding:20px 0;text-decoration:none}
+  h1{font-size:1.8rem;margin-bottom:6px}
+  .lead,.desc,.note{color:var(--sub)}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0;font-size:.9rem}
+  .legend i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:5px;vertical-align:-2px;border:1px solid var(--line)}
+  nav{margin:12px 0 20px}
+  nav a{display:inline-block;margin:0 14px 6px 0;text-decoration:none}
+  details{border-top:1px solid var(--line);padding:6px 0}
+  summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10px 0}
+  summary .n{font-weight:400;color:var(--sub);font-size:.85rem;margin-left:8px}
+  .desc{margin-bottom:12px;font-size:.92rem}
+  .charts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+  figure{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+  figcaption{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.88rem;margin-bottom:8px}
+  figcaption span{color:var(--sub)}
+  .grid{display:grid;grid-template-columns:repeat(13,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+  .grid div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(7px,1.9vw,10px);font-weight:600;letter-spacing:-.03em}
+  .r{background:var(--raise);color:#fff}.c{background:var(--call);color:#fff}
+  .f{background:var(--fold);color:var(--sub)}.n{background:var(--na);color:var(--line)}
+  .note{font-size:.85rem;margin-top:32px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="poker.html">← 回撲克學習</a>
+<h1>翻前範圍圖</h1>
+<p class="lead">6 人現金桌、100bb。每張圖左上到右下的斜線是對子，右上半是同花（s），左下半是不同花（o）。不同位置用同一張表時合併成一張。</p>
+<div class="legend"><span><i style="background:var(--raise)"></i>加注</span><span><i style="background:var(--call)"></i>跟注</span><span><i style="background:var(--fold)"></i>棄牌</span><span><i style="background:var(--na)"></i>不會遇到</span></div>
+<nav><a href="#g0">開池（前面沒人進池）（5）</a><a href="#g1">面對別人開池（12）</a><a href="#g2">面對大尺寸開池（2.5bb 以上）（4）</a><a href="#g3">開池後被 3-bet（12）</a><a href="#g4">擠壓（有人開池、又有人跟注）（2）</a><a href="#g5">3-bet 後被 4-bet（13）</a></nav>
+<details id="g0" open><summary>開池（前面沒人進池）<span class="n">5 張</span></summary><p class="desc">紅色＝加注開池，灰色＝棄牌。開 2bb。</p><div class="charts">
+<figure><figcaption><b>UTG 開池</b><span>開池 20%</span></figcaption><div class="grid" data-r="rrrrrrrrrrrrrrrrrrrrrrffffrrrrrrfffffffrrrrrrfffffffrrffrrffffffffffffrrffffffffffffrfffffffffffffrfffffffffffffrfffffffffffffrfffffffffffffrffffffffffffffffffffffffffff"></div></figure>
+<figure><figcaption><b>MP 開池</b><span>開池 26%</span></figcaption><div class="grid" data-r="rrrrrrrrrrrrrrrrrrrrrrrfffrrrrrrrffffffrrrrrrrffffffrrrrrrrffffffrffffrrrfffffffffffrrffffffffffffrrffffffffffffrrffffffffffffrfffffffffffffrfffffffffffffrffffffffffffff"></div></figure>
+<figure><figcaption><b>CO 開池</b><span>開池 38%</span></figcaption><div class="grid" data-r="rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrfffrrrrrrrrfffffrrrrrrrrfffffrrrrrrrrfffffrfffffrrrffffrffffffrrrfffrfffffffrrfffrffffffffrrffrfffffffffrfffffffffffffrfffffffffffffr"></div></figure>
+<figure><figcaption><b>BTN 開池</b><span>開池 67%</span></figcaption><div class="grid" data-r="rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrfffrrrrrrrrrrfffffrrrrrrrffffffffrrrrrfffffffffrrrfffffffffffr"></div></figure>
+<figure><figcaption><b>小盲 開池</b><span>開池 86%</span></figcaption><div class="grid" data-r="rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrffrrrrrrrrrrffffrrfrrrrrrffffffffr"></div></figure>
+</div></details>
+<details id="g1"><summary>面對別人開池<span class="n">12 張</span></summary><p class="desc">紅色＝3-bet，綠色＝跟注，灰色＝棄。對手開 2–2.2bb。</p><div class="charts">
+<figure><figcaption><b>MP 面對 UTG 開池</b><span>3-bet 6%</span></figcaption><div class="grid" data-r="rrrrrffffffffrrrrfffffffffrfrfffffffffffffrfffffffffffffrffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"></div></figure>
+<figure><figcaption><b>CO 面對 UTG 開池、CO 面對 MP 開池、BTN 面對 UTG 開池</b><span>3-bet 7%</span></figcaption><div class="grid" data-r="rrrrrffffffffrrrrrffffffffrfrrffffffffffffrfffffffffffffrfffffffffffffrffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"></div></figure>
+<figure><figcaption><b>BTN 面對 MP 開池</b><span>3-bet 8%</span></figcaption><div class="grid" data-r="rrrrrffffffffrrrrrffffffffrfrrrfffffffffffrrffffffffffffrfffffffffffffrfffffffffffffrffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"></div></figure>
+<figure><figcaption><b>BTN 面對 CO 開池</b><span>3-bet 11%</span></figcaption><div class="grid" data-r="rrrrrrrffrfffrrrrrrfffffffrrrrrffffffffrffrrffffffffffffrfffffffffffffrfffffffffffffrfffffffffffffrffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"></div></figure>
+<figure><figcaption><b>小盲 面對 UTG 開池</b><span>3-bet 7%</span></figcaption><div class="grid" data-r="rrrrrffffffffrrrrfffffffffrfrrffffffffffffrfffffffffffffrfffffffffffffrffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"></div></figure>
+<figure><figcaption><b>小盲 面對 MP 開池、小盲 面對 CO 開池</b><span>3-bet 9%</span></figcaption><div class="grid" data-r="rrrrrffffffffrrrrrffffffffrrrrrfffffffffffrrffffffffffffrfffffffffffffrfffffffffffffrffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"></div></figure>
+<figure><figcaption><b>小盲 面對 BTN 開池</b><span>3-bet 19%</span></figcaption><div class="grid" data-r="rrrrrrrrrrrrrrrrrrrrrrrfffrrrrrrfffffffrrrrrrfffffffrrffrrffffffffffffrfffffffffffffrfffffffffffffrffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"></div></figure>
+<figure><figcaption><b>大盲 面對 UTG 開池</b><span>3-bet 3%・跟 23%</span></figcaption><div class="grid" data-r="rrcccccccccccrrcccccccccccccrccccffffffccfcccccfffffcfffccccffffffffffccccffffffffffccccffffffffffcccfffffffffffccccffffffffffcccfffffffffffccffffffffffffcfffffffffffffc"></div></figure>
+<figure><figcaption><b>大盲 面對 MP 開池</b><span>3-bet 5%・跟 28%</span></figcaption><div class="grid" data-r="rrrccccccccccrrrrcccccccccrcrcccccccccccccrcccffffffcccccccffffffcffffcccfffffcffffcccccffffffffffcccfffffffffffcccfffffffffffcccfffffffffffccffffffffffffcfffffffffffffc"></div></figure>
+<figure><figcaption><b>大盲 面對 CO 開池</b><span>3-bet 5%・跟 32%</span></figcaption><div class="grid" data-r="rrrccccccccccrrrcrccccccccrcrcccccccccccccrccccccccccccccccccffffcffffcccccfffffffffcccccfffffffffcccccfffffffffcccccfffffffffccccffffffffffcccfffffffffffccffffffffffffc"></div></figure>
+<figure><figcaption><b>大盲 面對 BTN 開池</b><span>3-bet 18%・跟 42%</span></figcaption><div class="grid" data-r="rrrrrccccccccrrrccccccccccrrrccccccccccrrcrcccccccccccccrcccccccccccccrccccfffcccccccccccffccffffcccccffcrfffffrccccfcrffffffrccccrrfffffffrcccrrfffffffffccrfffffffffffc"></div></figure>
+<figure><figcaption><b>大盲 面對 小盲 開池</b><span>3-bet 37%・跟 50%</span></figcaption><div class="grid" data-r="rrrrrccccccccrrrrcccccccccrrrcccccrrrrcrrcrccccrrrccccccrcccccccccrrccrcccccccrrrccccccccccrrcccccccccccrrcrcccccccccrrcrrrrccccccrcrrrffrcccccrcrfffffrcrccrcrffffffrffc"></div></figure>
+</div></details>
+<details id="g2"><summary>面對大尺寸開池（2.5bb 以上）<span class="n">4 張</span></summary><p class="desc">對手開得大時要收緊，只有這幾個位置有另外的表。</p><div class="charts">
+<figure><figcaption><b>小盲 面對 BTN 開 2.5bb+</b><span>3-bet 11%</span></figcaption><div class="grid" data-r="rrrrrrfffffffrrrrrrfffffffrrrrrffffffffrrfrrffffffffffffrfffffffffffffrfffffffffffffrffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"></div></figure>
+<figure><figcaption><b>大盲 面對 CO 開 2.5bb+</b><span>3-bet 8%・跟 16%</span></figcaption><div class="grid" data-r="rrrrcccccccccrrrrrccccffffrrrrrccffffffcccrrccffffffcfffrccfffffffffffcccfffffffffffcccfffffffffffcccfffffffffffcccfffffffffffcccfffffffffffccffffffffffffcfffffffffffffc"></div></figure>
+<figure><figcaption><b>大盲 面對 BTN 開 2.5bb+</b><span>3-bet 5%・跟 25%</span></figcaption><div class="grid" data-r="rrrccccccccccrrrccccccccccrcrccccccffffcccrccccfffffccccrcccfffffcffffcccfffffffffffcccfffffffffffcccfffffffffffcccfffffffffffcccfffffffffffccffffffffffffcfffffffffffffc"></div></figure>
+<figure><figcaption><b>大盲 面對 小盲 開 2.5bb+</b><span>3-bet 15%・跟 36%</span></figcaption><div class="grid" data-r="rrrrrccccccccrrrrcccccccccrrrccccccccccrrcrcccccccccccccrcccccccccccccrccccfffrccccccccccffrffffffccccffrfffffffccccfrffffffffccccrfffffffffcccrffffffffffcfrfffffffffffc"></div></figure>
+</div></details>
+<details id="g3"><summary>開池後被 3-bet<span class="n">12 張</span></summary><p class="desc">紅色＝4-bet，綠色＝跟注，灰色＝棄，白色＝本來就不會開的牌。</p><div class="charts">
+<figure><figcaption><b>UTG 開池被 MP 3-bet、UTG 開池被 CO 3-bet、UTG 開池被 BTN 3-bet</b><span>4-bet 11%・跟 8%</span></figcaption><div class="grid" data-r="rrcffffffffffrrcffffffnnnnffcfffnnnnnnnfffcffnnnnnnnffnnffnnnnnnnnnnnnffnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnnnnnnnnnnnnnnnn"></div></figure>
+<figure><figcaption><b>UTG 開池被 小盲 3-bet</b><span>4-bet 11%・跟 4%</span></figcaption><div class="grid" data-r="rrcffffffffffrrfffffffnnnnffcfffnnnnnnnffffffnnnnnnnffnnffnnnnnnnnnnnnffnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnnnnnnnnnnnnnnnn"></div></figure>
+<figure><figcaption><b>UTG 開池被 大盲 3-bet</b><span>4-bet 6%</span></figcaption><div class="grid" data-r="rrffffffffffffrfffffffnnnnffffffnnnnnnnffffffnnnnnnnffnnffnnnnnnnnnnnnffnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnnnnnnnnnnnnnnnn"></div></figure>
+<figure><figcaption><b>MP 開池被 CO 3-bet、MP 開池被 BTN 3-bet</b><span>4-bet 8%・跟 6%</span></figcaption><div class="grid" data-r="rrcffffffffffrrcfffffffnnnffcffffnnnnnnfffcfffnnnnnnfffffffnnnnnnfnnnnfffnnnnnnnnnnnffnnnnnnnnnnnnffnnnnnnnnnnnnffnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnn"></div></figure>
+<figure><figcaption><b>MP 開池被 小盲 3-bet</b><span>4-bet 8%・跟 3%</span></figcaption><div class="grid" data-r="rrcffffffffffrrffffffffnnnffcffffnnnnnnfffffffnnnnnnfffffffnnnnnnfnnnnfffnnnnnnnnnnnffnnnnnnnnnnnnffnnnnnnnnnnnnffnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnn"></div></figure>
+<figure><figcaption><b>MP 開池被 大盲 3-bet</b><span>4-bet 5%</span></figcaption><div class="grid" data-r="rrffffffffffffrffffffffnnnfffffffnnnnnnfffffffnnnnnnfffffffnnnnnnfnnnnfffnnnnnnnnnnnffnnnnnnnnnnnnffnnnnnnnnnnnnffnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnn"></div></figure>
+<figure><figcaption><b>CO 開池被 BTN 3-bet</b><span>4-bet 7%・跟 15%</span></figcaption><div class="grid" data-r="rrcccffffffffrrcccffffffffcfrcffffffnnnfffcffffnnnnnffffcfffnnnnnfffffcffnnnnnfnnnnncffnnnnfnnnnnncffnnnfnnnnnnncfnnnfnnnnnnnnffnnfnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnf"></div></figure>
+<figure><figcaption><b>CO 開池被 小盲 3-bet</b><span>4-bet 8%・跟 8%</span></figcaption><div class="grid" data-r="rrcccffffffffrrcccffffffffcfrfffffffnnnfffrffffnnnnnffffcfffnnnnnffffffffnnnnnfnnnnnfffnnnnfnnnnnnfffnnnfnnnnnnnffnnnfnnnnnnnnffnnfnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnf"></div></figure>
+<figure><figcaption><b>CO 開池被 大盲 3-bet</b><span>4-bet 7%・跟 11%</span></figcaption><div class="grid" data-r="rrcccffffffffrrfffffffffffffrfffffffnnnfffcffffnnnnnffffccffnnnnnfffffccfnnnnnfnnnnnccfnnnnfnnnnnnfcfnnnfnnnnnnnfcnnnfnnnnnnnnffnnfnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnf"></div></figure>
+<figure><figcaption><b>BTN 開池被 小盲 3-bet</b><span>4-bet 4%・跟 5%</span></figcaption><div class="grid" data-r="rrcccffffffffrrcccffffffffcfrfffffffffffffrfffffffffffffcffffffffffffffffffffffffffffffffffffffffffffffffffnnnffffffffffnnnnnfffffffnnnnnnnnfffffnnnnnnnnnfffnnnnnnnnnnnf"></div></figure>
+<figure><figcaption><b>BTN 開池被 大盲 3-bet</b><span>4-bet 4%・跟 6%</span></figcaption><div class="grid" data-r="rrcccffffffffrrfffffffffffffrfffffffffffffcfffffffffffffccffffffffffffccffffffffffffccfffffffffffffcfffffffnnnfffcffffffnnnnnfffffffnnnnnnnnfffffnnnnnnnnnfffnnnnnnnnnnnf"></div></figure>
+<figure><figcaption><b>小盲 開池被 大盲 3-bet</b><span>4-bet 5%</span></figcaption><div class="grid" data-r="rrrrfffffffffrrrrfffffffffffrfffffffffffffrffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffnnffffffffffnnnnffnffffffnnnnnnnnf"></div></figure>
+</div></details>
+<details id="g4"><summary>擠壓（有人開池、又有人跟注）<span class="n">2 張</span></summary><p class="desc">紅色＝擠壓 3-bet，其他棄。尺寸至少開池的 5 倍。</p><div class="charts">
+<figure><figcaption><b>UTG 開池＋有人跟、MP 開池＋有人跟</b><span>擠壓 3%</span></figcaption><div class="grid" data-r="rrrffffffffffrrfffffffffffffrffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"></div></figure>
+<figure><figcaption><b>CO 開池＋有人跟、BTN 開池＋有人跟、小盲 開池＋有人跟</b><span>擠壓 6%</span></figcaption><div class="grid" data-r="rrrrfffffffffrrrffffffffffrfrfffffffffffffrfffffffffffffrfffffffffffffrffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"></div></figure>
+</div></details>
+<details id="g5"><summary>3-bet 後被 4-bet<span class="n">13 張</span></summary><p class="desc">紅色＝全下，其他棄。不跟注。100bb 左右。</p><div class="charts">
+<figure><figcaption><b>MP 3-bet UTG 被 4-bet</b><span>全下 44%</span></figcaption><div class="grid" data-r="rrfffnnnnnnnnrrffnnnnnnnnnfnrnnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"></div></figure>
+<figure><figcaption><b>CO 3-bet UTG 被 4-bet、CO 3-bet MP 被 4-bet、BTN 3-bet UTG 被 4-bet</b><span>全下 37%</span></figcaption><div class="grid" data-r="rrfffnnnnnnnnrrfffnnnnnnnnfnrfnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"></div></figure>
+<figure><figcaption><b>BTN 3-bet MP 被 4-bet</b><span>全下 32%</span></figcaption><div class="grid" data-r="rrfffnnnnnnnnrrfffnnnnnnnnfnrffnnnnnnnnnnnffnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"></div></figure>
+<figure><figcaption><b>BTN 3-bet CO 被 4-bet</b><span>全下 22%</span></figcaption><div class="grid" data-r="rrfffffnnfnnnrrffffnnnnnnnffrffnnnnnnnnfnnffnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"></div></figure>
+<figure><figcaption><b>小盲 3-bet UTG 被 4-bet</b><span>全下 20%</span></figcaption><div class="grid" data-r="rffffnnnnnnnnfrffnnnnnnnnnfnrfnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"></div></figure>
+<figure><figcaption><b>小盲 3-bet MP 被 4-bet</b><span>全下 15%</span></figcaption><div class="grid" data-r="rffffnnnnnnnnfrfffnnnnnnnnffrffnnnnnnnnnnnffnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"></div></figure>
+<figure><figcaption><b>小盲 3-bet CO 被 4-bet</b><span>全下 29%</span></figcaption><div class="grid" data-r="rrfffnnnnnnnnrrfffnnnnnnnnffrffnnnnnnnnnnnffnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"></div></figure>
+<figure><figcaption><b>小盲 3-bet BTN 被 4-bet</b><span>全下 14%</span></figcaption><div class="grid" data-r="rrfffffffffffrrffffffffnnnffrfffnnnnnnnffffffnnnnnnnffnnffnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"></div></figure>
+<figure><figcaption><b>大盲 3-bet UTG 被 4-bet</b><span>全下 35%</span></figcaption><div class="grid" data-r="rfnnnnnnnnnnnfrnnnnnnnnnnnnnfnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"></div></figure>
+<figure><figcaption><b>大盲 3-bet MP 被 4-bet</b><span>全下 19%</span></figcaption><div class="grid" data-r="rffnnnnnnnnnnfrffnnnnnnnnnfnfnnnnnnnnnnnnnfnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"></div></figure>
+<figure><figcaption><b>大盲 3-bet CO 被 4-bet</b><span>全下 53%</span></figcaption><div class="grid" data-r="rrfnnnnnnnnnnrrfnfnnnnnnnnfnrnnnnnnnnnnnnnfnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"></div></figure>
+<figure><figcaption><b>大盲 3-bet BTN 被 4-bet</b><span>全下 14%</span></figcaption><div class="grid" data-r="rrfffnnnnnnnnrrfnnnnnnnnnnffrnnnnnnnnnnffnfnnnnnnnnnnnnnfnnnnnnnnnnnnnfnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnfnnnnnfnnnnnnfnnnnnnfnnnnffnnnnnnnfnnnffnnnnnnnnnnnfnnnnnnnnnnnn"></div></figure>
+<figure><figcaption><b>大盲 3-bet 小盲 被 4-bet</b><span>全下 7%</span></figcaption><div class="grid" data-r="rrfffnnnnnnnnrrffnnnnnnnnnffrnnnnnffffnffnfnnnnfffnnnnnnfnnnnnnnnnffnnfnnnnnnnfffnnnnnnnnnnffnnnnnnnnnnnffnfnnnnnnnnnffnffffnnnnnnfnfffnnfnnnnnfnfnnnnnfnfnnfnfnnnnnnfnnn"></div></figure>
+</div></details>
+<p class="note">依 GG NL10 玩家池的傾向調整過，不是純 GTO。個人學習紀錄，不是獲利保證。</p>
+</div>
+<script>
+const R="AKQJT98765432",H=[];
+for(let i=0;i<13;i++)for(let j=0;j<13;j++)H.push(i==j?R[i]+R[j]:i<j?R[i]+R[j]+'s':R[j]+R[i]+'o');
+document.querySelectorAll('.grid').forEach(g=>{
+  const s=g.dataset.r;
+  g.innerHTML=H.map((h,k)=>`<div class="${s[k]}">${h}</div>`).join('');
+});
+function openHash(){const d=document.getElementById(location.hash.slice(1));if(d){d.open=true;d.scrollIntoView()}}
+addEventListener('hashchange',openHash);openHash();
+</script>
+</body>
+</html>
