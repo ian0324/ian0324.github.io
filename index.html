@@ -62,7 +62,7 @@ const me = {
   tagline: "喜歡動腦也喜歡動手，正在研究德州撲克和木工。",
   about: "撲克方面用手牌紀錄複盤，找出可以改進的打法；平常也做木工。遇到重複的工作，我喜歡做小工具解決。",
   works: [
-    { title: "撲克學習", desc: "手牌複盤與策略筆記　點我看新手總綱 →", link: "poker.html" },
+    { title: "撲克學習", desc: "手牌複盤與策略筆記　點我看新手總綱 →", link: "poker.html", img: "poker-cover.jpg" },
     { title: "木工", desc: "動手做的木作紀錄" },
     { title: "排班小工具", desc: "班表與請假網站" }
   ],
@@ -88,6 +88,11 @@ me.works.forEach(w => {
   if (w.link) {
     card.href = w.link;
     card.style.cssText = "display:block;text-decoration:none;color:inherit";
+  }
+  if (w.img) {
+    const im = add(card, "img");
+    im.src = w.img; im.alt = w.title;
+    im.style.cssText = "width:100%;aspect-ratio:16/9;object-fit:cover;object-position:left bottom;border-radius:6px;margin-bottom:12px;display:block";
   }
   add(card, "h3", w.title);
   add(card, "p", w.desc);
