@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>個人介紹</title>
+<style>
+  :root{
+    --bg:#f4f6f5; --card:#ffffff; --ink:#16231f; --sub:#5b6b66;
+    --line:#dde4e1; --accent:#0f6e63; --accent-ink:#ffffff;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#101716;--card:#18221f;--ink:#e8efec;--sub:#9db0aa;--line:#2a3834;--accent:#4fc3b0;--accent-ink:#07221d}
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);line-height:1.8;
+    font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:0 24px}
+  nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0;gap:12px;flex-wrap:wrap}
+  nav strong{letter-spacing:.05em}
+  nav a{color:var(--sub);text-decoration:none;margin-left:20px;font-size:.95rem}
+  nav a:hover{color:var(--accent)}
+  header{padding:72px 0 64px;border-bottom:1px solid var(--line)}
+  h1{font-size:clamp(2.2rem,7vw,3.6rem);line-height:1.25;margin-bottom:16px}
+  header p{font-size:1.15rem;color:var(--sub);max-width:32em}
+  .btn{display:inline-block;margin-top:28px;padding:10px 24px;border-radius:6px;
+    background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:700}
+  section{padding:56px 0;border-bottom:1px solid var(--line)}
+  h2{font-size:1.4rem;margin-bottom:24px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px}
+  .card h3{font-size:1.05rem;margin-bottom:6px;color:var(--accent)}
+  .card p{color:var(--sub);font-size:.95rem}
+  ul.contact{list-style:none}
+  ul.contact li{padding:10px 0;display:flex;gap:16px;flex-wrap:wrap}
+  ul.contact span{color:var(--sub);min-width:5em}
+  footer{padding:28px 0;color:var(--sub);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <strong id="brand"></strong>
+    <div><a href="#about">關於我</a><a href="#works">作品</a><a href="#contact">聯絡</a></div>
+  </nav>
+  <header>
+    <h1 id="hello"></h1>
+    <p id="tagline"></p>
+    <a class="btn" href="#works">看我的作品</a>
+  </header>
+  <section id="about"><h2>關於我</h2><p id="aboutText"></p></section>
+  <section id="works"><h2>作品</h2><div class="grid" id="workList"></div></section>
+  <section id="contact"><h2>聯絡方式</h2><ul class="contact" id="contactList"></ul></section>
+  <footer id="foot"></footer>
+</div>
+
+<script>
+// 要改內容只改這一段；留空的區塊不會顯示
+const me = {
+  name: "Ian",
+  tagline: "撲克學習紀錄",
+  about: "這裡整理我的學習內容，第一個主題是撲克。",
+  works: [
+    { title: "撲克學習", desc: "我的撲克學習筆記，內容陸續整理中。" }
+  ],
+  contacts: []
+};
+
+const $ = id => document.getElementById(id);
+const add = (parent, tag, text) => {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  parent.appendChild(el);
+  return el;
+};
+
+document.title = me.name + "｜個人介紹";
+$("brand").textContent = me.name;
+$("hello").textContent = "你好，我是 " + me.name;
+$("tagline").textContent = me.tagline;
+$("aboutText").textContent = me.about;
+me.works.forEach(w => {
+  const card = add($("workList"), "div");
+  card.className = "card";
+  add(card, "h3", w.title);
+  add(card, "p", w.desc);
+});
+me.contacts.forEach(c => {
+  const li = add($("contactList"), "li");
+  add(li, "span", c.label);
+  add(li, "div", c.value);
+});
+if (!me.contacts.length) {
+  $("contact").remove();
+  document.querySelector('nav a[href="#contact"]').remove();
+}
+$("foot").textContent ="© " + new Date().getFullYear() + " " + me.name;
+</script>
+</body>
+</html>
