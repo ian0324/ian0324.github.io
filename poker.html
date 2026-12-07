@@ -4,86 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>撲克學習｜Ian</title>
-<style>
-  :root{--bg:#f4f6f5;--card:#fff;--ink:#16231f;--sub:#5b6b66;--line:#dde4e1;--accent:#0f6e63}
-  @media (prefers-color-scheme:dark){:root{--bg:#101716;--card:#18221f;--ink:#e8efec;--sub:#9db0aa;--line:#2a3834;--accent:#4fc3b0}}
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{background:var(--bg);color:var(--ink);line-height:1.8;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
-  .wrap{max-width:760px;margin:0 auto;padding:0 20px 48px}
-  a{color:var(--accent)}
-  .back{display:inline-block;padding:20px 0;text-decoration:none}
-  h1{font-size:2rem;line-height:1.3;margin:16px 0 8px}
-  h2{font-size:1.25rem;margin:40px 0 14px;padding-top:24px;border-top:1px solid var(--line)}
-  .lead,.note{color:var(--sub)}
-  table{width:100%;border-collapse:collapse;background:var(--card);font-size:.95rem}
-  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
-  th{color:var(--accent)}
-  ol{padding-left:1.4em}
-  li{margin-bottom:8px}
-  .note{font-size:.85rem;margin-top:40px}
-  .cover{margin:4px 0 24px}
-  .cover img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
-  .cover figcaption{color:var(--sub);font-size:.85rem;margin-top:6px}
-</style>
+<link rel="stylesheet" href="poker.css">
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="index.html">← 回首頁</a>
-  <figure class="cover">
-    <img src="poker-cover.jpg" alt="2026 年 11 月 NL10 極速桌：93,064 手，EV 曲線一路往上">
-    <figcaption>2026 年 11 月 GG 極速桌：93,064 手，勝率 4bb/100</figcaption>
-  </figure>
-  <h1>德州撲克一頁總綱</h1>
-  <p class="lead">寫給剛接觸的人。先懂這一頁，再往翻牌、轉牌、河牌的細節走。</p>
+<div class="crumbs"><a href="index.html">首頁</a></div>
+<h1>撲克學習</h1>
 
-  <h2>這個遊戲在比什麼</h2>
-  <p>長期來看每個人拿到好牌的機會一樣多，贏的錢主要來自對手打錯。常見的錯有三種，對應三種打法：</p>
-  <table>
-    <tr><th>對手的錯</th><th>白話</th><th>你怎麼做</th></tr>
-    <tr><td>棄太多</td><td>你一下注他就丟牌</td><td>多下注，爛牌也可以打</td></tr>
-    <tr><td>跟太多</td><td>捨不得丟，什麼都跟</td><td>只用好牌下注，打大一點，不詐唬</td></tr>
-    <tr><td>詐唬太少</td><td>突然打很大時多半真的有牌</td><td>丟牌，不要抓</td></tr>
-  </table>
-  <p>一句話：找出對手哪裡偏了，往反方向打。</p>
-
-  <h2>先懂幾個詞</h2>
-  <table>
-    <tr><th>詞</th><th>意思</th></tr>
-    <tr><td>位置</td><td>越晚行動越有利。按鈕位（BTN）最好；小盲、大盲翻牌後先行動，比較吃虧。</td></tr>
-    <tr><td>底池</td><td>桌上已經放進去的錢。下注大小用底池的幾成來講。</td></tr>
-    <tr><td>牌力五級</td><td>強牌（兩對以上）＞ 頂對 ＞ 中小對 ＞ 聽牌 ＞ 空氣</td></tr>
-    <tr><td>3-bet 底池</td><td>加注後又被再加注。底池大、牌比較強，要打得更緊。</td></tr>
-  </table>
-
-  <h2>打平線：詐唬要成功幾次才不虧</h2>
-  <table>
-    <tr><th>下注大小</th><th>對手要棄牌的比例</th></tr>
-    <tr><td>底池 25%</td><td>20%</td></tr>
-    <tr><td>底池 50%</td><td>33%</td></tr>
-    <tr><td>底池 75%</td><td>43%</td></tr>
-    <tr><td>滿池</td><td>50%</td></tr>
-  </table>
-
-  <h2>每一手牌問三個問題</h2>
-  <ol>
-    <li><b>這個牌面比較像誰的牌？</b>像你的就可以多打，像對手的要小心。</li>
-    <li><b>這張新牌讓對手的一對變好還是變差？</b>變差就下注，沒變或變好就過牌。</li>
-    <li><b>對手下注時，我贏得過一對嗎？</b>贏不過就丟，除非在聽牌而且價格划算。</li>
-  </ol>
-
-  <h2>新手最容易送錢的三件事</h2>
-  <ol>
-    <li>有一對就捨不得丟，尤其是被加注或面對超過滿池的下注。</li>
-    <li>對愛跟的人詐唬。</li>
-    <li>該搶的不搶：後面位置沒人進池卻直接棄牌。</li>
-  </ol>
-
-  <h2>往下學</h2>
-  <p><a href="poker-theory.html">NL10 剝削策略的理論：玩家池的六個偏差和對策 →</a></p>
-  <p><a href="poker-ranges.html">翻前範圍圖：開池、3-bet、4-bet 的 13×13 色格圖 →</a></p>
-  <p><a href="poker-advanced.html">進階打法：15 種情境，翻前到河牌的做法表 →</a></p>
-
-  <p class="note">個人學習紀錄，不是獲利保證，也不鼓勵賭博。</p>
+<figure class="cover">
+<img src="poker-cover.jpg" alt="2026 年 11 月 NL10 極速桌：93,064 手，EV 曲線一路往上">
+<figcaption>2026 年 11 月 GG 極速桌：93,064 手，勝率 4bb/100</figcaption>
+</figure>
+<p>由淺到深分四篇，照順序讀：先懂基本觀念，再學翻前、翻後怎麼打，最後才看為什麼要這樣剝削對手。每一頁只講一個觀念。</p><section class="layer"><h2><span class="step">0</span><a href="poker-basics.html">入門</a></h2><p>這個遊戲在比什麼、幾個必懂的詞、每手牌問的三個問題。</p><ol><li><a href="poker-basics.html">德州撲克一頁總綱</a></li></ol></section><section class="layer"><h2><span class="step">1</span><a href="pre.html">翻前</a></h2><p>每個位置、每種情況玩哪些牌，附 13×13 範圍圖。</p><ol><li><a href="pre-1.html">開池</a></li><li><a href="pre-2.html">面對別人開池</a></li><li><a href="pre-3.html">面對大尺寸開池</a></li><li><a href="pre-4.html">開池後被 3-bet</a></li><li><a href="pre-5.html">擠壓</a></li><li><a href="pre-6.html">3-bet 後被 4-bet</a></li></ol></section><section class="layer"><h2><span class="step">2</span><a href="post.html">翻後</a></h2><p>翻牌到河牌，依底池和街分成 15 頁。</p><ol><li><a href="post-1.html">§1 開池對大盲（單挑）</a></li><li><a href="post-2.html">§2 3-bet 底池：你 3-bet、沒位置</a></li><li><a href="post-3.html">§3 3-bet 底池：你 3-bet、有位置</a></li><li><a href="post-4.html">§4 3-bet 底池：你跟 3-bet、有位置</a></li><li><a href="post-5.html">§5 4-bet 底池</a></li><li><a href="post-6.html">§6 三人底池</a></li><li><a href="post-7.html">§7 小盲開池，你在大盲跟（你有位置）</a></li><li><a href="post-8.html">§8 你在小盲開池，大盲跟（你沒位置）</a></li><li><a href="post-9.html">§9 你在前位開池，被後面的人平跟（你沒位置）</a></li><li><a href="post-10.html">§10 你在 CO／BTN 開池，小盲平跟（你有位置）</a></li><li><a href="post-11.html">§11 你開池被有位置的人 3-bet，你跟（你沒位置）</a></li><li><a href="post-12.html">§12 轉牌執行表（所有底池）</a></li><li><a href="post-13.html">§13 河牌執行表（所有底池）</a></li><li><a href="post-14.html">§14 翻牌面對下注：跟注門檻和棄牌清單</a></li><li><a href="post-15.html">§15 轉牌面對下注：跟注清單</a></li></ol></section><section class="layer"><h2><span class="step">3</span><a href="exp.html">剝削</a></h2><p>NL10 玩家池和 GTO 差在哪，以及怎麼利用。</p><ol><li><a href="exp-1.html">GTO 是地圖，剝削是走捷徑</a></li><li><a href="exp-2.html">打平線：一切判斷的尺</a></li><li><a href="exp-3.html">玩家池偏差：大盲太常棄牌（最大的漏洞）</a></li><li><a href="exp-4.html">玩家池偏差：開池範圍比 GTO 緊</a></li><li><a href="exp-5.html">玩家池偏差：3-bet、4-bet 都是真牌</a></li><li><a href="exp-6.html">玩家池偏差：小盲面對 3-bet 棄太多</a></li><li><a href="exp-7.html">玩家池偏差：翻後面對小注棄太多</a></li><li><a href="exp-8.html">玩家池偏差：突然變大的注幾乎都是真的</a></li><li><a href="exp-9.html">彙整：池子的錯和我的對策</a></li><li><a href="exp-10.html">怎麼確認調整是對的</a></li><li><a href="exp-11.html">什麼時候不要剝削</a></li></ol></section>
+<nav class="pn"><a class="prev" href="index.html">← 回首頁</a><a class="next" href="poker-basics.html">從入門開始 →</a></nav>
+<p class="note">個人學習紀錄，依 GG NL10 玩家池的傾向整理，不是通用最佳解，也不是獲利保證。</p>
 </div>
+<script src="poker.js"></script>
 </body>
 </html>

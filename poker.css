@@ -1,0 +1,64 @@
+:root{--bg:#f4f6f5;--card:#fff;--ink:#16231f;--sub:#5b6b66;--line:#dde4e1;--accent:#0f6e63;--warn:#b5532f;
+  --raise:#d9534f;--call:#3a9b6b;--fold:#e4e8e6;--na:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#101716;--card:#18221f;--ink:#e8efec;--sub:#9db0aa;--line:#2a3834;--accent:#4fc3b0;--warn:#e08a63;
+  --raise:#c9453f;--call:#2f8a5c;--fold:#2a3532;--na:#141c1a}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);line-height:1.8;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px 48px}
+a{color:var(--accent)}
+.crumbs{padding:18px 0 6px;font-size:.9rem;color:var(--sub)}
+.crumbs a{text-decoration:none}
+h1{font-size:1.8rem;line-height:1.35;margin:8px 0 6px}
+h2{font-size:1.2rem;margin:32px 0 10px}
+h3{font-size:1.02rem;margin:22px 0 8px;color:var(--accent)}
+p{margin:10px 0}
+.lead,.desc,.note,.src{color:var(--sub)}
+.src,.desc{font-size:.9rem}
+.big{font-size:1.1rem;font-weight:700;background:var(--card);border-left:4px solid var(--accent);padding:12px 16px;margin:16px 0 20px}
+.scroll{overflow-x:auto;margin:12px 0}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:.9rem}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top;min-width:5em}
+th{color:var(--accent)}
+td.num{white-space:nowrap;min-width:0}
+ol,ul{padding-left:1.4em}
+li{margin-bottom:6px}
+/* 目錄 */
+ol.toc{list-style:none;padding:0;counter-reset:t}
+ol.toc li{counter-increment:t;margin:0 0 10px}
+ol.toc a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px 12px 52px;position:relative;text-decoration:none;color:var(--ink)}
+ol.toc a::before{content:counter(t);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--bg);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+ol.toc b{display:block}
+ol.toc span{display:block;color:var(--sub);font-size:.9rem}
+/* 撲克學習首頁 */
+.cover{margin:8px 0 20px}
+.cover img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+.cover figcaption{color:var(--sub);font-size:.85rem;margin-top:6px}
+.layer{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:16px 0}
+.layer h2{margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.layer h2 a{text-decoration:none}
+.step{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-size:.95rem;flex:none}
+.layer p{color:var(--sub);margin:4px 0 8px}
+.layer ol{font-size:.95rem}
+/* 上一頁／下一頁 */
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:40px;padding-top:18px;border-top:1px solid var(--line)}
+.pn a{text-decoration:none;max-width:48%}
+.pn .next{text-align:right;margin-left:auto}
+.note{font-size:.85rem;margin-top:28px}
+/* 長條圖 */
+.bar{display:flex;align-items:center;gap:8px;font-size:.85rem;margin:4px 0}
+.bar span:first-child{width:7em;flex:none}
+.track{flex:1;height:16px;background:var(--line);border-radius:4px;position:relative;overflow:hidden}
+.track b{position:absolute;left:0;top:0;bottom:0;background:var(--accent);opacity:.85}
+.track i{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--warn)}
+.key{font-size:.85rem;color:var(--sub)}
+.key i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin:0 4px 0 10px;border-radius:2px}
+/* 範圍圖 */
+.charts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:14px}
+figure{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+.cover figure,figure.cover{background:none;border:0;padding:0}
+figcaption{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.88rem;margin-bottom:8px}
+figcaption span{color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(13,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.grid div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(7px,1.9vw,10px);font-weight:600;letter-spacing:-.03em}
+.r{background:var(--raise);color:#fff}.c{background:var(--call);color:#fff}
+.f{background:var(--fold);color:var(--sub)}.n{background:var(--na);color:var(--line)}

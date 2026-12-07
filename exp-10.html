@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>怎麼確認調整是對的｜Ian</title>
+<link rel="stylesheet" href="poker.css">
+</head>
+<body>
+<div class="wrap">
+<div class="crumbs"><a href="poker.html">撲克學習</a> › <a href="exp.html">剝削</a></div>
+<h1>怎麼確認調整是對的</h1>
+
+<p class="big">用節點鎖定確認方向，只往那邊移一段，再用實戰結果回測。</p>
+<h3>節點鎖定</h3>
+<p>在 GTO Wizard 裡把對手的策略鎖成玩家池的實際頻率，讓解算器重新算我的最佳回應。例如把大盲鎖成「面對 BTN 開池跟 28%」，解出來 BTN 應該開到九成以上。</p>
+<h3>只取方向，不取上限</h3>
+<p>鎖定後的解假設對手完全不會調整，所以算出來的是賺最多的上限。實戰我只往那個方向移一段，例如解說 BTN 開 93%，我實際開 67%，留下被對手察覺時的空間。</p>
+<h3>用自己的結果回測</h3>
+<p>每一條調整都會回頭看實戰數據；樣本不夠的就先維持原狀，不因為少數幾手的輸贏改規則。和解衝突時，優先選「好執行、不犯大錯」的那一邊。</p>
+
+
+<nav class="pn"><a class="prev" href="exp-9.html">← 彙整：池子的錯和我的對策</a><a class="next" href="exp-11.html">什麼時候不要剝削 →</a></nav>
+<p class="note">個人學習紀錄，依 GG NL10 玩家池的傾向整理，不是通用最佳解，也不是獲利保證。</p>
+</div>
+<script src="poker.js"></script>
+</body>
+</html>
