@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>撲克進階打法｜Ian</title>
+<style>
+  :root{--bg:#f4f6f5;--card:#fff;--ink:#16231f;--sub:#5b6b66;--line:#dde4e1;--accent:#0f6e63}
+  @media (prefers-color-scheme:dark){:root{--bg:#101716;--card:#18221f;--ink:#e8efec;--sub:#9db0aa;--line:#2a3834;--accent:#4fc3b0}}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);line-height:1.7;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:0 16px 48px}
+  a{color:var(--accent)}
+  .back{display:inline-block;padding:20px 0;text-decoration:none}
+  h1{font-size:1.8rem;margin-bottom:8px}
+  h2{font-size:1.15rem;margin:28px 0 10px}
+  h3{font-size:1rem;margin:20px 0 8px;color:var(--accent)}
+  p{margin:8px 0}
+  .lead,.note{color:var(--sub)}
+  nav{margin:20px 0;columns:2 280px}
+  nav a{display:block;padding:3px 0;text-decoration:none}
+  details{border-top:1px solid var(--line);padding:6px 0}
+  summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10px 0}
+  .scroll{overflow-x:auto;margin:10px 0}
+  table{width:100%;border-collapse:collapse;background:var(--card);font-size:.88rem}
+  th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;min-width:5.5em}
+  th{color:var(--accent)}
+  .note{font-size:.85rem;margin-top:32px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="poker.html">← 回新手總綱</a>
+<h1>進階打法：翻前到河牌</h1>
+<p class="lead">6 人現金桌。先找你現在是哪一種底池，點開那一節。他＝對手。</p>
+<nav><a href="#s1">§1　開池對大盲（單挑）</a><a href="#s2">§2　3-bet 底池：你 3-bet、沒位置</a><a href="#s3">§3　3-bet 底池：你 3-bet、有位置</a><a href="#s4">§4　3-bet 底池：你跟 3-bet、有位置</a><a href="#s5">§5　4-bet 底池</a><a href="#s6">§6　三人底池</a><a href="#s7">§7　小盲開池，你在大盲跟（你有位置）</a><a href="#s8">§8　你在小盲開池，大盲跟（你沒位置）</a><a href="#s9">§9　你在前位開池，被後面的人平跟（你沒位置）</a><a href="#s10">§10　你在 CO／BTN 開池，小盲平跟（你有位置）</a><a href="#s11">§11　你開池被有位置的人 3-bet，你跟（你沒位置）</a><a href="#s12">§12　轉牌執行表（所有底池）</a><a href="#s13">§13　河牌執行表（所有底池）</a><a href="#s14">§14　翻牌面對下注：跟注門檻和棄牌清單</a><a href="#s15">§15　轉牌面對下注：跟注清單</a></nav>
+<h2>我現在是哪一種底池</h2>
+<h2>三個定案（以好打、不犯大錯為主）</h2>
+<div class="scroll"><table><tr><th>情境</th><th>定案</th></tr><tr><td>3-bet 底池你沒位置，翻牌下注被跟，手上是沒對沒聽牌的空氣</td><td>過牌放棄。聽牌照打；有位置的 3-bet 底池照打 75%</td></tr><tr><td>河牌拿中小對</td><td>過牌攤牌，不下注、不超池（例外：§2「轉牌兩邊都過牌 → 整個範圍下半池」那一格）</td></tr><tr><td>翻牌面對小注，拿兩對以上</td><td>直接加注約 3 倍，不分乾濕牌面</td></tr></table></div>
+<h2>各來源一致、不用再想的幾條</h2>
+<p>對子不加注：跟注或棄。加注用兩對以上和聽牌。</p>
+<p>大盲面對 BTN 的小注，純空氣不加注。</p>
+<p>轉牌第二槍：單一加注底池 50%，3-bet 底池有位置 75%。不用 130%（只有過牌加注被跟後的強牌可以）。濕牌面（兩花、連張）的純空氣不打第二槍，過牌留到河牌再打；價值牌和聽牌照舊 50%。</p>
+<p>河牌空氣：轉牌兩邊都過牌 → 可以下注，連超池都行；轉牌你打過被跟 → 超池或放棄，不打中注。</p>
+<p>一對全下：單一加注底池不推；3-bet 底池打兩街後頂對以上推；4-bet 底池一對以上推。</p>
+<p>被加注：單一加注底池轉牌、河牌一對棄。</p>
+<p>BTN、小盲沒人進池就照表開；4-bet 和擠壓只用表上的牌。</p>
+<details id="s1"><summary>§1　開池對大盲（單挑）</summary>
+<p>適用：UTG／MP／CO／BTN 開 2bb、只有大盲跟注。你當開池者和你當大盲都在這一節。</p>
+<p>一句話：一般玩家面對下注棄太多、自己下注又太少詐唬。所以你有位置就一直用小注和中注施壓；他突然用大注打你，就相信他。</p>
+<h2>一、翻前</h2>
+<h3>你開池（2bb）</h3>
+<div class="scroll"><table><tr><th>位置</th><th>開多少</th><th>怎麼記</th></tr><tr><td>UTG</td><td>20%</td><td>44 以上、同花 A、K6s+、Q9s+、J9s+、T9s、98s；不同花 ATo+、KTo+、QJo</td></tr><tr><td>MP</td><td>26%</td><td>33 以上、同花 A、K5s+、Q8s+、J8s+、T8s+、97s+ 到 65s；不同花 A9o+、KTo+、QTo+、JTo</td></tr><tr><td>CO</td><td>38%</td><td>所有對子、同花 A 和 K、Q5s+、J7s+、T7s+ 到 54s；不同花 A4o+、K9o+、Q9o+、J9o+、T9o</td></tr><tr><td>BTN</td><td>67%</td><td>所有對子、所有同花、所有 A 都開。不同花：K3o+、Q5o+、J7o+、T7o+、97o+、86o+、76o、65o</td></tr></table></div>
+<p>口訣｜BTN：對子、同花、A 全開；K 帶 3 以上；Q 帶 5 以上；J、T 帶 7 以上；再加 97o、98o、86o、87o、76o、65o。SB（沒人進池）：手上有 A、K、Q、J 任何一張就開，對子和同花全開；T 帶 4 以上；其餘不同花只棄 T3o、T2o、94o 以下、84o 以下、73o、72o、62o、52o、43o、42o、32o。</p>
+<h3>你在大盲（對手開 2.5bb 以下）</h3>
+<div class="scroll"><table><tr><th>對手</th><th>守多少</th><th>加注（3-bet）</th><th>跟注</th></tr><tr><td>BTN</td><td>60%</td><td>99+、ATs+、KQs、AJo+、KQo、KJo；加上 A4o–A2o、K6o–K3o、76o、65o、54o</td><td>其他對子、同花幾乎全部、A5o+、K7o+、Q8o+、J8o+、T8o+、98o、87o</td></tr><tr><td>CO</td><td>36%</td><td>JJ+、AK、AQ、KQs、KTs</td><td>TT–22、同花 A、大部分同花、AJo–A9o、KQo–KTo、QJo、QTo、JTo</td></tr><tr><td>MP</td><td>33%</td><td>JJ+、AK、AQ、KQs、KJs</td><td>TT–22、同花 A、同花大牌和連張、AJo–A8o、KQo–KTo、QJo、QTo、JTo、98o</td></tr><tr><td>UTG</td><td>26%</td><td>QQ+、AK</td><td>JJ–22、同花 A、同花大牌和連張、AQo–ATo、KQo、KJo</td></tr></table></div>
+<h2>二、翻牌</h2>
+<h3>你開池：大盲過牌給你</h3>
+<div class="scroll"><table><tr><th>牌面</th><th>做法</th></tr><tr><td>一般牌面（A72、K72、Q72、952、883、KK6…）</td><td>全範圍下 25%。不分牌力</td></tr><tr><td>兩張大牌又兩張同花（AJ6♥♥、KQ6♥♥）</td><td>BTN：25%。CO、UTG、MP：全範圍 50%</td></tr><tr><td>T、9 高的連張（T98、J98、T97、976）</td><td>和一般牌面一樣下 25%，過牌也可以</td></tr><tr><td>你打 25% 被他加注</td><td>set、兩對、超對、對子＋聽牌：跟。頂對好踢腳：跟一次。其他棄</td></tr><tr><td>他先下注（領打，少見）</td><td>當成一對的保護注：頂對以上加注，中對和聽牌跟，空氣棄</td></tr></table></div>
+<h3>你在大盲：一律先過牌，他下注之後</h3>
+<div class="scroll"><table><tr><th>你的牌</th><th>標準做法</th></tr><tr><td>兩對以上、set</td><td>加注（約 3 倍）</td></tr><tr><td>花聽、兩頭順（含對子＋聽牌）</td><td>加注</td></tr><tr><td>任何對子、卡順</td><td>跟</td></tr><tr><td>沒對子沒聽牌</td><td>棄</td></tr></table></div>
+<div class="scroll"><table><tr><th>情況</th><th>怎麼改</th></tr><tr><td>BTN 下小注（25–33%）</td><td>照標準做法：兩對以上、set、聽牌加注，頂對可以加一部分，對子照樣跟。沒對子沒聽牌的純空氣不加注</td></tr><tr><td>CO、UTG、MP 下小注，牌面是 952、883 這種低牌或小公對</td><td>沒對子的牌也加注</td></tr><tr><td>他下 75% 以上</td><td>A 高牌面、兩花大牌面，比頂對小的對子改棄</td></tr><tr><td>你加注後他跟</td><td>看下面「過牌加注被跟之後」</td></tr><tr><td>你加注後他再加注</td><td>兩對以上繼續，一對和空氣棄</td></tr><tr><td>對手是 UTG／MP</td><td>少加注；乾燥高牌面不詐唬加注</td></tr></table></div>
+<h3>你在大盲：過牌加注被跟之後</h3>
+<div class="scroll"><table><tr><th>你的牌</th><th>轉牌是不相干的小牌</th><th>轉牌出 A</th><th>轉牌公牌成對</th><th>轉牌補成花</th></tr><tr><td>兩對以上、set</td><td>下 75–130%</td><td>下 25%</td><td>過牌為主（葫蘆、三條才下大注）</td><td>下 25%</td></tr><tr><td>頂對</td><td>過牌；他下到 75% 跟一次</td><td>下 25% 或過牌跟</td><td>過牌；好踢腳才跟</td><td>下 25% 或過牌跟</td></tr><tr><td>聽牌沒中</td><td>過牌</td><td>過牌</td><td>過牌</td><td>中了照強牌打小</td></tr><tr><td>純空氣、A 高</td><td>過牌；他下注就棄</td><td>過牌，棄</td><td>過牌，棄</td><td>過牌，棄</td></tr></table></div>
+<p>你轉牌過牌後他常會下注：頂對跟；第二對以下、A 高、空氣棄（轉牌出 A 時 K 對可以跟一半）。</p>
+<div class="scroll"><table><tr><th>你的牌（河牌）</th><th>轉牌兩邊都過牌</th><th>轉牌你下注被跟</th></tr><tr><td>兩對以上</td><td>下半池左右（他面對大注棄太多，打小才拿得到錢）</td><td>不相干的河牌：大注或全下。河牌出 A 或成花：打小 25–50%</td></tr><tr><td>頂對好踢腳</td><td>下 25–50%</td><td>過牌為主；出 A、成花時可下 25%</td></tr><tr><td>弱頂對、第二對、小對</td><td>過牌攤牌</td><td>過牌</td></tr><tr><td>沒攤牌價值（沒中的聽牌、A 高、空氣）</td><td>下 75% 以上</td><td>放棄</td></tr><tr><td>被加注</td><td>一對棄</td><td>一對棄</td></tr></table></div>
+<h2>三、轉牌</h2>
+<h3>你開池</h3>
+<div class="scroll"><table><tr><th>前面怎麼走</th><th>做法</th></tr><tr><td>翻牌你下注、他跟，轉牌他過牌</td><td>強牌、超對、頂對好踢腳（J 以上）、聽牌、沒對子的空氣：打 50%。弱頂對、中小對、A 高：過牌。轉牌補成花、成順也照這一列</td></tr><tr><td>轉牌讓公牌成對</td><td>只打價值牌，空氣少打</td></tr><tr><td>你下注被他加注</td><td>一對棄</td></tr><tr><td>翻牌兩邊都過牌，他轉牌下注</td><td>頂對以上可以加注或跟；第二對半池以內跟、75% 以上棄；小對 40% 以內跟</td></tr><tr><td>T、9 高連張翻牌兩邊都過牌，他轉牌下注</td><td>只跟不加注（轉牌出四張連順更不要加注）。順子、set、兩對、超對、頂對、第二對、花聽、兩頭順跟；小對、空氣棄；轉牌出 A 時口袋對和 K 高的對子棄</td></tr></table></div>
+<h3>你在大盲</h3>
+<div class="scroll"><table><tr><th>前面怎麼走</th><th>做法</th></tr><tr><td>你跟了翻牌，轉牌</td><td>過牌，不領打</td></tr><tr><td>他再下注（滿池以內）</td><td>頂對、超對：跟。第二對：半池以內跟，75% 以上棄（有花聽或兩頭順就跟到滿池）。小對：40% 以內跟。花聽、兩頭順：40% 以內跟，帶一張高張可到 65–75%；卡順棄。細表見 §15。兩對以上：加注。空氣：棄</td></tr><tr><td>他下注超過滿池</td><td>頂對踢腳 J 以上跟；對子＋兩頭順、花聽＋對子或高張跟；其他棄（細表 §15）</td></tr><tr><td>翻牌兩邊都過牌，轉牌你先行動</td><td>強牌、頂對、弱頂對、中小對都打 50–75%；聽牌和空氣可打可不打</td></tr></table></div>
+<h2>四、河牌：先看轉牌有沒有人下注</h2>
+<h3>轉牌兩邊都過牌（兩邊都沒強牌，誰先下注誰贏）</h3>
+<div class="scroll"><table><tr><th>你的牌</th><th>輪到你（開池者被過牌、或大盲先行動，都一樣）</th><th>他先下注</th></tr><tr><td>兩對以上</td><td>超池 130%</td><td>加注</td></tr><tr><td>頂對、超對</td><td>50–75%</td><td>跟到超池</td></tr><tr><td>中小對</td><td>過牌攤牌</td><td>跟到滿池，超池棄</td></tr><tr><td>A 高</td><td>過牌</td><td>棄</td></tr><tr><td>沒攤牌價值的空氣</td><td>下注：50–75% 或超池</td><td>棄</td></tr></table></div>
+<h3>轉牌有人下注、被跟（兩邊都有牌，下注的是真牌）</h3>
+<div class="scroll"><table><tr><th>你的牌</th><th>你開池（打了兩槍）</th><th>你在大盲（跟了兩槍）</th></tr><tr><td>兩對以上</td><td>75% 到超池，越強越大</td><td>過牌；他下注就加注或跟</td></tr><tr><td>頂對好踢腳、超對</td><td>河牌是不相干的小牌：33–50%。河牌成花、成順、公牌成對：過牌</td><td>過牌。他下小注、中注跟；滿池以上棄</td></tr><tr><td>弱頂對、中小對</td><td>過牌攤牌</td><td>過牌。只跟小注</td></tr><tr><td>空氣</td><td>放棄；要打就超池，不打中注</td><td>沒攤牌價值的牌（沒中的聽牌、沒對子）先下 75%，不要下半池</td></tr><tr><td>被加注</td><td>一對全棄</td><td>一對全棄</td></tr></table></div>
+<p>河牌是哪一張牌影響不大，只有 Q、J 這種中間高張少詐唬。</p>
+<h2>五、看對手調整</h2>
+<div class="scroll"><table><tr><th>對手</th><th>改什麼</th></tr><tr><td>盲注位有愛 3-bet 的人</td><td>BTN、CO 開池拿掉不同花的弱牌</td></tr><tr><td>UTG／MP 開池者（你在大盲）</td><td>加注變少；沒對子的 A 高棄；河牌小對、A 高、第二對早一步棄；面對滿池以上第三槍連頂對好踢腳也棄</td></tr><tr><td>你自己在 UTG／MP 開池</td><td>河牌空氣第三槍和 BTN 一樣，要打就超池</td></tr></table></div>
+</details>
+<details id="s2"><summary>§2　3-bet 底池：你 3-bet、沒位置</summary>
+<p>你在小盲或大盲 3-bet、開池的人跟注，翻牌你先行動。底池約 21bb，籌碼約底池的 4.5 倍：翻牌下 75% 被跟後，轉牌再下注就等於全放進去。</p>
+<p>一句話：A 高乾燥全部過牌，Q／J／T 高全範圍 25%，其他照牌面。轉牌聽牌和頂對好踢腳以上打，空氣停。河牌：打了兩街頂對以上全下；轉牌兩邊都過牌，整個範圍下半池。</p>
+<h2>一、翻前：什麼牌 3-bet</h2>
+<div class="scroll"><table><tr><th>情況</th><th>3-bet 的牌</th><th>其他</th></tr><tr><td>小盲，對手 BTN 開池</td><td>77+、同花 A 全部、K5s+、Q9s+、J9s+、T9s、ATo+、KTo+、QJo</td><td>棄（小盲不跟注）</td></tr><tr><td>小盲，對手 CO／MP 開池</td><td>88+、ATs+、KTs+、QTs+、JTs、AQo+、KQo</td><td>棄</td></tr><tr><td>小盲，對手 UTG 開池</td><td>99+、ATs+、KJs+、QJs、AQo+</td><td>棄</td></tr><tr><td>大盲，對手 BTN 開池</td><td>99+、ATs+、KQs、AJo+、KQo、KJo；加上 A4o–A2o、K6o–K3o、76o、65o、54o</td><td>照大盲防守表跟注</td></tr><tr><td>大盲，對手 CO／MP 開池</td><td>JJ+、AK、AQ、KQs（對 CO 加 KTs，對 MP 加 KJs）</td><td>跟注</td></tr><tr><td>大盲，對手 UTG 開池</td><td>QQ+、AK</td><td>跟注</td></tr></table></div>
+<h2>二、翻牌：看最大的那張牌</h2>
+<div class="scroll"><table><tr><th>牌面</th><th>做法</th></tr><tr><td>K 高（K72、K83、KK6、KQ6♥♥）</td><td>全範圍 75%</td></tr><tr><td>A 高、乾燥（A72）</td><td>全部過牌</td></tr><tr><td>A 高、兩花或連張（AJ6♥♥）</td><td>全範圍下注：有 A、set 下 75%；其他下 50%</td></tr><tr><td>Q 高、J 高、T 高</td><td>全範圍 25%</td></tr><tr><td>9 以下、小公對（952、883）</td><td>全範圍 50%</td></tr><tr><td>對手是 UTG／MP 開池者，或你在大盲 3-bet</td><td>上面的 75% 改成 50%</td></tr><tr><td>很會防守、會反擊的對手</td><td>低牌面多過牌</td></tr><tr><td>擠壓底池（有人 limp 或平跟後你 3-bet）</td><td>照本節打，和一般 3-bet 底池一樣</td></tr></table></div>
+<div class="scroll"><table><tr><th>他的反應</th><th>你的牌 → 做法</th></tr><tr><td>你下注，他加注（大多等於全下）</td><td>超對、頂對、set、花聽、組合聽：跟。第二對以下、卡順、高張：棄</td></tr><tr><td>你過牌，他下小注（33% 以下）</td><td>任何對子、任何聽牌都不棄；超對、組合聽直接全下</td></tr><tr><td>你過牌，他下 50% 以上</td><td>頂對、第二對、花聽跟；第三對、A 高棄</td></tr></table></div>
+<h2>三、轉牌</h2>
+<div class="scroll"><table><tr><th>前面怎麼走</th><th>做法</th></tr><tr><td>翻牌下注被跟</td><td>頂對好踢腳以上、超對、聽牌：下注（乾燥高牌面 50%，濕、同花、公對牌面 75%），不用 130%。沒對子也沒聽牌的空氣：過牌放棄。弱頂對、比頂對小的對子：過牌，他下小注才跟。set 可以過牌等他下注再全下</td></tr><tr><td>你下注被他全下</td><td>頂對以上、花聽、兩頭順：跟。比頂對小的對子只有你轉牌下 75% 之後才跟。卡順、空氣棄</td></tr><tr><td>翻牌兩邊都過牌</td><td>強牌、超對、頂對好踢腳下 60–75%；聽牌下 60%；空氣可以偷一槍；弱頂對、中小對過牌</td></tr><tr><td>補完聽牌的轉牌（第三張同花、四張可成順）</td><td>超對、兩對過牌</td></tr></table></div>
+<h2>四、河牌</h2>
+<div class="scroll"><table><tr><th>情況</th><th>做法</th></tr><tr><td>翻牌、轉牌都下注被跟</td><td>頂對以上全下。聽牌沒中不詐唬，過牌放棄</td></tr><tr><td>只下過一街</td><td>空氣可以下中注；頂對下中注</td></tr><tr><td>轉牌兩邊都過牌</td><td>整個範圍下半池（50%）：頂對、超對、A 高、中小對、空氣都下。set 以上可以全下。不要下小注。</td></tr><tr><td>他下小注（35% 以下）</td><td>頂對、第二對跟</td></tr><tr><td>轉牌兩邊都過牌，他下中注（36–80%）</td><td>頂對以上跟，比頂對小的對子棄</td></tr><tr><td>他全下</td><td>你是 3-bet 的人、他是跟注的人：一對（含頂對、超對）棄，兩對以上才跟</td></tr></table></div>
+</details>
+<details id="s3"><summary>§3　3-bet 底池：你 3-bet、有位置</summary>
+<p>對手開池、你在他後面 3-bet 到約 6bb、他跟，翻牌你有位置。底池約 13.5bb，籌碼約底池的 7 倍。</p>
+<p>一句話：翻牌一定下注，不過牌。高牌面下 25%，Q 高和低牌面下 50%。轉牌強牌、好頂對、空氣下 75%，弱頂對和中小對過牌。被加注時，高牌面只有頂對以上繼續。</p>
+<h2>一、翻前：什麼牌 3-bet（有位置面對開池不跟注，只有 3-bet 或棄）</h2>
+<div class="scroll"><table><tr><th>你的位置和對手</th><th>3-bet 的牌</th></tr><tr><td>MP 對 UTG</td><td>TT+、AQs+、AJs、ATs、KQs、KJs、AQo+</td></tr><tr><td>CO／BTN 對 UTG；CO 對 MP</td><td>99+、AQs+、AJs、ATs、KQs、KJs、KTs、QJs、AQo+</td></tr><tr><td>BTN 對 MP</td><td>88+、同上再加 QTs、JTs</td></tr><tr><td>BTN 對 CO</td><td>77+、AQs+、AJs–A8s、A5s、KQs–K9s、QJs、QTs、JTs、AQo+、AJo、KQo</td></tr></table></div>
+<h2>二、翻牌：他過牌 → 你下注</h2>
+<div class="scroll"><table><tr><th>牌面</th><th>對 CO／BTN／SB 開池者</th><th>對 UTG／MP 開池者</th></tr><tr><td>A 高、K 高（A72、K72、KK6）</td><td>全範圍 25%</td><td>K 高乾燥改 50%；A 高照左邊</td></tr><tr><td>兩張大牌（KQ6♥♥、AJ6♥♥）</td><td>全範圍 25%</td><td>全範圍 25%</td></tr><tr><td>T、9 連張兩花（T97♥♥）</td><td>全範圍 25%</td><td>同左</td></tr><tr><td>Q 高乾燥（Q83）</td><td>全範圍 50%</td><td>全範圍 50%</td></tr><tr><td>低牌面（873、952）、小公對（883）</td><td>全範圍 50%</td><td>全範圍 50–75%</td></tr></table></div>
+<h3>你下注被他加注</h3>
+<div class="scroll"><table><tr><th>牌面</th><th>繼續</th><th>棄</th></tr><tr><td>K 高</td><td>任何 K、AA、set</td><td>QQ 以下的口袋對、A 高</td></tr><tr><td>A 高</td><td>任何 A、set</td><td>KK 以下全部</td></tr><tr><td>兩花大牌面（AJ6♥♥）</td><td>AK、AJ、set；同花的 KQ、KJ、KT、QJ、QT、JT</td><td>AT 以下的弱 A、不同花 AQ、KK–77</td></tr><tr><td>T、9 連張兩花</td><td>AA–JJ、88、set、有對子的牌、JT；同花 KJ、QJ、KQ</td><td>AK、AQ、沒對沒聽牌的高張</td></tr><tr><td>Q 高乾燥</td><td>QT 以上的 Q、AA、KK、第二對</td><td>JJ 以下口袋對、A 高</td></tr><tr><td>低牌面</td><td>AA–TT 不棄，99、頂對</td><td>所有 A 高、K 高</td></tr></table></div>
+<p>他先下注（只有 5%）：一對以上跟，不加注、不全下；沒對子棄。</p>
+<p>你在大盲 3-bet 小盲、下注被他加注約 3.6–5 倍：A 高牌面 KK–TT 棄、AQ 可棄、AK 以上跟；Q 高牌面超對和頂對跟、JJ 以下棄；低牌面超對和 set 跟、AK／AQ／KQ 沒中棄。</p>
+<h2>三、轉牌：翻牌下注被跟、他過牌</h2>
+<div class="scroll"><table><tr><th>牌面</th><th>做法</th></tr><tr><td>A、K、Q 高牌面、兩花大牌面</td><td>強牌、超對、頂對好踢腳（AK 一半）、聽牌、沒攤牌價值的空氣：下 75%。弱頂對、第二對、口袋對：過牌</td></tr><tr><td>低牌面</td><td>幾乎都下 75%；只有 AK 沒中過牌</td></tr><tr><td>轉牌出連張、補順的牌（例如 873 轉 6）</td><td>全部過牌</td></tr><tr><td>轉牌出第三張同花</td><td>大多過牌，只有強牌下注</td></tr><tr><td>你下注被他全下</td><td>超對、頂對好踢腳跟；花聽、兩頭順跟；弱頂對以下棄</td></tr></table></div>
+<h2>四、河牌</h2>
+<div class="scroll"><table><tr><th>情況</th><th>做法</th></tr><tr><td>下注兩街都被跟</td><td>頂對好踢腳以上全下或下大注；其他過牌。不詐唬</td></tr><tr><td>只下過一街</td><td>空氣可以下中注；頂對下中注</td></tr><tr><td>他突然下注（跟了兩街後領打）</td><td>一對只跟小注，中注以上棄</td></tr><tr><td>轉牌兩邊過牌、河牌他先下注</td><td>小注（40% 以下）頂對、第二對跟；中注（到 75%）只有頂對跟；更大的注一對棄</td></tr><tr><td>他全下</td><td>兩對以上才跟</td></tr></table></div>
+</details>
+<details id="s4"><summary>§4　3-bet 底池：你跟 3-bet、有位置</summary>
+<p>你開池、盲注位 3-bet 到 8–10bb、你跟，翻牌你有位置。底池約 19bb，籌碼約底池的 4.8 倍。</p>
+<p>一句話：你的範圍是中對和同花牌，他的範圍有很多大對子。所以他下注時你幾乎不加注（只有高牌面的 set），主要是決定跟或棄；他過牌時換你下小注，A、K 高牌面除外。低牌面全跟；高牌面有頂對或聽牌才跟。</p>
+<h2>一、翻前：被 3-bet 時跟什麼</h2>
+<div class="scroll"><table><tr><th>情況</th><th>4-bet</th><th>跟注</th></tr><tr><td>BTN／CO 開池，大盲 3-bet</td><td>QQ+、AK</td><td>JJ–88、AQs、AJs、ATs、T9s–65s</td></tr><tr><td>BTN／CO 開池，小盲 3-bet</td><td>JJ+、AK</td><td>TT、AQs、AJs、ATs、KQs、KJs、KTs、AQo</td></tr><tr><td>UTG／MP 開池，小盲 3-bet</td><td>KK+、AK</td><td>QQ、AQs</td></tr><tr><td>UTG／MP 開池，大盲 3-bet</td><td>KK+、AKs</td><td>不跟</td></tr><tr><td>你沒位置（被後面的人 3-bet）</td><td>見「開池被有位置 3-bet」的表，不在這一頁</td><td></td></tr></table></div>
+<h2>二、翻牌</h2>
+<div class="scroll"><table><tr><th>牌面</th><th>小盲 3-bet、你 BTN 開池</th><th>大盲 3-bet，或你前位開池被 3-bet</th></tr><tr><td>A、K、Q 高</td><td>set 加注；任何對子、聽牌跟；沒對子沒聽牌棄</td><td>頂對、公牌對子、花聽、兩頭順跟；比頂牌小的口袋對（JJ–88）連小注都棄</td></tr><tr><td>兩花大牌面</td><td>set 才加注；其他對子、聽牌跟</td><td>頂對、花聽、兩頭順跟；JJ–88 棄；單獨卡順棄</td></tr><tr><td>J 以下（J83、T73、952）</td><td>全部跟，包含 AQ、AJ、AT 兩張高張；set 也只跟</td><td>同左</td></tr></table></div>
+<div class="scroll"><table><tr><th>他過牌給你</th><th>做法</th></tr><tr><td>J 以下、Q 高、公對、單色牌面</td><td>大部分的牌都下小注（25–33%）：有牌、聽牌、沒對子的牌都下</td></tr><tr><td>A、K 高牌面</td><td>有頂對以上和聽牌才下注（25–33%）；中小對、空氣過牌，拿免費牌</td></tr><tr><td>set、兩對</td><td>下注；乾燥牌面也可以過牌等轉牌</td></tr><tr><td>你下注被他加注</td><td>一對棄；兩對以上、強聽牌繼續</td></tr></table></div>
+<h2>三、轉牌</h2>
+<div class="scroll"><table><tr><th>情況</th><th>做法</th></tr><tr><td>他再下注，A、K 高牌面</td><td>頂對：50% 以下跟，75% 只有好踢腳跟。比頂對小的對子：面對 50% 棄</td></tr><tr><td>他再下注，Q、J 高和低牌面</td><td>任何對子面對 50% 跟一次；低牌面任何對子跟到 75%</td></tr><tr><td>聽牌</td><td>花聽、兩頭順跟到 50%；卡順棄；組合聽全下</td></tr><tr><td>剩下的籌碼不到一個底池</td><td>頂對、超對不棄</td></tr><tr><td>轉牌出比牌面都大的 A 或 K，他下注</td><td>你沒中就棄（你的範圍這時幾乎沒有能跟的牌）</td></tr><tr><td>他過牌給你</td><td>兩對以上、超對、頂對好踢腳下 50–75%；強聽牌下注；弱頂對、中小對、空氣過牌</td></tr></table></div>
+<h2>四、河牌</h2>
+<div class="scroll"><table><tr><th>情況</th><th>做法</th></tr><tr><td>他三條街都下注（含大注、全下）</td><td>頂對 A／K 踢腳、超對：跟，全下也跟。弱踢腳頂對：滿池以下跟。中小對棄</td></tr><tr><td>他轉牌過牌、河牌再下注</td><td>一對可以跟到滿池（放棄過一條街的人詐唬多）</td></tr><tr><td>他過牌給你</td><td>兩對以上下大注；頂對下中注；中小對、A 高過牌；沒有攤牌價值的牌下 33–50% 詐唬（他棄六成）</td></tr></table></div>
+</details>
+<details id="s5"><summary>§5　4-bet 底池</summary>
+<p>幾乎都是你 4-bet、他跟。翻牌底池約 36–42bb，後面約 80bb，籌碼只有底池的兩倍。</p>
+<p>一句話：籌碼這麼淺，有一對以上就是要把錢全放進去的牌，問題只剩怎麼放。對手跟了 4-bet 之後很少棄牌，所以不詐唬；AK 沒中就過牌。</p>
+<h2>一、翻前：什麼時候會進 4-bet 底池</h2>
+<div class="scroll"><table><tr><th>情況</th><th>做法</th></tr><tr><td>你開池被 3-bet（一般）</td><td>QQ+、AK 加注（4-bet）到他 3-bet 的 2.2–2.5 倍</td></tr><tr><td>你在 UTG／MP 開池被 3-bet</td><td>只用 KK+、AK</td></tr><tr><td>你在 CO／BTN 開池、小盲 3-bet</td><td>可以放寬到 JJ+、AK（大盲 3-bet 維持 QQ+、AK）</td></tr><tr><td>你 4-bet 後他全下</td><td>AA、KK 跟。SB 對大盲、100bb 左右：QQ 也跟。其他棄</td></tr><tr><td>你 3-bet 被他 4-bet</td><td>100bb 左右：QQ+、AK 全下，不跟注。他是 UTG／MP 開池者：你在大盲只推 KK+，在小盲推 QQ+，AK 棄</td></tr><tr><td>跟注 4-bet 進翻牌</td><td>基本不做（例外見第五節）</td></tr></table></div>
+<h2>二、翻牌：你 4-bet、他跟</h2>
+<div class="scroll"><table><tr><th>你的牌</th><th>做法</th></tr><tr><td>超對（AA、KK，QQ 在低牌面）、set</td><td>下 33%；被全下就跟</td></tr><tr><td>AK 中了頂對</td><td>下 33%；被全下就跟</td></tr><tr><td>QQ 遇到牌面有 A 或 K；KK 遇到牌面有 A</td><td>下 33% 一槍；被全下棄；轉牌過牌</td></tr><tr><td>AK 沒中（牌面沒有 A、K）</td><td>過牌。他下 33% 以下：跟一次，轉牌沒中就棄。他下更大：棄。你有花聽或兩頭順：直接全下</td></tr><tr><td>他先下注</td><td>頂對、超對、set：跟或全下都可以。比牌面小的口袋對：棄。AK 沒中照上一行</td></tr><tr><td>兩邊都過牌</td><td>轉牌：一對以上全下或下 50%；AK 轉牌中了就全下，沒中再過牌、他下注就棄</td></tr></table></div>
+<h2>三、轉牌：翻牌下注被跟之後</h2>
+<div class="scroll"><table><tr><th>你的牌</th><th>做法</th></tr><tr><td>超對、頂對、兩對以上</td><td>全下（剩下的籌碼約一個底池）。想讓他用更差的牌繼續跟時，改下 25% 也可以，河牌再全下</td></tr><tr><td>QQ 遇到 A／K 牌面</td><td>過牌；他全下就棄</td></tr><tr><td>AK 沒中</td><td>過牌；他下注就棄</td></tr><tr><td>你下注被他全下</td><td>一對以上跟</td></tr></table></div>
+<h2>四、河牌</h2>
+<div class="scroll"><table><tr><th>情況</th><th>做法</th></tr><tr><td>籌碼還沒放完、你有一對以上</td><td>全下</td></tr><tr><td>他下注或全下</td><td>一對以上跟（他這時攤牌有三成是空氣或中小對）</td></tr><tr><td>你是 AK 沒中</td><td>不詐唬，過牌放棄</td></tr></table></div>
+<h2>五、你跟了他的 4-bet（少見）</h2>
+<div class="scroll"><table><tr><th>情況</th><th>做法</th></tr><tr><td>他翻牌下注</td><td>超對任何尺寸都全下。A 高牌面：AK 照打，AQ 只跟一次不推，JJ／TT 面對半池以上棄。低牌面他下注、你沒有超對：棄</td></tr><tr><td>他過牌</td><td>超對下 50%，轉牌全下。你是 QQ、牌面出 A 或 K：過牌，他全下就棄</td></tr></table></div>
+</details>
+<details id="s6"><summary>§6　三人底池</summary>
+<p>適用：單一加注底池，翻牌有三個人。只寫你是開池者、或你在大盲這兩種。</p>
+<p>一句話：三個人的底池不詐唬。要同時騙過兩個人很難；有人下中注以上幾乎都是真牌，一對就放。唯一例外是大家都過牌之後，先下注的人可以偷。</p>
+<h2>一、翻前</h2>
+<div class="scroll"><table><tr><th>情況</th><th>做法</th></tr><tr><td>你開池，後面兩個人跟</td><td>照原本的開池表，不用改</td></tr><tr><td>你在大盲，有人開、有人平跟</td><td>開池者在 UTG／MP：只用 QQ+、AK、AQs 加注（擠壓）。開池者在 CO／BTN：99+、AQs+、AJs、KQs、AQo+ 加注</td></tr><tr><td>你在大盲，不加注的牌</td><td>照大盲防守表跟注（賠率比單挑好）；這一格沒有另外驗證過</td></tr></table></div>
+<h2>二、翻牌</h2>
+<h3>你是開池者</h3>
+<div class="scroll"><table><tr><th>你的牌</th><th>做法</th></tr><tr><td>頂對以上（頂對、超對、兩對、set）</td><td>下 25%</td></tr><tr><td>中小對、A 高、空氣、單純聽牌</td><td>過牌</td></tr><tr><td>A 高乾燥牌面（A72 這種）</td><td>全部過牌，強牌也過</td></tr><tr><td>你最後行動、前面兩人都過牌、乾燥牌面（K72、883、952）</td><td>可以全範圍下 25%</td></tr><tr><td>大注（75%、超池）</td><td>不用，任何牌面都虧</td></tr></table></div>
+<h3>你在大盲</h3>
+<div class="scroll"><table><tr><th>情況</th><th>做法</th></tr><tr><td>翻牌你先行動</td><td>全部過牌</td></tr><tr><td>開池者下 25%，平跟的人棄</td><td>set、兩對：加注。頂對、中對：跟。花聽、兩頭順：跟或加注。卡順＋高張：跟。A 高牌面的口袋小對、空氣：棄</td></tr><tr><td>開池者下 25%，平跟的人也跟</td><td>收緊：set 加注，頂對跟，中對大多跟；弱對子、卡順、空氣棄</td></tr><tr><td>有人下 50% 以上</td><td>只留頂對以上和強聽牌</td></tr></table></div>
+<h2>三、轉牌</h2>
+<div class="scroll"><table><tr><th>前面怎麼走</th><th>做法</th></tr><tr><td>翻牌三個人都過牌，轉牌輪到你、前面沒人下注</td><td>對子、聽牌、空氣都可以下 50–66%</td></tr><tr><td>你翻牌下注被跟（剩一人或兩人）</td><td>只打價值：頂對好踢腳以上、強聽牌。想多打，只加沒有攤牌價值的小牌空氣，下 50%；A 高和口袋對過牌</td></tr><tr><td>你跟了翻牌，轉牌他再下注</td><td>頂對以上跟；中小對棄</td></tr><tr><td>翻牌三人都過牌，轉牌別人下注</td><td>小注（40% 以下）一對可以跟；中注以上只留頂對</td></tr></table></div>
+<h2>四、河牌</h2>
+<div class="scroll"><table><tr><th>情況</th><th>做法</th></tr><tr><td>有人下 40% 底池以上</td><td>一對棄。下注的人 58–73% 是兩對以上，不管他前面有沒有放棄過一條街</td></tr><tr><td>有人下小注（40% 以下）</td><td>頂對可以跟；中小對看價格</td></tr><tr><td>轉牌大家都過牌，河牌輪到你</td><td>可以下 50–75%，價值牌和空氣都行</td></tr><tr><td>轉牌有人下注過</td><td>只打價值牌，不詐唬</td></tr></table></div>
+<p>和單挑最大的不同：單挑時「前面放棄過一條街的人，河牌下注常是詐唬」，三人底池不成立。</p>
+<h2>五、看對手調整</h2>
+<div class="scroll"><table><tr><th>對手</th><th>改什麼</th></tr><tr><td>剩下的對手很緊</td><td>翻牌你最後行動時可以多用全範圍 25%</td></tr></table></div>
+</details>
+<details id="s7"><summary>§7　小盲開池，你在大盲跟（你有位置）</summary>
+<p>SB 開 2.5–3bb，你跟注，你有位置。底池約 6bb。</p>
+<h2>標準規則</h2>
+<div class="scroll"><table><tr><th>你的牌</th><th>動作</th></tr><tr><td>兩對以上、set</td><td>加注</td></tr><tr><td>花聽（含對子＋花聽）、兩頭順</td><td>加注</td></tr><tr><td>任何對子（頂對到口袋小對）、卡順</td><td>跟</td></tr><tr><td>沒對子沒聽牌（A 高、空氣）</td><td>棄</td></tr></table></div>
+<h2>一、他下小注（25%）→ 全部加注</h2>
+<p>任何牌都加注到約 7.4bb。對 HUD「被加注棄牌」很低的跟注站，改回標準規則。</p>
+<h2>二、他下 50% → 標準規則</h2>
+<h2>三、他過牌 → 你一定下注</h2>
+<div class="scroll"><table><tr><th>牌面</th><th>尺寸</th></tr><tr><td>A72</td><td>75%（A、22／77、空氣）＋25%（中小對、弱 A）</td></tr><tr><td>K72／Q72</td><td>75% 為主</td></tr><tr><td>952／883</td><td>75% 約 2/3、50% 約 1/3</td></tr><tr><td>KK6</td><td>25% 為主；T／9／8 高空氣用 75%</td></tr><tr><td>AJ6♥♥／KQ6♥♥</td><td>75% 全範圍</td></tr></table></div>
+<h2>四、其他</h2>
+<div class="scroll"><table><tr><th>情況</th><th>做法</th></tr><tr><td>加注後他跟（轉牌）</td><td>價值牌、聽牌續打 50–75%；純詐唬過牌放棄，補到聽牌或高張才再打</td></tr><tr><td>加注後他再加注</td><td>對手這時再加注只有 3–7%：兩對以上繼續，一對和空氣棄</td></tr><tr><td>他下 75% 以上</td><td>照「標準規則」，但比頂對小的對子在 A 高、兩花大牌面改棄</td></tr></table></div>
+<p>一句話：他小注就全部加注、他 50% 就照標準規則、他過牌你就下注。</p>
+<h2>轉牌、河牌</h2>
+<p>轉牌他再下注（§12「大盲跟了翻牌，轉牌他再打」那一列）：頂對、超對滿池以內跟；第二對半池以內跟、75% 以上棄；小對和裸聽牌 40% 以內跟（細表見 §15）；兩對以上加注；空氣棄。他下超過滿池：頂對踢腳 J 以上才跟。</p>
+<p>河牌看 §13：先看轉牌有沒有人下注。轉牌兩邊都過牌 → 誰先下注誰贏，頂對 50–75%、空氣可下注、中小對過牌；轉牌有人下注被跟 → 只打價值，空氣超池或放棄。他下注時看他前面怎麼打；被加注一對棄。</p>
+<p>他放棄得快，你有位置就去收。</p>
+<p>・你跟了翻牌、他轉牌過牌：中小對、聽牌、空氣都下注 60–75%。頂對下注或過牌都可以。</p>
+<p>・翻牌兩邊過牌：轉牌、河牌他再過牌，任何牌都下注 50–75%。</p>
+<p>・河牌，你跟翻牌、轉牌兩邊過牌：他過牌 → 沒對子的牌下注 50–75%；他下 41–85% → 中小對可以跟；他下小注多半是中小對，看你的對子大小。</p>
+<p>・你下翻牌被跟後的第二槍：空氣不打，價值牌和聽牌照打。</p>
+</details>
+<details id="s8"><summary>§8　你在小盲開池，大盲跟（你沒位置）</summary>
+<p>翻前：小盲沒人進池開 86%（手上有 A、K、Q、J 任何一張就開，對子和同花全開）。</p>
+<p>你在 SB 開 2–2.5bb，大盲跟注，你先行動。底池約 5bb。大盲跟注範圍幾乎沒有超對（99 以上多半 3-bet），所以小注可以全範圍打。</p>
+<h2>一、你先行動 → 全範圍 25%（整合版）</h2>
+<div class="scroll"><table><tr><th>牌面</th><th>做法</th></tr><tr><td>A72、K72、Q72、KK6</td><td>全範圍 25%</td></tr><tr><td>952、883</td><td>全範圍 25%</td></tr><tr><td>KQ6♥♥</td><td>全範圍 25%</td></tr><tr><td>AJ6♥♥（A 高兩花）</td><td>全範圍 75%</td></tr></table></div>
+<p>想再多賺一點：set、強頂對、超對改打 130%，其他 25%。</p>
+<h2>二、他的反應</h2>
+<div class="scroll"><table><tr><th>情況</th><th>你的牌 → 動作</th></tr><tr><td>你打 25%，他加注</td><td>set、兩對、超對、對子＋聽牌 → 跟；頂對好踢腳跟一次；其他棄</td></tr><tr><td>你打 75% 或超池，他加注</td><td>兩對以上、組合聽 → 跟；一對棄</td></tr><tr><td>他領打（少見）</td><td>頂對以上加注，中對、聽牌跟，空氣棄</td></tr><tr><td>你過牌，他下注</td><td>頂對以上、聽牌跟；中小對面對 ≤50% 跟；空氣棄</td></tr></table></div>
+<h2>三、他跟注 → 轉牌（沒位置）</h2>
+<div class="scroll"><table><tr><th>你的牌</th><th>轉牌</th></tr><tr><td>超對、set、兩對</td><td>60–75% 續打；非堅果不超池</td></tr><tr><td>頂對</td><td>過牌：他打就跟一次（≤60% 跟，好踢腳可到 85%）；他過牌回來河牌打 40–50%</td></tr><tr><td>空氣、聽牌</td><td>過牌（沒位置不連續下注詐唬）；他打 ≤33% 聽牌可跟</td></tr><tr><td>中小對</td><td>過牌，他打 ≤33% 跟一次</td></tr><tr><td>補完聽牌牌面（第三張花、四張順）</td><td>超對／兩對過牌</td></tr><tr><td>翻牌大家都過牌</td><td>轉牌你先下注：對子、空氣、強牌都打（延遲下注）</td></tr></table></div>
+<p>一句話：沒位置也全範圍 25%；只有 AJ6 這種 A 高兩花面全範圍 75%；轉牌只有超對以上續打，頂對以下過牌。</p>
+<h2>河牌</h2>
+<p>河牌看 §13：先看轉牌有沒有人下注。轉牌兩邊都過牌 → 誰先下注誰贏，頂對 50–75%、空氣可下注、中小對過牌；轉牌有人下注被跟 → 只打價值，空氣超池或放棄。他下注時看他前面怎麼打；被加注一對棄。</p>
+<p>例外：翻牌兩邊過牌、轉牌你下注被跟，空氣河牌可以打 25–75%，不用超池。</p>
+</details>
+<details id="s9"><summary>§9　你在前位開池，被後面的人平跟（你沒位置）</summary>
+<p>翻前：照 UTG／MP 開池表，不用因為後面有人而改。</p>
+<p>你在 UTG／MP 開 2bb，CO／BTN（或 MP）平跟，大盲棄，單挑你先行動。他的平跟範圍：口袋對 22–TT、同花 A、同花連張、AQ／AJ／KQ，沒有 JJ 以上。</p>
+<h2>一、你先行動 → 全範圍 25%（整合版）</h2>
+<div class="scroll"><table><tr><th>牌面</th><th>做法</th></tr><tr><td>A72</td><td>全範圍 25%</td></tr><tr><td>K72</td><td>全範圍 25%</td></tr><tr><td>Q72</td><td>全範圍 25%</td></tr><tr><td>952</td><td>全範圍 25%</td></tr><tr><td>883、KK6</td><td>全範圍 25%</td></tr><tr><td>AJ6♥♥、KQ6♥♥（兩張大牌兩花）</td><td>強牌打大、其他 25%（0.2–0.9%）</td></tr></table></div>
+<p>強牌＝set、兩對、超對、頂對好踢腳；打大用 130% 最好，75% 也可以。不要因為沒位置就全部過牌。</p>
+<h2>二、他的反應</h2>
+<div class="scroll"><table><tr><th>情況</th><th>你的牌 → 動作</th></tr><tr><td>你打 25%，他加注</td><td>set、兩對、超對、對子＋聽牌 → 跟；頂對好踢腳跟一次；其他棄</td></tr><tr><td>你打 75% 或超池，他加注</td><td>兩對以上、組合聽 → 跟；一對棄</td></tr><tr><td>你過牌，他下注</td><td>頂對以上、聽牌跟；中小對面對 ≤50% 跟；空氣棄</td></tr></table></div>
+<h2>三、他跟注 → 轉牌（沒位置）</h2>
+<div class="scroll"><table><tr><th>你的牌</th><th>轉牌</th></tr><tr><td>超對、set、兩對</td><td>60–75% 續打；非堅果不超池</td></tr><tr><td>頂對</td><td>過牌：他打就跟一次（≤60% 跟，好踢腳可到 85%）；他過牌回來河牌打 40–50%</td></tr><tr><td>空氣、聽牌</td><td>過牌（沒位置不連續下注詐唬）；他打 ≤33% 聽牌可跟</td></tr><tr><td>中小對</td><td>過牌，他打 ≤33% 跟一次</td></tr><tr><td>補完聽牌牌面（第三張花、四張順）</td><td>超對／兩對過牌</td></tr><tr><td>翻牌大家都過牌</td><td>轉牌你先下注：對子、空氣、強牌都打（延遲下注）</td></tr></table></div>
+<p>一句話：被後位平跟、你沒位置也一樣全範圍 25%；只有兩張大牌兩花面，強牌打大、其他 25%；轉牌只有超對以上續打，頂對以下過牌。</p>
+<h2>河牌</h2>
+<p>河牌看 §13：先看轉牌有沒有人下注。轉牌兩邊都過牌 → 誰先下注誰贏，頂對 50–75%、空氣可下注、中小對過牌；轉牌有人下注被跟 → 只打價值，空氣超池或放棄。他下注時看他前面怎麼打；被加注一對棄。</p>
+</details>
+<details id="s10"><summary>§10　你在 CO／BTN 開池，小盲平跟（你有位置）</summary>
+<p>翻前：照 CO／BTN 開池表。</p>
+<p>你在 CO／BTN 開 2bb，SB 平跟、大盲棄，單挑 SB 先行動。SB 平跟範圍：口袋對 22–99、同花 A、同花連張、AQ／AJ／KQ，沒有 TT 以上。</p>
+<h2>一、他過牌 → 全範圍 25%</h2>
+<p>有位置、他又已經示弱，任何牌面都全範圍下 25%。</p>
+<h2>二、他的反應</h2>
+<div class="scroll"><table><tr><th>情況</th><th>你的牌 → 動作</th></tr><tr><td>他領打（少見，11%）</td><td>對手領打多是一對（頂對 31%、強牌 9%）：兩對以上、強聽牌加注；頂對以上、中對、聽牌跟；空氣棄</td></tr><tr><td>你打 25%，他加注</td><td>set、兩對、超對、對子＋聽牌 → 跟；頂對好踢腳跟一次；其他棄</td></tr><tr><td>你打 75% 以上，他加注</td><td>兩對以上、組合聽 → 跟；一對棄</td></tr></table></div>
+<h2>三、他跟注 → 轉牌（你有位置）</h2>
+<div class="scroll"><table><tr><th>你的牌</th><th>轉牌</th></tr><tr><td>超對、頂對好踢腳（J 以上）</td><td>他過牌 → 打 50%</td></tr><tr><td>弱頂對</td><td>過牌</td></tr><tr><td>set、兩對、強聽牌</td><td>打 50%；非堅果不超池</td></tr><tr><td>空氣（高張）</td><td>他過牌 → 乾面打 50%；濕牌面（兩花、連張）過牌，留到河牌再打</td></tr><tr><td>中小對</td><td>過牌攤牌</td></tr><tr><td>他轉牌領打</td><td>頂對以上跟；中小對 ≤33% 跟；聽牌看賠率</td></tr></table></div>
+<p>一句話：被 SB 平跟、你有位置，任何牌面全範圍 25%；他領打時一對跟、空氣棄；轉牌他過牌，你頂對以上和空氣都打第二槍。</p>
+<h2>河牌</h2>
+<p>河牌看 §13：先看轉牌有沒有人下注。轉牌兩邊都過牌 → 誰先下注誰贏，頂對 50–75%、空氣可下注、中小對過牌；轉牌有人下注被跟 → 只打價值，空氣超池或放棄。他下注時看他前面怎麼打；被加注一對棄。</p>
+</details>
+<details id="s11"><summary>§11　你開池被有位置的人 3-bet，你跟（你沒位置）</summary>
+<p>一句話：翻牌全部過牌。他下注，只有頂對以上和超對繼續；沒中的牌和小口袋對，跟或棄的 EV 都是 0，直接棄最省事。</p>
+<div class="scroll"><table><tr><th>街</th><th>做法</th></tr><tr><td>翻前</td><td>UTG／MP 開池被後面的人 3-bet：4-bet KK+、AK；跟 QQ、JJ、AQs、KQs；其他棄。CO 被 BTN 3-bet：4-bet QQ+、AK；跟 JJ–66、AQs–ATs、KQs–KTs、QJs、AQo</td></tr><tr><td>翻牌：你先行動</td><td>全部過牌，中 set 也過牌（領打每一手都比較差）。不加注、不過牌加注詐唬</td></tr><tr><td>翻牌：他下注</td><td>頂對以上、超對、set：跟。比牌面最大那張小的口袋對、沒中的高張：A／K／Q 高牌面棄；J 以下牌面只跟小注（33% 以內）一次，半池以上只留超對和 AK。花聽、兩頭順照 §14</td></tr><tr><td>轉牌：他再下注</td><td>空白牌：頂對、超對跟到 75%，其他一對棄。出 A 或 K：比它小的對子全棄。他翻牌過牌回來：轉牌下注和過牌一樣，照 §12</td></tr><tr><td>河牌：他第三槍或全下</td><td>頂對頂踢腳（AK）、比牌面大的超對：跟。KQ 這種頂對打平，棄。比牌面小的口袋對（K 面的 QQ–TT）：棄</td></tr></table></div>
+</details>
+<details id="s12"><summary>§12　轉牌執行表（所有底池）</summary>
+<p>牌力：強＝兩對以上；頂對好踢腳＝踢腳 J 以上；中小對＝比頂對小的對子；空氣＝沒對子也沒聽牌。尺寸都是底池的百分比。</p>
+<p>一句話：你有位置的第二槍，強牌、好頂對、聽牌、空氣都打，中小對和弱頂對過牌；沒位置只有強牌繼續打。翻牌大家都過牌，轉牌先下注的人佔便宜。面對第二槍，頂對跟到滿池，第二對跟到半池，小對只跟小注。被加注：單一加注底池一對棄，3-bet 底池頂對好踢腳以上跟。</p>
+<h2>一、輪到你 → 要不要下注</h2>
+<div class="scroll"><table><tr><th>線路</th><th>強</th><th>超對、頂對好踢腳</th><th>弱頂對</th><th>中小對</th><th>聽牌</th><th>空氣</th></tr><tr><td>單一加注底池，你開池有位置，翻牌打被跟，他過牌</td><td>打 50%</td><td>打 50%</td><td>過牌</td><td>過牌</td><td>打 50%</td><td>打 50%</td></tr><tr><td>單一加注底池，你開池沒位置，翻牌打被跟</td><td>打 60–75%</td><td>超對打 60–75%；頂對過牌</td><td>過牌</td><td>過牌</td><td>過牌</td><td>過牌</td></tr><tr><td>3-bet 底池，你 3-bet 沒位置，翻牌打被跟</td><td>打</td><td>打</td><td>過牌</td><td>過牌</td><td>打</td><td>過牌</td></tr><tr><td>3-bet 底池，你 3-bet 有位置，A／K／Q 高牌面、兩花大牌面</td><td>打 75%</td><td>打 75%（AK 一半）</td><td>過牌</td><td>過牌</td><td>打 75%</td><td>打 75%</td></tr><tr><td>同上，低牌面</td><td>打 75%</td><td>打 75%</td><td>—</td><td>打 75%</td><td>打 75%</td><td>打 75%；只有 AK 過牌</td></tr><tr><td>3-bet 底池，你跟 3-bet 有位置，轉牌他過牌</td><td>打 50–75%</td><td>打 50–75%</td><td>過牌</td><td>過牌</td><td>強聽牌打</td><td>過牌</td></tr><tr><td>大盲，翻牌大家都過牌，轉牌你先行動</td><td>打 50–75%</td><td>打 50–75%</td><td>打</td><td>打 50–75%</td><td>打或過都可以</td><td>打或過都可以</td></tr><tr><td>你開池沒位置，翻牌大家都過牌</td><td>打</td><td>打</td><td>打</td><td>打</td><td>打</td><td>打</td></tr><tr><td>3-bet 底池，你 3-bet 沒位置，翻牌大家都過牌</td><td>打 60–75%</td><td>打 60–75%</td><td>過牌</td><td>過牌</td><td>打 60%</td><td>打一槍</td></tr></table></div>
+<p>3-bet 底池沒位置的尺寸：乾燥高牌面 50%，濕、同花、公對面 75%。補完聽牌的轉牌（第三張同花、四張可成順）：超對、兩對過牌。</p>
+<h2>二、他下注 → 你跟不跟</h2>
+<div class="scroll"><table><tr><th>線路</th><th>頂對、超對</th><th>中小對</th><th>聽牌</th><th>強</th><th>空氣</th></tr><tr><td>大盲跟了翻牌，轉牌他再打</td><td>滿池以內跟</td><td>第二對半池以內跟，75% 以上棄；小對 40% 以內跟</td><td>33% 以下才跟</td><td>加注</td><td>棄</td></tr><tr><td>同上，他打超過滿池</td><td>踢腳 J 以上跟；弱踢腳棄</td><td>棄</td><td>花聽＋對子或高張、對子＋兩頭順跟；裸聽牌棄</td><td>加注</td><td>棄</td></tr><tr><td>你開池沒位置，過牌後他打</td><td>60% 以下跟，好踢腳到 85%</td><td>33% 以下跟</td><td>33% 以下跟</td><td>加注</td><td>棄</td></tr><tr><td>3-bet 底池，你跟 3-bet，轉牌他再打</td><td>高牌面 50% 以下跟、75% 只有好踢腳；其他牌面跟</td><td>Q 以下牌面 50% 以內跟一次；A／K 高牌面棄</td><td>裸聽牌棄；組合聽牌推</td><td>加注</td><td>棄</td></tr></table></div>
+<h2>三、你下注被加注</h2>
+<div class="scroll"><table><tr><th>情況</th><th>做法</th></tr><tr><td>單一加注底池</td><td>一對棄</td></tr><tr><td>3-bet 底池被推全下</td><td>超對、頂對好踢腳跟；花聽、兩頭順跟；弱頂對以下棄</td></tr><tr><td>3-bet 底池你跟注方、已經套進去</td><td>頂對、超對不棄</td></tr></table></div>
+<h2>四、三人底池</h2>
+<div class="scroll"><table><tr><th>情況</th><th>做法</th></tr><tr><td>翻牌三個人都過牌</td><td>轉牌輪到你、前面沒人下注：對子、聽牌、空氣都可以打 50–66%</td></tr><tr><td>你翻牌下注被跟（剩一人或兩人）</td><td>第二槍只打價值牌：頂對好踢腳以上、強聽牌。想多打：只加沒有攤牌價值的小牌空氣，打 50%；A 高和口袋對過牌</td></tr><tr><td>你跟了翻牌，轉牌他再打</td><td>頂對以上跟；中小對棄</td></tr><tr><td>翻牌三人都過牌，轉牌別人下注</td><td>小注（40% 以下）一對可以跟；中注以上只留頂對</td></tr></table></div>
+</details>
+<details id="s13"><summary>§13　河牌執行表（所有底池）</summary>
+<p>尺寸：小＝底池 40% 以下、中＝40–80%、滿池＝80–120%、超池＝120% 以上。牌力：強＝兩對以上；頂＝頂對或超對；中＝比頂對小的對子；空＝沒對子。</p>
+<p>一句話：看「下注的人前面怎麼打」。前面放棄過一條街的人，河牌下注一半是唬；一路打三條街的人是真的；跟了兩條街才突然下注的人最真。</p>
+<p>下注之前再問一句：轉牌有沒有人下注。轉牌兩邊都過牌 → 兩邊都沒有強牌，誰先下注誰贏（你在大盲先行動也一樣）。轉牌有人下注又被跟 → 只打價值；你在大盲就過牌，不領打。</p>
+<h2>一、他下注 → 你跟不跟</h2>
+<div class="scroll"><table><tr><th>他前面怎麼打</th><th>你拿頂對／超對</th><th>你拿中小對</th></tr><tr><td>翻牌打、轉牌過牌、河牌再打</td><td>任何尺寸都跟</td><td>中、滿池都跟；小注可棄可跟</td></tr><tr><td>翻牌跟注、轉牌雙方過牌、河牌他打（含大盲領打）</td><td>跟到超池</td><td>跟到滿池；超池棄</td></tr><tr><td>翻牌、轉牌都沒人打，河牌他打</td><td>全跟</td><td>小、中跟；滿池可棄</td></tr><tr><td>翻牌沒人打、轉牌他打、河牌再打</td><td>跟到滿池</td><td>小注跟；中注以上棄</td></tr><tr><td>單一加注底池，他三條街都打</td><td>小、中跟；滿池棄</td><td>只跟小注</td></tr><tr><td>3-bet 底池，3-bet 的人三條街都打（含河牌大注、全下）</td><td>頂對 A／K 踢腳、超對：跟，全下也跟。弱踢腳頂對：滿池以下跟，超過棄</td><td>棄</td></tr><tr><td>他跟了兩條街，河牌突然下注／領打</td><td>只跟小注；中注以上棄</td><td>棄</td></tr><tr><td>他加注你的河牌下注</td><td>一對全棄（加注全下：堅果以外全棄）</td><td>棄</td></tr></table></div>
+<p>注意：「他推全下，一對一律棄」只對單一加注底池成立；3-bet 底池裡 3-bet 的人一路打到河牌下大注或全下，常常有空氣。</p>
+<h2>二、輪到你 → 要不要下注</h2>
+<div class="scroll"><table><tr><th>你的牌</th><th>轉牌雙方過牌之後（他弱）</th><th>轉牌你打、他跟了之後</th><th>3-bet 底池</th></tr><tr><td>強（兩對以上）</td><td>超池 130%（他跟 17–30%，你超池每手比中注多賺約一倍）</td><td>75% 到超池，越強打越大，堅果超池</td><td>推；剩不到一個底池就全下</td></tr><tr><td>頂對／超對</td><td>中注 50–75%</td><td>小到中注 33–50%（好踢腳、河牌是不相干的小牌）；河牌出同花、成順、公對就過牌；弱踢腳過牌。依據：你打 40–80% 被跟時，他 42% 是兩對以上，頂對只贏一半；打 40% 以下被跟時他七成半是頂對和中對</td><td>打兩街後：推（被跟贏 55%；你過牌的話他 46% 會下注，而且多半是真牌）。只打過一街：中注</td></tr><tr><td>中小對</td><td>過牌攤牌</td><td>過牌</td><td>過牌</td></tr><tr><td>空氣</td><td>超池 130%；或中注</td><td>要打就超池；中注是負的；不然放棄</td><td>只打過一街：中注可以。打過兩街：放棄</td></tr></table></div>
+<p>位置調整（開池的人是 UTG／MP 時）：你在大盲，小對、A 高、第二對早一步棄，面對滿池以上的第三槍連頂對好踢腳也棄；你自己在 UTG／MP 開池，空氣第三槍更少。</p>
+<h2>三、全下</h2>
+<div class="scroll"><table><tr><th>情況</th><th>做法</th></tr><tr><td>你想推</td><td>強牌推。一對只在「3-bet 底池、你 3-bet 沒位置、翻牌轉牌都打被跟」這條線推頂對以上；其他情況一對不推</td></tr><tr><td>他推：單一加注底池</td><td>一對棄；兩對約打平；順子同花看有沒有更大的</td></tr><tr><td>他推：3-bet 底池、他一路打下來</td><td>頂對 A／K 踢腳、超對跟；弱踢腳頂對約打平；中小對棄</td></tr><tr><td>他加注全下</td><td>堅果以外全棄</td></tr></table></div>
+<h2>五、三人底池</h2>
+<div class="scroll"><table><tr><th>情況</th><th>做法</th></tr><tr><td>有人下注 40% 底池以上</td><td>一對棄。下注的人 58–73% 是兩對以上，不管他前面有沒有打過（單挑時「前面放棄過一條街的人常是唬」在三人底池不成立）</td></tr><tr><td>有人下小注（40% 以下）</td><td>頂對可以跟；中小對看價格</td></tr><tr><td>轉牌大家都過牌，河牌輪到你</td><td>可以下 50–75%</td></tr><tr><td>轉牌有人下注過</td><td>只打價值牌，不詐唬</td></tr></table></div>
+<h2>六、河牌出第三張同花</h2>
+<p>一般玩家看到第三張同花不會比較怕。</p>
+<p>你翻牌、轉牌都打過，河牌成花：不要把「成花再詐唬」當計畫。手上沒有那個花色的 A 或 K 就放棄；3-bet 底池一律不詐唬。</p>
+<p>轉牌大家都過牌的線不受影響，照第二節打。</p>
+</details>
+<details id="s14"><summary>§14　翻牌面對下注：跟注門檻和棄牌清單</summary>
+<h2>翻牌防守：權重表與棄牌清單</h2>
+<p>小注跟寬，大注跟窄；面對 33%、50%，對子都不棄。</p>
+<h2>1. 權重表（1 分 ≈ 4% 勝率，由高到低）</h2>
+<p>基本分：頂對／超對 14、第二對 10、聽花 9、第三對／底對／小口袋對 8、兩頭順 8、兩高張 6、卡順 5、單高張 3、後門花 1、後門順 1。有對子時不加高張分；三張同花或已有順子的牌面，高張只算一半。</p>
+<div class="scroll"><table><tr><th>組合</th><th>分數</th><th>可以跟的注碼（%）</th></tr><tr><td>第二對＋後門花</td><td>11</td><td>33 / 50 / 75</td></tr><tr><td>兩頭順＋單高張</td><td>11</td><td>33 / 50 / 75</td></tr><tr><td>卡順＋兩高張</td><td>11</td><td>33 / 50 / 75</td></tr><tr><td>第二對</td><td>10</td><td>33 / 50 / 75</td></tr><tr><td>聽花</td><td>9</td><td>33 / 50</td></tr><tr><td>兩頭順＋後門花</td><td>9</td><td>33 / 50</td></tr><tr><td>第三對／小口袋對＋後門花</td><td>9</td><td>33 / 50</td></tr><tr><td>第三對／小口袋對</td><td>8</td><td>33 / 50</td></tr><tr><td>兩頭順</td><td>8</td><td>33 / 50</td></tr><tr><td>卡順＋單高張</td><td>8</td><td>33 / 50</td></tr><tr><td>兩高張＋後門花＋後門順</td><td>8</td><td>33 / 50</td></tr><tr><td>兩高張＋後門花</td><td>7</td><td>33 / 50</td></tr><tr><td>兩高張＋後門順</td><td>7</td><td>33 / 50</td></tr><tr><td>卡順＋後門花</td><td>6</td><td>33</td></tr><tr><td>兩高張</td><td>6</td><td>33</td></tr><tr><td>單高張＋後門花＋後門順</td><td>5</td><td>33</td></tr><tr><td>卡順</td><td>5</td><td>33</td></tr><tr><td>單高張＋後門花</td><td>4</td><td>33</td></tr><tr><td>單高張＋後門順</td><td>4</td><td>33</td></tr><tr><td>單高張</td><td>3</td><td>全棄</td></tr><tr><td>後門花＋後門順</td><td>2</td><td>全棄</td></tr><tr><td>只有一個後門</td><td>1</td><td>全棄</td></tr><tr><td>空氣</td><td>0</td><td>全棄</td></tr></table></div>
+<p>12 分以上（兩對以上、頂對／超對、聽花＋高張或順子聽牌等）面對 33%～75% 都不棄，不列出。注意：口袋對介於牌面最大兩張之間＝第二對（10 分），加後門花、後門順就是 12 分，面對 75% 以下不棄。</p>
+<p>3-bet 底池門檻各減 1 分（例：3 分的單高張在 3-bet 底池也能跟 33%）。</p>
+<h2>2. 跟注門檻</h2>
+<div class="scroll"><table><tr><th>對手下注</th><th>達到就跟</th><th>需要勝率</th></tr><tr><td>33%（小注，25–38%）</td><td>4 分</td><td>20%</td></tr><tr><td>50%</td><td>7 分</td><td>25%</td></tr><tr><td>75%</td><td>10 分</td><td>30%</td></tr><tr><td>130%</td><td>12 分</td><td>36%</td></tr></table></div>
+<h2>3. 棄牌清單（你面對的注 82% 是 33% 或 50%）</h2>
+<p>面對 33%：只棄</p>
+<p>完全空氣：沒對子、沒聽牌、沒高張（例：54 在 KQ9）</p>
+<p>只有一個後門聽牌</p>
+<p>單一加注底池：只有一張高張、完全沒後門（3-bet 底池照跟）</p>
+<p>面對 50%：棄「沒對子、也沒聽花或兩頭順」的牌，但這兩種要跟</p>
+<p>兩高張＋後門花（例：KQ 在 842，有後門花）</p>
+<p>卡順＋高張（例：Q9 在 JT3）</p>
+<p>後門花＋後門順＋一張高張仍然棄</p>
+<p>面對 75% 以上：改記跟注清單</p>
+<p>75%：第二對以上、聽花、兩頭順</p>
+<p>130%：頂對以上、強聽牌</p>
+<h2>5. 跟了以後</h2>
+<p>轉牌他過牌：你過牌或小注拿價值，便宜攤牌</p>
+<p>轉牌他下大注：小對子照上面的清單棄，只損失翻牌那一小注</p>
+<p>對手轉牌下注多半有牌、河牌詐唬少 → 這是小對子跟一槍會賺的原因</p>
+</details>
+<details id="s15"><summary>§15　轉牌面對下注：跟注清單</summary>
+<p>一句話：頂對跟到滿池，第二對跟到半池，小對和裸聽牌只跟小注；對子或花聽再加一樣東西（聽牌、高張）就往上跟一級。</p>
+<h2>單一加注底池</h2>
+<div class="scroll"><table><tr><th>你的牌</th><th>最多跟到</th></tr><tr><td>兩對以上</td><td>加注</td></tr><tr><td>超對</td><td>任何尺寸</td></tr><tr><td>頂對好踢腳（J 以上）</td><td>任何尺寸，含超池</td></tr><tr><td>頂對弱踢腳</td><td>滿池以內；超池棄</td></tr><tr><td>任何對子＋花聽或兩頭順</td><td>滿池以內</td></tr><tr><td>第二對（沒聽牌）</td><td>半池以內；75% 以上棄</td></tr><tr><td>小對、口袋小對（沒聽牌）</td><td>40% 以內</td></tr><tr><td>對子＋卡順</td><td>比同樣的對子多跟一級：第二對到 65%、小對到半池</td></tr><tr><td>花聽＋順聽（組合聽）</td><td>滿池以內，也可以加注</td></tr><tr><td>花聽＋一張高張</td><td>75% 以內</td></tr><tr><td>裸花聽</td><td>40% 以內</td></tr><tr><td>兩頭順＋高張</td><td>65% 以內</td></tr><tr><td>裸兩頭順</td><td>40% 以內</td></tr><tr><td>卡順（有沒有高張都一樣）</td><td>棄</td></tr><tr><td>兩高張、A 高、空氣</td><td>棄</td></tr></table></div>
+<h2>3-bet 底池</h2>
+<p>照轉牌執行表的格子，補上聽牌的細分。</p>
+<div class="scroll"><table><tr><th>你的牌</th><th>最多跟到</th></tr><tr><td>超對、頂對好踢腳</td><td>A／K 高牌面 75% 以內；其他牌面都跟</td></tr><tr><td>頂對弱踢腳</td><td>A／K 高牌面半池以內；其他牌面跟</td></tr><tr><td>第二對</td><td>Q 以下牌面半池以內跟一次；A／K 高牌面棄</td></tr><tr><td>小對</td><td>40% 以內</td></tr><tr><td>組合聽</td><td>全下</td></tr><tr><td>裸花聽、裸順聽</td><td>棄（籌碼淺，中了也收不到錢）</td></tr><tr><td>剩下的籌碼不到一個底池</td><td>頂對、超對不棄</td></tr></table></div>
+<h2>他下超過滿池（130% 左右）</h2>
+<div class="scroll"><table><tr><th>你的牌</th><th>做法</th></tr><tr><td>頂對好踢腳（J 以上）</td><td>跟</td></tr><tr><td>頂對弱踢腳、第二對</td><td>棄</td></tr><tr><td>比牌面小的口袋對</td><td>棄</td></tr><tr><td>對子＋兩頭順；花聽＋對子或高張</td><td>跟</td></tr><tr><td>裸兩頭順、卡順、沒中的高張</td><td>棄</td></tr><tr><td>轉牌出蓋過牌面的 K 或 A</td><td>原本的頂對變第二對：棄。帶花聽才跟</td></tr><tr><td>開池的人是 CO</td><td>比對 BTN 再緊一點</td></tr></table></div>
+</details>
+<p class="note">個人學習紀錄，依特定級別玩家的傾向整理，不是通用最佳解，也不是獲利保證。</p>
+</div>
+<script>
+function openHash(){const d=document.getElementById(location.hash.slice(1));if(d){d.open=true;d.scrollIntoView()}}
+addEventListener('hashchange',openHash);openHash();
+</script>
+</body>
+</html>
