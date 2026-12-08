@@ -24,3 +24,9 @@
 .steps-list li{counter-increment:s;position:relative;padding-left:34px;margin-bottom:8px}
 .steps-list li::before{content:counter(s);position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--bg);font-size:.8rem;font-weight:700;display:flex;align-items:center;justify-content:center}
 .layer ol a{text-decoration:none}
+.c-tool{--c:#a16207}.b-tool{background:#a16207}
+.c-wood{--c:#15803d}.b-wood{background:#15803d}
+.c-step{--c:#94a3b8}.b-step{background:#94a3b8}
+.cover{margin:8px 0 20px}.cover img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+.cover figcaption{color:var(--sub);font-size:.85rem;margin-top:6px}
+.c-proc{--c:#15803d}.b-proc{background:#15803d}
