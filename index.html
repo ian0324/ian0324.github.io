@@ -51,6 +51,7 @@
   </header>
   <section id="about"><h2>關於我</h2><p id="aboutText"></p></section>
   <section id="works"><h2>作品</h2><div class="grid" id="workList"></div></section>
+  <section id="code"><h2>程式碼下載</h2><p style="color:var(--sub);margin-top:-4px">只有程式碼，不含任何手牌、班表、帳號等資料。</p><div class="grid" id="codeList"></div></section>
   <section id="contact"><h2>聯絡方式</h2><ul class="contact" id="contactList"></ul></section>
   <footer id="foot"></footer>
 </div>
@@ -66,6 +67,12 @@ const me = {
     { title: "木工", desc: "從圖紙到 3D 模擬再到成品　點我看一步一步 →", link: "wood.html", img: "wood-cover.jpg" },
     { title: "排班小工具", desc: "班表、請假、換班網站＋LINE 小幫手　點我看做法和試用 →", link: "schedule.html", img: "schedule-cover.jpg" },
     { title: "視唱練耳", desc: "自動出五線譜視唱、猜調性、5 級音感訓練　點我直接練 →", link: "ear/index.html", img: "ear-cover.jpg" }
+  ],
+  code: [
+    { title: "撲克手牌追蹤器", desc: "Python，本機開網頁看統計（約 120 KB）", file: "downloads/撲克手牌追蹤器_程式碼.zip" },
+    { title: "木工 3D 模擬", desc: "單一 HTML，瀏覽器直接打開（約 75 KB）", file: "downloads/木工3D模擬_程式碼.zip" },
+    { title: "排班系統", desc: "Flask 網站＋OR-Tools 排班程式，人名已匿名（約 450 KB）", file: "downloads/排班系統_程式碼.zip" },
+    { title: "視唱練耳", desc: "React＋Vite 原始碼（約 40 KB）", file: "downloads/視唱練耳_程式碼.zip" }
   ],
   contacts: []
 };
@@ -97,6 +104,13 @@ me.works.forEach(w => {
   }
   add(card, "h3", w.title);
   add(card, "p", w.desc);
+});
+me.code.forEach(c => {
+  const card = add($("codeList"), "a");
+  card.className = "card"; card.href = c.file; card.setAttribute("download", "");
+  card.style.cssText = "display:block;text-decoration:none;color:inherit";
+  add(card, "h3", "⬇ " + c.title);
+  add(card, "p", c.desc);
 });
 me.contacts.forEach(c => {
   const li = add($("contactList"), "li");
