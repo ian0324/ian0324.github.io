@@ -41,7 +41,7 @@
 <div class="wrap">
   <nav>
     <strong id="brand"></strong>
-    <div><a href="#about">關於我</a><a href="#works">作品</a><a href="#" id="ytNav" target="_blank" rel="noopener">▶ YouTube</a><a href="#contact">聯絡</a><a href="#" id="themeBtn" title="切換配色"></a></div>
+    <div><a href="#about">關於我</a><a href="#works">作品</a><a href="#" id="ytNav" target="_blank" rel="noopener">▶ YouTube</a><a href="#" id="igNav" target="_blank" rel="noopener">IG</a><a href="#contact">聯絡</a><a href="#" id="themeBtn" title="切換配色"></a></div>
   </nav>
   <header>
     <h1 id="hello"></h1>
@@ -50,7 +50,7 @@
   </header>
   <section id="about"><h2>關於我</h2><p id="aboutText"></p></section>
   <section id="works"><h2>作品</h2><div class="grid" id="workList"></div></section>
-  <section id="yt"><h2>YouTube 頻道</h2><div class="grid" id="ytList"></div></section>
+  <section id="yt"><h2>YouTube／IG</h2><div class="grid" id="ytList"></div></section>
   <section id="code"><h2>程式碼下載</h2><p style="color:var(--sub);margin-top:-4px">只有程式碼，不含任何手牌、班表、帳號等資料。</p><div class="grid" id="codeList"></div></section>
   <section id="contact"><h2>聯絡方式</h2><ul class="contact" id="contactList"></ul></section>
   <footer id="foot"></footer>
@@ -75,6 +75,7 @@ const me = {
     { title: "視唱練耳", desc: "React＋Vite 原始碼（約 40 KB）", file: "downloads/視唱練耳_程式碼.zip" }
   ],
   youtube: "https://www.youtube.com/channel/UCgszQJL7NCmJuyqtqgH8LYA",
+  instagram: "https://www.instagram.com/ian8403092017/",
   contacts: []
 };
 
@@ -113,7 +114,17 @@ if (me.youtube) {
   card.style.cssText = "display:block;text-decoration:none;color:inherit";
   add(card, "h3", "▶ 我的 YouTube 頻道");
   add(card, "p", "點我到頻道看影片（另開分頁）→");
-} else { $("yt").remove(); $("ytNav").remove(); }
+}
+if (me.instagram) {
+  $("igNav").href = me.instagram;
+  const card = add($("ytList"), "a");
+  card.className = "card"; card.href = me.instagram; card.target = "_blank"; card.rel = "noopener";
+  card.style.cssText = "display:block;text-decoration:none;color:inherit";
+  add(card, "h3", "📷 我的 Instagram");
+  add(card, "p", "點我看 IG（另開分頁）→");
+} else $("igNav").remove();
+if (!me.youtube) $("ytNav").remove();
+if (!me.youtube && !me.instagram) $("yt").remove();
 me.code.forEach(c => {
   const card = add($("codeList"), "a");
   card.className = "card"; card.href = c.file; card.setAttribute("download", "");
