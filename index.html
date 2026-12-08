@@ -5,13 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>個人介紹</title>
 <style>
-  :root{
+  html[data-theme="light"]{
     --bg:#f4f6f5; --card:#ffffff; --ink:#16231f; --sub:#5b6b66;
     --line:#dde4e1; --accent:#0f6e63; --accent-ink:#ffffff;
   }
-  @media (prefers-color-scheme:dark){
-    :root{--bg:#101716;--card:#18221f;--ink:#e8efec;--sub:#9db0aa;--line:#2a3834;--accent:#4fc3b0;--accent-ink:#07221d}
-  }
+  :root{--bg:#101716;--card:#18221f;--ink:#e8efec;--sub:#9db0aa;--line:#2a3834;--accent:#4fc3b0;--accent-ink:#07221d}
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
   body{background:var(--bg);color:var(--ink);line-height:1.8;
@@ -37,12 +35,13 @@
   ul.contact span{color:var(--sub);min-width:5em}
   footer{padding:28px 0;color:var(--sub);font-size:.85rem}
 </style>
+<script src="theme.js"></script>
 </head>
 <body>
 <div class="wrap">
   <nav>
     <strong id="brand"></strong>
-    <div><a href="#about">關於我</a><a href="#works">作品</a><a href="#contact">聯絡</a></div>
+    <div><a href="#about">關於我</a><a href="#works">作品</a><a href="#contact">聯絡</a><a href="#" id="themeBtn" title="切換配色"></a></div>
   </nav>
   <header>
     <h1 id="hello"></h1>
@@ -121,6 +120,10 @@ if (!me.contacts.length) {
   $("contact").remove();
   document.querySelector('nav a[href="#contact"]').remove();
 }
+const tb = $("themeBtn");
+const tbText = () => { tb.textContent = ianTheme.get() === "light" ? "🌙 暗色" : "☀ 淺色"; };
+tb.onclick = e => { e.preventDefault(); ianTheme.set(ianTheme.get() === "light" ? "dark" : "light"); tbText(); };
+tbText();
 $("foot").textContent ="© " + new Date().getFullYear() + " " + me.name;
 </script>
 </body>

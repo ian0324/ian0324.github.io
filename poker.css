@@ -1,7 +1,7 @@
-:root{--bg:#f4f6f5;--card:#fff;--ink:#16231f;--sub:#5b6b66;--line:#dde4e1;--accent:#0f6e63;--warn:#b5532f;
+html[data-theme="light"]{--bg:#f4f6f5;--card:#fff;--ink:#16231f;--sub:#5b6b66;--line:#dde4e1;--accent:#0f6e63;--warn:#b5532f;
   --raise:#d9534f;--call:#3a9b6b;--fold:#e4e8e6;--na:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#101716;--card:#18221f;--ink:#e8efec;--sub:#9db0aa;--line:#2a3834;--accent:#4fc3b0;--warn:#e08a63;
-  --raise:#c9453f;--call:#2f8a5c;--fold:#2a3532;--na:#141c1a}}
+:root{--bg:#101716;--card:#18221f;--ink:#e8efec;--sub:#9db0aa;--line:#2a3834;--accent:#4fc3b0;--warn:#e08a63;
+  --raise:#c9453f;--call:#2f8a5c;--fold:#2a3532;--na:#141c1a}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);line-height:1.8;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
 .wrap{max-width:900px;margin:0 auto;padding:0 16px 48px}
