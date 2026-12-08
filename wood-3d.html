@@ -1329,5 +1329,6 @@ renderForm();size();rebuild(true);
 (function loop(){requestAnimationFrame(loop);if(flatTargets&&asmT!==asmTo){const d=matchMedia('(prefers-reduced-motion: reduce)').matches?99:1/(60*asmSpeed);asmT=asmT<asmTo?Math.min(asmTo,asmT+d):Math.max(asmTo,asmT-d);anim();if(asmT===flatTargets.info.length&&asmTo===asmT){flatTargets.labels.forEach(o=>{root.remove(o);o.element.remove()});flatTargets=null;$('stepBtns').hidden=true;const b=$('flatBtn');b.textContent='拆解攤平';b.classList.remove('on');anim();view('iso')}}if(grid)grid.visible=cam.position.y>0;ctl.update();renderer.render(scene,cam);lab.render(scene,cam)})();
 })();
 </script>
+<a id="ianHome" href="index.html" style="position:fixed;right:12px;top:8px;z-index:100000;background:#1f2937;color:#e5e7eb;border:1px solid #4b5563;border-radius:999px;padding:7px 14px;font:600 14px/1.2 system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.35);opacity:.92">← 回 Ian 的網站</a>
 </body>
 </html>

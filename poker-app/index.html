@@ -1180,5 +1180,6 @@ $('#f_stake').addEventListener('change',()=>lsSet('stake_sel',$('#f_stake').valu
 LAST_SNAP=snapFilters();kvSync().then(()=>{const st=lsGet('stake_sel','');if(st){$('#f_stake').value=st;F.stake=st;LAST_SNAP=snapFilters()}}).then(loadMeta).then(m=>{if(!m.hands)document.querySelector('nav button[data-p=import]').click();else loadOverview()});
 window.addEventListener('resize',()=>{if(curPage()==='overview')api('graph').then(drawGraph)});
 </script>
+<a id="ianHome" href="../index.html" style="position:fixed;left:12px;bottom:12px;z-index:100000;background:#1f2937;color:#e5e7eb;border:1px solid #4b5563;border-radius:999px;padding:7px 14px;font:600 14px/1.2 system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.35);opacity:.92">← 回 Ian 的網站</a>
 </body>
 </html>
