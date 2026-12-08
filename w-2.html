@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>帳號和權限｜排班小工具｜Ian</title>
+<link rel="stylesheet" href="poker.css">
+<link rel="stylesheet" href="sched.css">
+</head>
+<body>
+<div class="wrap">
+<div class="crumbs"><a href="index.html">首頁</a> › <a href="schedule.html">排班小工具</a> › <a href="w.html">請假網頁搭建</a></div>
+<h1>2-2　帳號和權限</h1><p class="big">用員工代號登入；看得到什麼、按得到什麼，一律照「現在是誰」判斷。</p><h2>流程圖</h2><div class="flow"><div class="legend"><span class="who b-staff">同事</span><span class="who b-web">網站</span><span class="who b-boss">站主任</span></div><div class="node c-staff"><span class="n">1</span><span class="who b-staff">同事</span><span class="t">輸入員工代號＋密碼</span></div><div class="arrow">↓</div><div class="node c-web"><span class="n">2</span><span class="who b-web">網站</span><span class="t">第一次登入：要求改密碼</span></div><div class="arrow">↓</div><div class="node c-web"><span class="n">3</span><span class="who b-web">網站</span><span class="t">照「現在是誰」決定顯示哪些頁面</span></div><div class="arrow">↓</div><div class="fork"><div class="node c-staff"><span class="n">4</span><span class="who b-staff">同事</span><span class="t">看到自己的資料</span></div><div class="node c-boss"><span class="n">5</span><span class="who b-boss">站主任</span><span class="t">忘記密碼 → 後台重設</span></div></div></div><h2>一步一步</h2><ol class="steps-list"><li>帳號＝員工代號，第一次登入要改密碼。</li><li>忘記密碼由站主任在後台重設。</li><li>權限照「現在是誰」：站主任預覽同事畫面時，看到的跟那位同事一模一樣。</li></ol>
+<nav class="pn"><a class="prev" href="w-1.html">← 請假表單</a><a class="next" href="w-3.html">看班表 →</a></nav>
+</div>
+</body>
+</html>

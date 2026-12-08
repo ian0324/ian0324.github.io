@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>臨時請假（一步一步）｜排班小工具｜Ian</title>
+<link rel="stylesheet" href="poker.css">
+<link rel="stylesheet" href="sched.css">
+</head>
+<body>
+<div class="wrap">
+<div class="crumbs"><a href="index.html">首頁</a> › <a href="schedule.html">排班小工具</a> › <a href="m.html">合併</a></div>
+<h1>3-3　臨時請假（一步一步）</h1><p class="big">最完整的一條流程：從同事送出，到班表改好、通知被動到的人。</p><h2>流程圖</h2><div class="flow"><div class="legend"><span class="who b-staff">同事</span><span class="who b-web">網站</span><span class="who b-sync">同步程式</span><span class="who b-engine">排班程式</span><span class="who b-boss">站主任</span><span class="who b-line">LINE 小幫手</span></div><div class="node c-staff"><span class="n">1</span><span class="who b-staff">同事</span><span class="t">送出臨時請假</span><small>網站或 LINE</small></div><div class="arrow">↓</div><div class="node c-web"><span class="n">2</span><span class="who b-web">網站</span><span class="t">收件，等試算</span></div><div class="arrow">↓</div><div class="node c-sync"><span class="n">3</span><span class="who b-sync">同步程式</span><span class="t">抓到新申請</span></div><div class="arrow">↓</div><div class="node c-engine"><span class="n">4</span><span class="who b-engine">排班程式</span><span class="t">試算 4 個補班方案</span><small>照扣分排序，約 1 分鐘</small></div><div class="arrow">↓</div><div class="node c-web"><span class="n">5</span><span class="who b-web">網站</span><span class="t">顯示方案</span></div><div class="arrow">↓</div><div class="fork"><div class="node c-staff"><span class="n">6</span><span class="who b-staff">同事</span><span class="t">徵詢同事代班</span><small>同事按「可以／沒辦法」</small></div><div class="node c-boss"><span class="n">7</span><span class="who b-boss">站主任</span><span class="t">看方案比較</span></div></div><div class="arrow">↓</div><div class="node c-boss"><span class="n">8</span><span class="who b-boss">站主任</span><span class="t">選方案核准</span></div><div class="arrow">↓</div><div class="node c-engine"><span class="n">9</span><span class="who b-engine">排班程式</span><span class="t">改 Excel＋記異動帳本</span></div><div class="arrow">↓</div><div class="node c-web"><span class="n">10</span><span class="who b-web">網站</span><span class="t">重新匯出班表</span></div><div class="arrow">↓</div><div class="node c-line"><span class="n">11</span><span class="who b-line">LINE 小幫手</span><span class="t">通知被動到的人</span></div></div><h2>一步一步</h2><ol class="steps-list"><li>同事在網站或 LINE 送出臨時請假。</li><li>同步程式抓到，排班程式試算幾個補班方案，照扣分排序。</li><li>可以先徵詢同事「能不能幫忙代班」，同事按可以／沒辦法。</li><li>站主任選方案核准。</li><li>排班程式改 Excel、記進異動帳本，網站重新匯出班表。</li><li>被動到的人收到通知。</li></ol>
+<nav class="pn"><a class="prev" href="m-2.html">← 同步程式</a><a class="next" href="m-4.html">換班和手動改班 →</a></nav>
+</div>
+</body>
+</html>

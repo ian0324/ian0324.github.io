@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同步程式｜排班小工具｜Ian</title>
+<link rel="stylesheet" href="poker.css">
+<link rel="stylesheet" href="sched.css">
+</head>
+<body>
+<div class="wrap">
+<div class="crumbs"><a href="index.html">首頁</a> › <a href="schedule.html">排班小工具</a> › <a href="m.html">合併</a></div>
+<h1>3-2　同步程式</h1><p class="big">電腦上的同步程式每 30 秒問網站一次：有新申請就叫排班程式算。</p><h2>流程圖</h2><div class="flow"><div class="legend"><span class="who b-sync">同步程式</span><span class="who b-web">網站</span><span class="who b-engine">排班程式</span></div><div class="node c-sync"><span class="n">1</span><span class="who b-sync">同步程式</span><span class="t">每 30 秒問網站</span></div><div class="arrow">↓</div><div class="node c-web"><span class="n">2</span><span class="who b-web">網站</span><span class="t">有新申請嗎？</span></div><div class="arrow">↓</div><div class="fork"><div class="node c-sync"><span class="n">3</span><span class="who b-sync">同步程式</span><span class="t">沒有：等下一輪</span></div><div class="node c-engine"><span class="n">4</span><span class="who b-engine">排班程式</span><span class="t">有：交給排班程式算</span></div></div><div class="arrow">↓</div><div class="node c-sync"><span class="n">5</span><span class="who b-sync">同步程式</span><span class="t">把結果傳回網站</span></div></div><h2>一步一步</h2><ol class="steps-list"><li>同步程式每 30 秒跟網站對一次。</li><li>沒有新申請就等下一輪。</li><li>有新申請就交給排班程式算，算完把結果傳回網站。</li></ol>
+<nav class="pn"><a class="prev" href="m-1.html">← 資料打通</a><a class="next" href="m-3.html">臨時請假（一步一步） →</a></nav>
+</div>
+</body>
+</html>

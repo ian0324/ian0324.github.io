@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雲端備援｜排班小工具｜Ian</title>
+<link rel="stylesheet" href="poker.css">
+<link rel="stylesheet" href="sched.css">
+</head>
+<body>
+<div class="wrap">
+<div class="crumbs"><a href="index.html">首頁</a> › <a href="schedule.html">排班小工具</a> › <a href="m.html">合併</a></div>
+<h1>3-5　雲端備援</h1><p class="big">電腦關機時，雲端那份同步程式自動接手；電腦開機後再交回來。</p><h2>流程圖</h2><div class="flow"><div class="legend"><span class="who b-sync">同步程式</span><span class="who b-cloud">雲端／外部</span></div><div class="node c-sync"><span class="n">1</span><span class="who b-sync">同步程式</span><span class="t">電腦定時報到</span></div><div class="arrow">↓</div><div class="fork"><div class="node c-sync"><span class="n">2</span><span class="who b-sync">同步程式</span><span class="t">有報到：電腦處理</span><small>4 個方案約 1 分鐘</small></div><div class="node c-cloud"><span class="n">3</span><span class="who b-cloud">雲端／外部</span><span class="t">超過 3 分鐘沒報到：雲端接手</span><small>約 3 分鐘</small></div></div><div class="arrow">↓<span>電腦重新開機</span></div><div class="node c-sync"><span class="n">4</span><span class="who b-sync">同步程式</span><span class="t">先抓回雲端改過的檔案</span></div><div class="arrow">↓</div><div class="node c-sync"><span class="n">5</span><span class="who b-sync">同步程式</span><span class="t">交回電腦處理</span></div><div class="back">↩ 兩邊改到同一個檔 → 另存「衝突」讓人決定</div></div><h2>一步一步</h2><ol class="steps-list"><li>電腦的同步程式定時報到。</li><li>超過 3 分鐘沒報到，雲端接手處理申請。</li><li>電腦開機後，先把雲端改過的檔案抓回來，再交回電腦。</li><li>兩邊改到同一個檔不覆蓋，另存一份標「衝突」讓人決定。</li></ol>
+<nav class="pn"><a class="prev" href="m-4.html">← 換班和手動改班</a><a class="next" href="m-6.html">LINE 小幫手 →</a></nav>
+</div>
+</body>
+</html>

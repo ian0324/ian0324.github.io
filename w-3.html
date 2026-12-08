@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>看班表｜排班小工具｜Ian</title>
+<link rel="stylesheet" href="poker.css">
+<link rel="stylesheet" href="sched.css">
+</head>
+<body>
+<div class="wrap">
+<div class="crumbs"><a href="index.html">首頁</a> › <a href="schedule.html">排班小工具</a> › <a href="w.html">請假網頁搭建</a></div>
+<h1>2-3　看班表</h1><p class="big">排好的班表放上網站，每個人登入就看得到自己的班。</p><h2>流程圖</h2><div class="flow"><div class="legend"><span class="who b-file">檔案</span><span class="who b-web">網站</span><span class="who b-staff">同事</span></div><div class="node c-file"><span class="n">1</span><span class="who b-file">檔案</span><span class="t">排好的 Excel 班表</span></div><div class="arrow">↓</div><div class="node c-web"><span class="n">2</span><span class="who b-web">網站</span><span class="t">轉成每人每天的班</span></div><div class="arrow">↓</div><div class="fork"><div class="node c-staff"><span class="n">3</span><span class="who b-staff">同事</span><span class="t">我的班表</span><small>月曆＋請假統計＋紅點</small></div><div class="node c-staff"><span class="n">4</span><span class="who b-staff">同事</span><span class="t">全站班表</span><small>當天誰上什麼班</small></div></div></div><h2>一步一步</h2><ol class="steps-list"><li>排班程式的 Excel 班表轉成網站資料。</li><li>我的班表：月曆看自己每天的班，下面是請假統計。</li><li>選單旁的紅色數字＝有人請你換班或代班，回覆了就消失。</li><li>全站班表：看當天誰上什麼班。</li></ol>
+<nav class="pn"><a class="prev" href="w-2.html">← 帳號和權限</a><a class="next" href="w-4.html">換班 →</a></nav>
+</div>
+</body>
+</html>

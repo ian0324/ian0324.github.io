@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>列車動態和轉乘資訊｜排班小工具｜Ian</title>
+<link rel="stylesheet" href="poker.css">
+<link rel="stylesheet" href="sched.css">
+</head>
+<body>
+<div class="wrap">
+<div class="crumbs"><a href="index.html">首頁</a> › <a href="schedule.html">排班小工具</a> › <a href="w.html">請假網頁搭建</a></div>
+<h1>2-7　列車動態和轉乘資訊</h1><p class="big">接交通部 TDX 開放資料，做臺東站到開表和列車地圖。</p><h2>流程圖</h2><div class="flow"><div class="legend"><span class="who b-cloud">雲端／外部</span><span class="who b-web">網站</span><span class="who b-staff">同事</span><span class="who b-line">LINE 小幫手</span></div><div class="node c-cloud"><span class="n">1</span><span class="who b-cloud">雲端／外部</span><span class="t">交通部 TDX 開放資料</span></div><div class="arrow">↓</div><div class="node c-web"><span class="n">2</span><span class="who b-web">網站</span><span class="t">有人看才抓、共用快取</span></div><div class="arrow">↓</div><div class="fork"><div class="node c-staff"><span class="n">3</span><span class="who b-staff">同事</span><span class="t">臺東站到開表</span></div><div class="node c-staff"><span class="n">4</span><span class="who b-staff">同事</span><span class="t">列車地圖</span></div><div class="node c-staff"><span class="n">5</span><span class="who b-staff">同事</span><span class="t">轉乘資訊</span></div></div><div class="arrow">↓</div><div class="node c-line"><span class="n">6</span><span class="who b-line">LINE 小幫手</span><span class="t">LINE 也能問車次</span></div></div><h2>一步一步</h2><ol class="steps-list"><li>有人看頁面才去抓資料，大家共用快取，半夜暫停。</li><li>臺東站到開表：車次、往哪、現在位置、準點或誤點。</li><li>列車地圖：用當天時刻表推算兩站之間的位置，沿著鐵軌移動。</li><li>轉乘資訊：公車、YouBike、飛機、船班。後台有用量卡估整月點數。</li></ol>
+<nav class="pn"><a class="prev" href="w-6.html">← 後台</a><a class="next" href="m.html">合併 →</a></nav>
+</div>
+</body>
+</html>

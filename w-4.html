@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>換班｜排班小工具｜Ian</title>
+<link rel="stylesheet" href="poker.css">
+<link rel="stylesheet" href="sched.css">
+</head>
+<body>
+<div class="wrap">
+<div class="crumbs"><a href="index.html">首頁</a> › <a href="schedule.html">排班小工具</a> › <a href="w.html">請假網頁搭建</a></div>
+<h1>2-4　換班</h1><p class="big">選日期，網站列出跟誰換不會違反規則，對方同意就成立。</p><h2>流程圖</h2><div class="flow"><div class="legend"><span class="who b-staff">同事</span><span class="who b-web">網站</span></div><div class="node c-staff"><span class="n">1</span><span class="who b-staff">同事</span><span class="t">A 選日期</span></div><div class="arrow">↓</div><div class="node c-web"><span class="n">2</span><span class="who b-web">網站</span><span class="t">列出可以換的人</span></div><div class="arrow">↓</div><div class="node c-staff"><span class="n">3</span><span class="who b-staff">同事</span><span class="t">A 送出換班</span></div><div class="arrow">↓</div><div class="node c-staff"><span class="n">4</span><span class="who b-staff">同事</span><span class="t">B 同意／拒絕</span></div><div class="arrow">↓</div><div class="node c-web"><span class="n">5</span><span class="who b-web">網站</span><span class="t">交給排班程式檢查（合併篇）</span></div></div><h2>一步一步</h2><ol class="steps-list"><li>A 選日期，網站列出可以換的人。</li><li>也可以查「我跟某人可以換哪幾天」；好幾天跟同一人對調可以一次送。</li><li>B 在網站同意或拒絕。</li><li>同意後交給排班程式檢查、改班表（見合併篇）。</li></ol>
+<nav class="pn"><a class="prev" href="w-3.html">← 看班表</a><a class="next" href="w-5.html">其他申請 →</a></nav>
+</div>
+</body>
+</html>

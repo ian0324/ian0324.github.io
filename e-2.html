@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用 OR-Tools 讓電腦排｜排班小工具｜Ian</title>
+<link rel="stylesheet" href="poker.css">
+<link rel="stylesheet" href="sched.css">
+</head>
+<body>
+<div class="wrap">
+<div class="crumbs"><a href="index.html">首頁</a> › <a href="schedule.html">排班小工具</a> › <a href="e.html">自動排班程式</a></div>
+<h1>1-2　用 OR-Tools 讓電腦排</h1><p class="big">每個人每天上什麼班當成變數，規則變成條件，讓求解器去找最好的組合。</p><h2>流程圖</h2><div class="flow"><div class="legend"><span class="who b-file">檔案</span><span class="who b-engine">排班程式</span></div><div class="fork"><div class="node c-file"><span class="n">1</span><span class="who b-file">檔案</span><span class="t">員工名單</span></div><div class="node c-file"><span class="n">2</span><span class="who b-file">檔案</span><span class="t">班別偏好表</span></div><div class="node c-file"><span class="n">3</span><span class="who b-file">檔案</span><span class="t">請假資料</span></div></div><div class="arrow">↓</div><div class="node c-engine"><span class="n">4</span><span class="who b-engine">排班程式</span><span class="t">建模型</span><small>變數：誰哪天上哪班；條件：規則</small></div><div class="arrow">↓</div><div class="node c-engine"><span class="n">5</span><span class="who b-engine">排班程式</span><span class="t">求解器找扣分最少的排法</span><small>時間到或一段時間沒進步就停</small></div><div class="arrow">↓</div><div class="node c-file"><span class="n">6</span><span class="who b-file">檔案</span><span class="t">Excel 班表</span></div></div><h2>一步一步</h2><ol class="steps-list"><li>準備三份資料：員工名單、班別偏好表、請假資料。</li><li>程式把「某人某天上某班」建成一個個 0／1 變數。</li><li>每條規則寫成條件：鐵律直接禁止，其他違反一次就加分。</li><li>Google OR-Tools 求解器在限定時間內找總扣分最少的排法。</li><li>結果寫成 Excel 班表。</li></ol>
+<nav class="pn"><a class="prev" href="e-1.html">← 整理規則</a><a class="next" href="e-3.html">兩段式排班 →</a></nav>
+</div>
+</body>
+</html>

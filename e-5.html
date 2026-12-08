@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>檢查報告與臨時異動｜排班小工具｜Ian</title>
+<link rel="stylesheet" href="poker.css">
+<link rel="stylesheet" href="sched.css">
+</head>
+<body>
+<div class="wrap">
+<div class="crumbs"><a href="index.html">首頁</a> › <a href="schedule.html">排班小工具</a> › <a href="e.html">自動排班程式</a></div>
+<h1>1-5　檢查報告與臨時異動</h1><p class="big">每次結果都附檢查報告；班表公布後有人臨時請假，只改受影響的格子。</p><h2>流程圖</h2><div class="flow"><div class="legend"><span class="who b-staff">同事</span><span class="who b-boss">站主任</span><span class="who b-engine">排班程式</span><span class="who b-file">檔案</span></div><div class="node c-staff"><span class="n">1</span><span class="who b-staff">同事</span><span class="t">有人臨時請假</span></div><div class="arrow">↓</div><div class="node c-boss"><span class="n">2</span><span class="who b-boss">站主任</span><span class="t">填臨時請假.xlsx</span></div><div class="arrow">↓</div><div class="node c-engine"><span class="n">3</span><span class="who b-engine">排班程式</span><span class="t">只改受影響的格子</span><small>先找空班 → 不夠才連鎖補位</small></div><div class="arrow">↓</div><div class="node c-file"><span class="n">4</span><span class="who b-file">檔案</span><span class="t">新版班表＋異動清單</span></div><div class="arrow">↓</div><div class="node c-boss"><span class="n">5</span><span class="who b-boss">站主任</span><span class="t">通知被動到的人</span></div></div><h2>一步一步</h2><ol class="steps-list"><li>每份 Excel 第一頁是檢查報告：所有違規和例外。</li><li>還有扣分明細、補班清單（誰補了誰）、系統排的公休。</li><li>臨時異動：只改受影響的格子，先找空班的人，不夠才連鎖補位。</li><li>產生「異動清單」，照著通知被動到的人。（後來這一步搬到網站上，見合併篇）</li></ol>
+<nav class="pn"><a class="prev" href="e-4.html">← 規則分三層＋權重</a><a class="next" href="w.html">請假網頁搭建 →</a></nav>
+</div>
+</body>
+</html>

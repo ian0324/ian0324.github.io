@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>規則分三層＋權重｜排班小工具｜Ian</title>
+<link rel="stylesheet" href="poker.css">
+<link rel="stylesheet" href="sched.css">
+</head>
+<body>
+<div class="wrap">
+<div class="crumbs"><a href="index.html">首頁</a> › <a href="schedule.html">排班小工具</a> › <a href="e.html">自動排班程式</a></div>
+<h1>1-4　規則分三層＋權重</h1><p class="big">規則輕重寫在純文字設定檔，改完存檔就生效，不用改程式。</p><h2>流程圖</h2><div class="flow"><div class="legend"><span class="who b-me">我</span><span class="who b-engine">排班程式</span><span class="who b-file">檔案</span></div><div class="node c-me"><span class="n">1</span><span class="who b-me">我</span><span class="t">改權重設定.txt</span><small>例：連續上班超過5天=中</small></div><div class="arrow">↓</div><div class="node c-engine"><span class="n">2</span><span class="who b-engine">排班程式</span><span class="t">重新執行</span></div><div class="arrow">↓</div><div class="node c-file"><span class="n">3</span><span class="who b-file">檔案</span><span class="t">新版本 Excel（v+1）</span></div><div class="arrow">↓</div><div class="node c-me"><span class="n">4</span><span class="who b-me">我</span><span class="t">看檢查報告和扣分明細</span></div><div class="back">↩ 不滿意 → 回到第 1 步再調</div></div><h2>一步一步</h2><ol class="steps-list"><li>鐵律：絕對不能違反（已核准的請假不動、7 天內一定有例假、夜班隔天要休）。</li><li>硬性：犯 1 次硬性，比犯再多次軟性都糟（補不到人、共用班空著、連上第 6 天）。</li><li>軟性：能避就避（班別偏好、日夜班平均）。</li><li>每條填重／中／輕（5／3／1 分），也可以整行搬到別的層。</li><li>排完看扣分明細，不滿意就回去調權重。</li></ol>
+<nav class="pn"><a class="prev" href="e-3.html">← 兩段式排班</a><a class="next" href="e-5.html">檢查報告與臨時異動 →</a></nav>
+</div>
+</body>
+</html>
