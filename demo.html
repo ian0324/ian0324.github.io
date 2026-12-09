@@ -15,21 +15,14 @@ body{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;max-width:560
 <body>
 <p><a href="index.html">← 回 Ian 的網站</a>　｜　<a href="schedule.html">排班小工具說明</a></p>
 <h1>排班小工具 試用</h1>
-<p id="st">正在確認展示站有沒有開…</p>
+<p>展示站 24 小時開著，手機、電腦都能直接試。</p>
 <div class="box">
 <b>試用帳號</b><br>
-同仁：代號 <code>11236</code>（高XX），密碼 <code>11236</code><br>
+入口密碼：<code>ian2026</code>（打開展示站先輸入這個）<br>
+同仁：代號 <code>50001</code>，密碼 <code>50001</code><br>
 後台：登入頁下面的「🔑 後台登入」，密碼 <code>admin1234</code>。後台的「帳號管理」可以切換成任何一位同事。
 </div>
-<p><a class="btn" id="go" href="https://further-latter-luck-organ.trycloudflare.com/sched/login">進入展示站</a></p>
-<p class="muted">展示站開在我自己的電腦上，電腦沒開的時候連不到。名字都只留姓氏，資料是複本，怎麼按都不影響真正的班表。網址更新時間：2026-12-08 14:47</p>
-<script>
-fetch("https://further-latter-luck-organ.trycloudflare.com/sched/login",{mode:"no-cors",cache:"no-store"}).then(function(){
-  document.getElementById("st").textContent="✅ 展示站開著，可以試用。";
-}).catch(function(){
-  document.getElementById("st").textContent="⏸ 展示站現在沒開（我的電腦關著）。晚點再試，或直接跟我說一聲。";
-  document.getElementById("go").style.opacity=".4";
-});
-</script>
+<p><a class="btn" href="https://ian777.pythonanywhere.com/">進入展示站</a></p>
+<p class="muted">名字只留姓氏、員工代號是假的，資料是複本，怎麼按都不影響真正的班表；每天會自動重置回原樣。展示站不會發 LINE。</p>
 </body>
 </html>
