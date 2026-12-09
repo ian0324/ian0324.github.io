@@ -50,7 +50,7 @@
   </header>
   <section id="about"><h2>關於我</h2><p id="aboutText"></p></section>
   <section id="works"><h2>作品</h2><div class="grid" id="workList"></div></section>
-  <section id="yt"><h2>YouTube／IG</h2><div class="grid" id="ytList"></div></section>
+  <section id="yt"><h2>YouTube／IG／下載</h2><div class="grid" id="ytList"></div></section>
   <section id="contact"><h2>聯絡方式</h2><ul class="contact" id="contactList"></ul></section>
   <footer id="foot"></footer>
 </div>
@@ -116,6 +116,13 @@ if (me.instagram) {
   add(card, "h3", "📷 我的 Instagram");
   add(card, "p", "點我看 IG（另開分頁）→");
 } else $("igNav").remove();
+{ // 程式碼下載：帶密碼直接進展示站，跳到下載區
+  const card = add($("ytList"), "a");
+  card.className = "card"; card.href = "https://ian777.pythonanywhere.com/works?pw=ian2026#dl"; card.target = "_blank"; card.rel = "noopener";
+  card.style.cssText = "display:block;text-decoration:none;color:inherit";
+  add(card, "h3", "⬇ 程式碼下載");
+  add(card, "p", "密碼：ian2026　點我直接到下載區（另開分頁）→");
+}
 if (!me.youtube) $("ytNav").remove();
 if (!me.youtube && !me.instagram) $("yt").remove();
 me.contacts.forEach(c => {
