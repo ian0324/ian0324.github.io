@@ -22,6 +22,10 @@
   header{padding:72px 0 64px;border-bottom:1px solid var(--line)}
   h1{font-size:clamp(2.2rem,7vw,3.6rem);line-height:1.25;margin-bottom:16px}
   header p{font-size:1.15rem;color:var(--sub);max-width:32em}
+  .hero{display:flex;align-items:center;gap:32px}
+  .hero>div{flex:1;min-width:0}
+  .me{width:min(260px,32%);height:auto;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
+  @media (max-width:640px){.hero{flex-direction:column-reverse;align-items:flex-start;gap:16px}.me{width:160px}}
   .btn{display:inline-block;margin-top:28px;padding:10px 24px;border-radius:6px;
     background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:700}
   section{padding:56px 0;border-bottom:1px solid var(--line)}
@@ -43,10 +47,13 @@
     <strong id="brand"></strong>
     <div><a href="#about">關於我</a><a href="#works">作品</a><a href="#" id="ytNav" target="_blank" rel="noopener">▶ YouTube</a><a href="#" id="igNav" target="_blank" rel="noopener">IG</a><a href="#contact">聯絡</a><a href="#" id="themeBtn" title="切換配色"></a></div>
   </nav>
-  <header>
-    <h1 id="hello"></h1>
-    <p id="tagline"></p>
-    <a class="btn" href="#works">看我的作品</a>
+  <header class="hero">
+    <div>
+      <h1 id="hello"></h1>
+      <p id="tagline"></p>
+      <a class="btn" href="#works">看我的作品</a>
+    </div>
+    <img class="me" src="me.png" alt="Ian 的 Q 版圖">
   </header>
   <section id="about"><h2>關於我</h2><p id="aboutText"></p></section>
   <section id="works"><h2>作品</h2><div class="grid" id="workList"></div></section>
@@ -59,7 +66,7 @@
 // 要改內容只改這一段；留空的區塊不會顯示
 const me = {
   name: "Ian",
-  tagline: "喜歡動腦也喜歡動手，正在研究德州撲克和木工。",
+  tagline: "以前在台鐵工作，現在是住在台東的 Ian。喜歡動腦也喜歡動手：打德州撲克、做木工、用 AI 做小工具解決生活中的麻煩。這裡放我做過的東西，歡迎直接試用、免費下載。",
   about: "撲克方面用手牌紀錄複盤，找出可以改進的打法；平常也做木工。遇到重複的工作，我喜歡做小工具解決。",
   works: [
     { title: "撲克學習", desc: "手牌複盤與策略筆記　點我看新手總綱 →", link: "poker.html", img: "poker-cover.jpg" },
