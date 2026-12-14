@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 6 章　放進 Godot，做到能走｜3D 車站｜Ian</title>
+<link rel="stylesheet" href="poker.css">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="sched.css">
+</head>
+<body>
+<div class="wrap">
+<div class="crumbs"><a href="index.html">首頁</a> › <a href="station.html">3D 車站搭建教學</a></div>
+<h1>第 6 章　放進 Godot，做到能走</h1>
+<p>Godot 載入 .glb 之後，要補四樣東西：碰撞、人物、燈光、回報工具。</p>
+<h2>座標會換方向</h2>
+<p>Blender 的上是 Z，Godot 的上是 Y。Blender 的 (x, y, z) 到 Godot 會變成 (x, z, -y)。入門練習裡北牆在 Blender 是 y = 3，到 Godot 就變成 z = -3。</p>
+<h2>走路不卡的設定</h2>
+<ul>
+<li><b>物理引擎用 Jolt。</b> 在專案設定把 3D 物理引擎設為 Jolt Physics。我們用原本的引擎時，人會被地面的接縫勾住。</li>
+<li><b>自動跨矮台階。</b> 撞到東西時，試著抬高一點再往前。我們設 0.42 公尺，路緣和門檻都能直接走過。</li>
+<li><b>碰撞面改成雙面，樓梯旁的縫填實。</b> 不然人會鑽進去掉出地圖。</li>
+<li><b>地圖邊界放隱形牆</b>，再加一個「瞬移回起點」的按鍵。</li>
+</ul>
+<h2>鏡頭不要被擋住</h2>
+<p>第三人稱的鏡頭會自動避開牆，但它只看得到<b>有碰撞的東西</b>。門框橫樑這類裝飾沒有碰撞，鏡頭就會停在裡面，擋掉半個畫面。</p>
+<p>做法是給這些高處的物件加一層「只擋鏡頭、不擋人」的碰撞。做完新室內，先用遊戲自己的鏡頭在各個角落拍一輪，再交出去。</p>
+<h2>讓椅子都能坐</h2>
+<p>遊戲開始時，程式照名稱找出全站的椅子，自動算出每個位子的位置和方向，目前有 395 個位子。新椅子照同樣的規則取名，就會自動能坐。</p>
+<p>站起來前要先找旁邊有沒有空位，不然人會卡在桌子裡。</p>
+<h2>讓假人幫你找卡點</h2>
+<p>放 60 個跟玩家同尺寸的虛擬人亂走，自動記下卡在哪裡、碰到哪個物件。同樣的測試，莫名卡住的次數從 2,086 次降到 133 次，掉出地圖從 32 次降到 0 次。</p>
+<h2>回報鍵是最值得先做的功能</h2>
+<p>按 R，打一句話，程式就自動存下：</p>
+<ul>
+<li>截圖</li>
+<li>人站的位置和面向</li>
+<li>準心對到的物件名稱和座標</li>
+</ul>
+<p>這樣「這裡太亮」就有明確位置，AI 可以直接找到要改的物件。</p>
+<figure class="shot"><a href="st-img06.jpg" title="點圖看大張"><img src="st-img06.jpg" width="1400" height="788" loading="lazy" alt="這是一筆真正的回報，說明只打了「太亮了 這邊」。中間的 ＋ 就是準心，左上角有位置座標。"></a></figure>
+<p>這是一筆真正的回報，說明只打了「太亮了 這邊」。中間的 ＋ 就是準心，左上角有位置座標。</p>
+<h2>程式怎麼分檔</h2>
+<p>一個功能一個檔：走路、列車、號誌、連線、演練、觸控各自分開。主程式只負責載入。檔案太大又大家都在改，最容易互相蓋掉。</p>
+<nav class="pn"><a class="prev" href="st-5.html">← 用 Blender 建模</a><a class="next" href="st-7.html">核心：股道表、轉轍器、號誌怎麼做、怎麼連動、怎麼修 →</a></nav>
+</div>
+</body>
+</html>

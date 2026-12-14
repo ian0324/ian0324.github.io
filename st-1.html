@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 章　大架構：哪些軟體、各做什麼、怎麼接｜3D 車站｜Ian</title>
+<link rel="stylesheet" href="poker.css">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="sched.css">
+</head>
+<body>
+<div class="wrap">
+<div class="crumbs"><a href="index.html">首頁</a> › <a href="station.html">3D 車站搭建教學</a></div>
+<h1>第 1 章　大架構：哪些軟體、各做什麼、怎麼接</h1>
+<p>整件事是一條生產線：現場資料進來，Blender 做成模型，Godot 把模型變成能走、能操作的遊戲，伺服器讓多人同場。這份教學用我們做的臺東站當例子，它從 2026 年 12 月 10 日開始，四天內做到能多人演練，內容更新到第五天（12 月 14 日）。</p>
+<figure class="shot"><a href="st-img01.jpg" title="點圖看大張"><img src="st-img01.jpg" width="1344" height="1060" loading="lazy" alt="整體架構：軟體怎麼分工、檔案怎麼流動"></a></figure>
+<p>整體架構：軟體怎麼分工、檔案怎麼流動</p>
+<p>軟體之間靠檔案交接，不用互相認識。Blender 只要交出 .glb，Python 只要交出 .json，Godot 就能接手，所以任何一段都可以單獨重做。</p>
+<div class="scroll"><table><tr><th>軟體</th><th>用白話說</th><th>在這裡負責什麼</th><th>交出什麼</th></tr><tr><td>Blender 5.3</td><td>3D 工廠</td><td>蓋建築、軌道、設備，整理 AI 做的粗模</td><td>.glb 模型</td></tr><tr><td>Godot 4.7</td><td>遊戲引擎</td><td>走路、碰撞、燈光、列車、操作、畫面文字</td><td>電腦版 .exe＋.pck、網頁版</td></tr><tr><td>Python 3.12</td><td>資料加工</td><td>時刻表、軌道配線、進路表轉成遊戲資料，並檢查有沒有矛盾</td><td>.json、貼圖</td></tr><tr><td>Hunyuan3D／Hyper3D</td><td>看圖捏形狀</td><td>車頭、長椅這類難用程式捏的曲面</td><td>粗模，要再回 Blender 整理</td></tr><tr><td>Node.js 24</td><td>接線生</td><td>登入、轉傳位置、聊天、無線電、收回報</td><td>連線服務</td></tr><tr><td>Tailscale Funnel</td><td>門牌</td><td>給你的電腦一個不會變的網址，別人在外面也連得到</td><td>固定網址</td></tr><tr><td>Claude Code</td><td>工頭兼工人</td><td>寫上面所有腳本、執行、測試、修錯</td><td>程式與成品</td></tr></table></div>
+<p><b>最常被誤會的一點：</b> 伺服器不會幫別人畫畫面。每台裝置都有一份完整車站，各用自己的顯示卡畫；伺服器只告訴大家「誰在哪裡、做了什麼」。</p>
+<nav class="pn"><a class="prev" href="station.html">← 回目錄</a><a class="next" href="st-2.html">從頭搭建的順序：先能走，再定位置，最後才多人 →</a></nav>
+</div>
+</body>
+</html>

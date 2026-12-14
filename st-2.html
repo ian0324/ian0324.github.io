@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 章　從頭搭建的順序：先能走，再定位置，最後才多人｜3D 車站｜Ian</title>
+<link rel="stylesheet" href="poker.css">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="sched.css">
+</head>
+<body>
+<div class="wrap">
+<div class="crumbs"><a href="index.html">首頁</a> › <a href="station.html">3D 車站搭建教學</a></div>
+<h1>第 2 章　從頭搭建的順序：先能走，再定位置，最後才多人</h1>
+<h2>只看這份，做得出來嗎</h2>
+<p><b>可以照著做，但不會自動生出一座一樣的車站。</b> 這份寫的是方法、先後順序和踩過的坑。程式由 AI 照你的資料寫，資料和現場知識要自己準備。</p>
+<p>如果要接手的是同一座臺東站，不要從頭做，直接拿整個專案資料夾接著改。</p>
+<p>從頭做另一座車站，開始前先備齊這些：</p>
+<div class="scroll"><table><tr><th>要準備</th><th>用在哪裡</th><th>沒有的話</th></tr><tr><td>有獨立顯示卡的 Windows 電腦</td><td>建模、跑遊戲</td><td>做得很慢，大場景會卡</td></tr><tr><td>Claude Code 這類會寫程式的 AI</td><td>寫腳本、執行、測試</td><td>要自己會寫 Python 和 Godot 程式</td></tr><tr><td>平面圖、竣工圖</td><td>建築和月台的尺寸</td><td>只能從空拍圖和照片量，誤差比較大</td></tr><tr><td>配線圖、號誌聯鎖圖表、時刻表</td><td>股道接法、號誌規則、列車</td><td>做得出外觀，做不出正確的行車</td></tr><tr><td>能到現場拍照的人</td><td>設備的位置和樣子</td><td>很多地方只能推論，之後要重做</td></tr><tr><td>懂行車的人</td><td>回答做法、對答案</td><td>錯了也沒有人看得出來</td></tr></table></div>
+<p>我們五天做到現在這樣，是因為同時開好幾個 AI 對話，而且使用者自己懂現場。第一次做要抓更久。</p>
+<h2>照這個順序做</h2>
+<p>每一步都要留下「打開就能走」的版本。先把整條生產線跑通一次，再回頭加細節。</p>
+<div class="scroll"><table><tr><th>順序</th><th>做什麼</th><th>看哪一章</th><th>做到這樣，才往下一步</th></tr><tr><td>1</td><td>裝軟體、做完入門練習、設好版本管理、跟 AI 講好規矩</td><td>第 2、3 章</td><td>練習的房間走得進去，也找得回前一版</td></tr><tr><td>2</td><td>收資料，定一套座標</td><td><a href="st-4.html">第 4 章</a></td><td>每張圖都換算得到同一套座標</td></tr><tr><td>3</td><td>灰盒：月台、站房、直的股道，全部用方塊</td><td><a href="st-5.html">第 5 章</a>、<a href="st-7.html">第 7 章</a>定位的第 1～3 步</td><td>跟空拍圖疊起來對得上</td></tr><tr><td>4</td><td>放進 Godot 能走，並做好回報鍵</td><td><a href="st-6.html">第 6 章</a></td><td>走不出地圖、不會卡住，按 R 收得到回報</td></tr><tr><td>5</td><td>彎的股道、轉轍器、號誌和進路</td><td><a href="st-7.html">第 7 章</a></td><td>每條進路走得通，懂行車的人看圖說對</td></tr><tr><td>6</td><td>列車照時刻表跑</td><td><a href="st-8.html">第 8 章</a>前半</td><td>一週的班次跑完，沒有車卡住或搶道岔</td></tr><tr><td>7</td><td>像現場：設備、貼圖、標誌、燈光</td><td>第 4、5 章</td><td>站在拍照的位置，跟照片比對得上</td></tr><tr><td>8</td><td>平常的操作：拿工具、打電話、扳轉轍器</td><td><a href="st-8.html">第 8 章</a></td><td>每個動作都能從頭做到完</td></tr><tr><td>9</td><td>多人連線</td><td><a href="st-9.html">第 9 章</a></td><td>兩台電腦看得到彼此，扳了轉轍器兩邊一樣</td></tr><tr><td>10</td><td>演練：加上劇本和故障</td><td><a href="st-8.html">第 8 章</a>後半、<a href="st-9.html">第 9 章</a>的演練房間</td><td>每個角色都能從頭演到尾</td></tr><tr><td>11</td><td>匯出，拿到別台電腦</td><td><a href="st-10.html">第 10 章</a></td><td>在一台沒裝過的電腦上打得開</td></tr></table></div>
+<p><b>外觀放在股道後面，是有原因的。</b> 股道一移動，電桿、警衝標和長草的圖都要跟著重算。先把位置定下來，後面才不用做兩次。</p>
+<p>人手夠時，第 7 步可以交給另一個 AI 對話，跟第 5、6 步同時做，前提是兩邊不改同一個檔案。</p>
+<p>做每一步時，遇到怪現象先查<a href="st-b.html">附錄 B</a> 的避坑總表；想看實際改過的例子，看<a href="st-a.html">附錄 A</a>。</p>
+<p>臺東站的灰盒和走路在第一天完成，列車和多人在第二天，操作和演練在第三天。細節到現在還在補。</p>
+<h2>每一步開頭，可以這樣跟 AI 說</h2>
+<p>照自己的車站改括號裡的字。一次只給一步，做完自己走一圈，再給下一步。</p>
+<div class="scroll"><table><tr><th>順序</th><th>可以這樣說</th></tr><tr><td>2</td><td>「這是（車站）的平面圖和空拍圖。先定一個原點和方向，列出每張圖怎麼換算，寫成一份文件。不確定的標推定。」</td></tr><tr><td>3</td><td>「照這份座標，用 Blender 腳本把月台、站房和直的股道做成方塊，匯出 glb，再跟空拍圖疊一張給我看。」</td></tr><tr><td>4</td><td>「放進 Godot，用第一人稱走路。按 R 可以截圖、打字，並記下位置和看到的物件。」</td></tr><tr><td>5</td><td>「照配線圖建股道表和轉轍器表，每一筆寫依據。先給我看（南端），畫成圖讓我對答案。」</td></tr><tr><td>6</td><td>「照時刻表讓列車跑，檢查一整週有沒有兩班車搶同一組轉轍器。」</td></tr><tr><td>7</td><td>「照這張照片做（服務台），位置在（售票口右邊），做成實體，不要貼照片。」</td></tr><tr><td>8</td><td>「做（手搖轉轍器）的完整動作。先把步驟列給我確認，再開始做。」</td></tr><tr><td>9</td><td>「加伺服器，讓兩台電腦看得到彼此，轉轍器和號誌也要同步。」</td></tr><tr><td>10</td><td>「這是劇本。每一句台詞都要對到一個動作，有不確定的先問我。」</td></tr><tr><td>11</td><td>「先備份上一版，再匯出電腦版，列出這版改了什麼。」</td></tr></table></div>
+<h2>安裝軟體</h2>
+<p>在 Windows 的 PowerShell 執行，一次一行：</p>
+<pre><code>winget install BlenderFoundation.Blender
+winget install GodotEngine.GodotEngine
+winget install Python.Python.3.12
+winget install OpenJS.NodeJS.LTS</code></pre>
+<ul>
+<li>Godot 要匯出成品，還得在編輯器的「管理匯出範本」下載同版本的範本。</li>
+<li>需要從外面連線時，才裝 Tailscale。</li>
+<li>開發用的電腦最好有獨立顯示卡。我們用 RTX 5070、32 GB 記憶體。</li>
+</ul>
+<h2>入門練習：十分鐘走通一次生產線</h2>
+<p>這個例子做一個有門的房間。看懂它，就看懂整個專案的做法。</p>
+<h3>1. 把下面存成 room.py。</h3>
+<pre><code>import bpy, os
+
+W, D, H = 10.0, 6.0, 3.0      # 房間長、寬、高（公尺）
+DOOR = 1.2                    # 門寬
+T = 0.2                       # 牆厚
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+
+def box(name, x, y, z, sx, sy, sz):
+    &quot;&quot;&quot;x、y 是中心，z 是底部&quot;&quot;&quot;
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(x, y, z + sz / 2))
+    o = bpy.context.object
+    o.name = name + &quot;-col&quot;    # Godot 匯入時看到 -col，會自動加碰撞
+    o.scale = (sx, sy, sz)
+    bpy.ops.object.transform_apply(scale=True, location=False, rotation=False)
+
+box(&quot;Floor&quot;, 0, 0, -T, W, D, T)
+box(&quot;Wall_N&quot;, 0, D / 2, 0, W, T, H)
+box(&quot;Wall_E&quot;, W / 2, 0, 0, T, D, H)
+box(&quot;Wall_W&quot;, -W / 2, 0, 0, T, D, H)
+side = (W - DOOR) / 2
+box(&quot;Wall_S1&quot;, -(DOOR + side) / 2, -D / 2, 0, side, T, H)
+box(&quot;Wall_S2&quot;, (DOOR + side) / 2, -D / 2, 0, side, T, H)
+
+bpy.ops.export_scene.gltf(filepath=os.path.abspath(&quot;room.glb&quot;),
+                          export_format=&quot;GLB&quot;, export_apply=True)</code></pre>
+<p><b>2. 在背景執行 Blender，產生 room.glb。</b> 路徑裡的版本號換成你安裝的版本。</p>
+<pre><code>&amp; &quot;C:\Program Files\Blender Foundation\Blender 5.3\blender.exe&quot; -b -P room.py</code></pre>
+<p><b>3. 在 Godot 建一個新專案，把 room.glb 拖進去，再拉到場景裡。</b> 地板和五面牆都會自己帶碰撞。</p>
+<p><b>4. 把 DOOR 改成 2.0，再跑一次第 2 步。</b> 用新的 room.glb 蓋掉專案裡的舊檔，Godot 會自動重新匯入。整座車站也是這樣改的：改數字、重跑、看結果。</p>
+<figure class="shot"><a href="st-img02.jpg" title="點圖看大張"><img src="st-img02.jpg" width="1400" height="408" loading="lazy" alt="只改一個數字，兩邊的牆會自己跟著縮短。"></a></figure>
+<p>只改一個數字，兩邊的牆會自己跟著縮短。</p>
+<nav class="pn"><a class="prev" href="st-1.html">← 大架構：哪些軟體、各做什麼、怎麼接</a><a class="next" href="st-3.html">怎麼跟 AI 分工 →</a></nav>
+</div>
+</body>
+</html>
