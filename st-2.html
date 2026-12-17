@@ -29,11 +29,7 @@
 <p>照自己的車站改括號裡的字。一次只給一步，做完自己走一圈，再給下一步。</p>
 <div class="scroll"><table><tr><th>順序</th><th>可以這樣說</th></tr><tr><td>2</td><td>「這是（車站）的平面圖和空拍圖。先定一個原點和方向，列出每張圖怎麼換算，寫成一份文件。不確定的標推定。」</td></tr><tr><td>3</td><td>「照這份座標，用 Blender 腳本把月台、站房和直的股道做成方塊，匯出 glb，再跟空拍圖疊一張給我看。」</td></tr><tr><td>4</td><td>「放進 Godot，用第一人稱走路。按 R 可以截圖、打字，並記下位置和看到的物件。」</td></tr><tr><td>5</td><td>「照配線圖建股道表和轉轍器表，每一筆寫依據。先給我看（南端），畫成圖讓我對答案。」</td></tr><tr><td>6</td><td>「照時刻表讓列車跑，檢查一整週有沒有兩班車搶同一組轉轍器。」</td></tr><tr><td>7</td><td>「照這張照片做（服務台），位置在（售票口右邊），做成實體，不要貼照片。」</td></tr><tr><td>8</td><td>「做（手搖轉轍器）的完整動作。先把步驟列給我確認，再開始做。」</td></tr><tr><td>9</td><td>「加伺服器，讓兩台電腦看得到彼此，轉轍器和號誌也要同步。」</td></tr><tr><td>10</td><td>「這是劇本。每一句台詞都要對到一個動作，有不確定的先問我。」</td></tr><tr><td>11</td><td>「先備份上一版，再匯出電腦版，列出這版改了什麼。」</td></tr></table></div>
 <h2>安裝軟體</h2>
-<p>在 Windows 的 PowerShell 執行，一次一行：</p>
-<pre><code>winget install BlenderFoundation.Blender
-winget install GodotEngine.GodotEngine
-winget install Python.Python.3.12
-winget install OpenJS.NodeJS.LTS</code></pre>
+<p>要裝的有：Blender（建模）、Godot（遊戲引擎）、Python（資料加工）、Node.js（連線伺服器）。四個都是免費軟體，到官網下載安裝就好；也可以請 AI 幫你列出安裝步驟。</p>
 <ul>
 <li>Godot 要匯出成品，還得在編輯器的「管理匯出範本」下載同版本的範本。</li>
 <li>需要從外面連線時，才裝 Tailscale。</li>
@@ -41,37 +37,12 @@ winget install OpenJS.NodeJS.LTS</code></pre>
 </ul>
 <h2>入門練習：十分鐘走通一次生產線</h2>
 <p>這個例子做一個有門的房間。看懂它，就看懂整個專案的做法。</p>
-<h3>1. 把下面存成 room.py。</h3>
-<pre><code>import bpy, os
-
-W, D, H = 10.0, 6.0, 3.0      # 房間長、寬、高（公尺）
-DOOR = 1.2                    # 門寬
-T = 0.2                       # 牆厚
-
-bpy.ops.wm.read_factory_settings(use_empty=True)
-
-def box(name, x, y, z, sx, sy, sz):
-    &quot;&quot;&quot;x、y 是中心，z 是底部&quot;&quot;&quot;
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(x, y, z + sz / 2))
-    o = bpy.context.object
-    o.name = name + &quot;-col&quot;    # Godot 匯入時看到 -col，會自動加碰撞
-    o.scale = (sx, sy, sz)
-    bpy.ops.object.transform_apply(scale=True, location=False, rotation=False)
-
-box(&quot;Floor&quot;, 0, 0, -T, W, D, T)
-box(&quot;Wall_N&quot;, 0, D / 2, 0, W, T, H)
-box(&quot;Wall_E&quot;, W / 2, 0, 0, T, D, H)
-box(&quot;Wall_W&quot;, -W / 2, 0, 0, T, D, H)
-side = (W - DOOR) / 2
-box(&quot;Wall_S1&quot;, -(DOOR + side) / 2, -D / 2, 0, side, T, H)
-box(&quot;Wall_S2&quot;, (DOOR + side) / 2, -D / 2, 0, side, T, H)
-
-bpy.ops.export_scene.gltf(filepath=os.path.abspath(&quot;room.glb&quot;),
-                          export_format=&quot;GLB&quot;, export_apply=True)</code></pre>
-<p><b>2. 在背景執行 Blender，產生 room.glb。</b> 路徑裡的版本號換成你安裝的版本。</p>
-<pre><code>&amp; &quot;C:\Program Files\Blender Foundation\Blender 5.3\blender.exe&quot; -b -P room.py</code></pre>
-<p><b>3. 在 Godot 建一個新專案，把 room.glb 拖進去，再拉到場景裡。</b> 地板和五面牆都會自己帶碰撞。</p>
-<p><b>4. 把 DOOR 改成 2.0，再跑一次第 2 步。</b> 用新的 room.glb 蓋掉專案裡的舊檔，Godot 會自動重新匯入。整座車站也是這樣改的：改數字、重跑、看結果。</p>
+<ol>
+<li><b>請 AI 寫一支 Blender 腳本：</b>做一個長 10、寬 6、高 3 公尺的房間，南牆開一個 1.2 公尺寬的門，所有尺寸寫在最上面，完成後匯出成模型檔。</li>
+<li><b>在背景執行 Blender 跑這支腳本，</b>產生模型檔。</li>
+<li><b>在 Godot 建一個新專案，把模型檔拖進去，再拉到場景裡。</b>只要物件名稱照規則取，地板和牆會自己帶碰撞。</li>
+<li><b>把門寬改成 2.0，再跑一次。</b>新的模型檔蓋掉舊的，Godot 會自動重新匯入。整座車站也是這樣改的：改數字、重跑、看結果。</li>
+</ol>
 <figure class="shot"><a href="st-img02.jpg" title="點圖看大張"><img src="st-img02.jpg" width="1400" height="408" loading="lazy" alt="只改一個數字，兩邊的牆會自己跟著縮短。"></a></figure>
 <p>只改一個數字，兩邊的牆會自己跟著縮短。</p>
 <nav class="pn"><a class="prev" href="st-1.html">← 大架構：哪些軟體、各做什麼、怎麼接</a><a class="next" href="st-3.html">怎麼跟 AI 分工 →</a></nav>
