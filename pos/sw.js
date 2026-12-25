@@ -1,5 +1,5 @@
 // 斷線時也打得開頁面：平常用最新版，連不上才用上次存的
-const C='pos-web-v8',B=new URL('./',location).pathname,F=['','app.js','pic.js','style.css','icon.svg','icon-back.svg','manifest.json'].map(x=>B+x);
+const C='pos-web-v9',B=new URL('./',location).pathname,F=['','app.js','pic.js','style.css','icon.svg','icon-back.svg','manifest.json'].map(x=>B+x);
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 addEventListener('activate',e=>e.waitUntil(clients.claim()));
 addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin!==location.origin||u.pathname.startsWith(B+'api/')||e.request.method!=='GET')return;
