@@ -156,8 +156,8 @@ function drawMenu(){$('cats').innerHTML=cats().map(c=>`<option value="${esc(c)}"
 const V=['order','web','today','report','menu','admin'],BACK=['report','menu','admin'];
 // 收銀台（GitHub）只有點餐、線上、今日；報表、菜單、管理在後台。測試版兩邊都能看，切過去就換成後台的樣子
 const view=()=>{const v=location.hash.slice(1);return V.includes(v)&&(boss()||!['report','admin'].includes(v))&&(!API||TRY||!BACK.includes(v))?v:API?'order':'today'};
-let NAME=API?'小店收銀台':'小店後台';
-function skin(){if(!TRY)return;const b=BACK.includes(view());NAME=b?'小店後台':'小店收銀台';document.body.classList.toggle('back',b);$('brand').textContent=NAME;$('logo').src=b?'icon-back.svg':'icon.svg';for(const e of document.querySelectorAll('[data-try]'))e.hidden=e.dataset.try!==(b?'back':'front')}
+let NAME=API?'微光造物所 收銀台':'微光造物所 後台';
+function skin(){if(!TRY)return;const b=BACK.includes(view());NAME=b?'微光造物所 後台':'微光造物所 收銀台';document.body.classList.toggle('back',b);$('brand').textContent=NAME;$('logo').src=b?'icon-back.svg':'icon.svg';for(const e of document.querySelectorAll('[data-try]'))e.hidden=e.dataset.try!==(b?'back':'front')}
 function draw(){if(!me||!$('login').hidden)return;skin();const v=view();for(const x of V){$(x).hidden=x!==v;const a=document.querySelector(`nav a[href="#${x}"]:not([data-go])`);if(a)x===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
  badge();if(v==='web')drawWeb();if(v==='order'){tiles();if(!$('cart').contains(document.activeElement)||document.activeElement.tagName!=='INPUT')drawCart()}
  if(v==='today'){$('day').hidden=!boss();drawDay()}if(v==='report')drawMon();if(v==='menu')drawMenu()}

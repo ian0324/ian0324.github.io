@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>每桌的 QR code｜琴心茶點</title><link rel="icon" href="icon.svg">
+<title>每桌的 QR code｜微光造物所</title><link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&amp;family=Noto+Sans+TC:wght@400;700&amp;display=swap">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#e3dfd8;color:#241917;font:16px/1.6 "Noto Sans TC",sans-serif}
@@ -18,6 +18,6 @@ button{font:700 16px/1 "Noto Sans TC",sans-serif;padding:13px 22px;border:0;bord
 <script>
 const n=document.getElementById('n'),base=new URL('order.html',location.href);base.search='';base.hash='';
 n.value=Math.min(60,Math.max(1,parseInt(new URLSearchParams(location.search).get('n'))||8));
-function draw(){const k=Math.min(60,Math.max(1,parseInt(n.value)||1));let h='';for(let i=1;i<=k;i++){const q=qrcode(0,'M');q.addData(base.href+'?t='+i);q.make();h+=`<div class="c"><p class="n">琴心茶點</p><b>${i} 號桌</b>${q.createSvgTag({cellSize:4,margin:8,scalable:true})}<p>手機掃一下就能點餐</p></div>`}document.getElementById('s').innerHTML=h}
+function draw(){const k=Math.min(60,Math.max(1,parseInt(n.value)||1));let h='';for(let i=1;i<=k;i++){const q=qrcode(0,'M');q.addData(base.href+'?t='+i);q.make();h+=`<div class="c"><p class="n">微光造物所</p><b>${i} 號桌</b>${q.createSvgTag({cellSize:4,margin:8,scalable:true})}<p>手機掃一下就能點餐</p></div>`}document.getElementById('s').innerHTML=h}
 n.oninput=draw;document.getElementById('p').onclick=()=>print();draw();
 </script></body></html>
