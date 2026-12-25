@@ -24,6 +24,7 @@ img{max-width:100%}
 h2.s{display:flex;gap:12px;align-items:center;font-size:1.45rem;line-height:1.35;margin:52px 0 8px;scroll-margin-top:12px}
 .shot figcaption{display:block;margin:8px 4px 2px;color:var(--sub)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start}.two .shot{margin:8px 0}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin:10px 0 16px}.three .shot{margin:0}
 .cams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin:14px 0}.cams .shot{margin:0}
 .cam{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px;padding:10px 6px 4px;font-size:.92rem;line-height:1.6}.cam p{margin:3px 0;display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:6px}.cam span{color:var(--sub)}.cam img{background:#f5f4ef;border-radius:4px}
 .side{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:20px;align-items:start}.side .shot{margin:8px 0}
@@ -68,6 +69,13 @@ h2.s{display:flex;gap:12px;align-items:center;font-size:1.45rem;line-height:1.35
 <li><b>牆的四個角都要入鏡。</b>少一個角，就少一個可以算的點。</li>
 </ul>
 
+<p>現場實際拍的，黃色那支就是捲尺：</p>
+<div class="three">
+<figure class="shot"><a href="sh-ph1.jpg" title="點圖看大張"><img src="sh-ph1.jpg" width="1280" height="960" loading="lazy" alt="現場照片：二樓前窗那面牆，捲尺放在牆腳"></a><figcaption>二樓前窗：正對著拍，尺放在牆腳</figcaption></figure>
+<figure class="shot"><a href="sh-ph2.jpg" title="點圖看大張"><img src="sh-ph2.jpg" width="1280" height="960" loading="lazy" alt="現場照片：二樓隔牆，左邊是往一樓的樓梯口，右邊是往三樓的樓梯"></a><figcaption>二樓隔牆：左邊往一樓，右邊往三樓</figcaption></figure>
+<figure class="shot"><a href="sh-ph3.jpg" title="點圖看大張"><img src="sh-ph3.jpg" width="1280" height="960" loading="lazy" alt="現場照片：二樓樓梯口，捲尺橫放在地上"></a><figcaption>二樓樓梯口：尺橫放在邊緣</figcaption></figure>
+</div>
+
 <h2 class="s" id="s2"><span class="step">2</span>從照片推算尺寸</h2>
 <div class="side"><div>
 <p>AI 在照片上找出牆角、門框、每一階樓梯的位置，反過來推出手機當時站在哪裡、朝哪個方向，再用那 1 公尺換算出整個空間的大小。</p>
@@ -90,6 +98,12 @@ h2.s{display:flex;gap:12px;align-items:center;font-size:1.45rem;line-height:1.35
 <figure class="shot"><a href="sh-cam5.jpg" title="點圖看大張"><img src="sh-cam5.jpg" width="598" height="448" loading="lazy" alt="鏡位圖 5：二樓前間，紅圈是要入鏡的角，黃色是捲尺"></a><div class="cam"><div><b>5. 二樓前間</b><p><span>站</span>左牆，正對往三樓的樓梯</p><p><span>尺</span>平放在地上，靠樓梯底邊</p><p><span>鏡頭</span>0.5 倍，橫拍</p><p><span>用途</span>算出二樓前間的深度</p></div><img src="sh-cam5p.png" width="131" height="182" loading="lazy" alt="平面圖：藍點是站的位置"></div></figure>
 <figure class="shot"><a href="sh-cam6.jpg" title="點圖看大張"><img src="sh-cam6.jpg" width="600" height="462" loading="lazy" alt="鏡位圖 6：大門外，往上拍，紅圈是要入鏡的角，黃色是捲尺"></a><div class="cam"><div><b>6. 大門外，往上拍</b><p><span>站</span>前院右邊、靠巷子的角落</p><p><span>尺</span>一頭頂住大門那面牆的牆腳，往巷子拉</p><p><span>鏡頭</span>0.5 倍，稍微往上仰</p><p><span>用途</span>確認二樓比一樓往外凸</p></div><img src="sh-cam6p.png" width="262" height="296" loading="lazy" alt="平面圖：藍點是站的位置"></div></figure>
 </div>
+<p>照著圖拍回來，就像這樣：</p>
+<div class="three">
+<figure class="shot"><a href="sh-ph4.jpg" title="點圖看大張"><img src="sh-ph4.jpg" width="1280" height="960" loading="lazy" alt="現場照片：一樓整面右牆"></a><figcaption>照第 1 張拍：一樓整面右牆</figcaption></figure>
+<figure class="shot"><a href="sh-ph5.jpg" title="點圖看大張"><img src="sh-ph5.jpg" width="1280" height="960" loading="lazy" alt="現場照片：一樓後牆和樓梯"></a><figcaption>照第 2 張拍：一樓後牆和樓梯</figcaption></figure>
+<figure class="shot"><a href="sh-ph6.jpg" title="點圖看大張"><img src="sh-ph6.jpg" width="1280" height="960" loading="lazy" alt="現場照片：二樓前間和往三樓的樓梯"></a><figcaption>照第 5 張拍：二樓前間</figcaption></figure>
+</div>
 <p>照第 1 張正對整面牆拍，一樓的深度算出來是 <b>645 公分</b>，下次去現場再用捲尺確認。第 2 張也把樓梯改對了：原本以為到平台是 7 階，其實是 8 階。</p>
 
 <h2 class="s" id="s4"><span class="step">4</span>先做空屋框架</h2>
@@ -100,6 +114,7 @@ h2.s{display:flex;gap:12px;align-items:center;font-size:1.45rem;line-height:1.35
 </div>
 <p>整棟是用程式畫的（Three.js），每個尺寸都是一個數字。量到新的數字，改那一格，牆、窗、樓梯會一起跟著動。</p>
 <p>檢查的方法是把照片半透明疊在 3D 上，牆角、樑、門框疊得起來，比例就對了。</p>
+<figure class="shot"><a href="sh-over.jpg" title="點圖看大張"><img src="sh-over.jpg" width="950" height="712" loading="lazy" alt="現場照片和 3D 半透明疊在一起，樓梯、後門和牆角對得上"></a><figcaption>一樓後牆：現場照片和 3D 疊在一起。油漆桶和水泥袋是照片的，斜斜的影子是 3D 的</figcaption></figure>
 <figure class="shot"><a href="sh-clay-all.jpg" title="點圖看大張"><img src="sh-clay-all.jpg" width="1280" height="760" loading="lazy" alt="整棟三層樓的空屋框架剖開來看"></a><figcaption>整棟剖開來看</figcaption></figure>
 
 <h2 class="s" id="s5"><span class="step">5</span>用 Blender 加材質、算光影</h2>
