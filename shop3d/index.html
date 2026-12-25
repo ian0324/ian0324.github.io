@@ -23,6 +23,7 @@ button:focus-visible{outline:3px solid #c2601d;outline-offset:2px}
 #go h1{font-size:27px;font-weight:600;margin-bottom:12px}#go p{font-size:17px;line-height:1.7;margin-bottom:6px}
 #go button{margin-top:14px;width:100%;background:#a34a14;color:#fff;font-size:18px;min-height:52px}#go button:disabled{background:#7a716a}
 #rp{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));min-height:52px;padding:0 20px;background:#b3261e;color:#fff;font-size:18px;z-index:2}
+#dm{position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(64px + env(safe-area-inset-top));z-index:2}#dm[aria-pressed=true]{background:#b3261e;color:#fff}
 #vw{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(94px + env(safe-area-inset-bottom));z-index:2}
 #sheet{position:fixed;inset:0;background:#fffdf8;z-index:4;overflow-y:auto;overscroll-behavior:contain;padding:calc(14px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
 #sheet form{max-width:760px;margin:0 auto;display:grid;gap:12px}
@@ -42,6 +43,7 @@ textarea:focus-visible,input:focus-visible,.file:focus-within{outline:3px solid 
 <body>
 <canvas id="cv" tabindex="0" aria-label="微光造物所店面，可以走動的 3D 空屋"></canvas>
 <nav id="top" aria-label="換地方"></nav>
+<button id="dm" type="button" aria-pressed="false" hidden>尺寸：關</button>
 <div id="hint" role="status" style="opacity:0"></div>
 <div id="joy" aria-hidden="true"><i></i></div>
 <button id="vw" type="button" hidden>第三人稱</button>
@@ -58,7 +60,8 @@ textarea:focus-visible,input:focus-visible,.file:focus-within{outline:3px solid 
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
 <script>window.REPORT_ON = true;</script>
-<script src="walk.js?v=3"></script>
-<script src="report.js?v=3"></script>
+<script src="size.js?v=5"></script>
+<script src="walk.js?v=5"></script>
+<script src="report.js?v=5"></script>
 </body>
 </html>

@@ -48,11 +48,11 @@ function walk(dx, dz) { const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .08
 let SPOTS = [], loaded = false, started = false;
 function goTo(s) { const g = level(s.x, s.z, s.y - .6, s.y + .5, false); me.p.set(s.x, g === null ? s.y : g, s.z); me.y = me.p.y; me.yaw = s.yaw; me.pitch = s.pitch || 0; face = me.yaw; camD = 0; }
 let tip = 0; function hint(t, ms = 3500) { const h = $('hint'); if (h.textContent !== t) h.textContent = t; h.style.opacity = 1; clearTimeout(tip); tip = setTimeout(() => h.style.opacity = 0, ms); }
-function mark() { const p = me.p, D = 6.45; const k = p.z > .1 && p.y < 1 ? 0 : p.z < -D - .1 ? 5 : p.y > 5.5 ? 4 : p.y > 2.7 ? (p.z < -3.1 ? 3 : 2) : 1; [...$('top').children].forEach((b, i) => { const on = i === k; if ((b.getAttribute('aria-current') === 'true') !== on) { b.setAttribute('aria-current', on); if (on && started) b.scrollIntoView({ inline: 'center', block: 'nearest' }); } }); }
+function mark() { const p = me.p, D = 6.45; const k = p.z > .1 && p.y < 1 ? 0 : p.z < -D - .1 ? 5 : p.y > 5.5 ? 4 : p.y > 2.7 ? (p.z < -3.1 ? 3 : 2) : 1; zone = k; [...$('top').children].forEach((b, i) => { const on = i === k; if ((b.getAttribute('aria-current') === 'true') !== on) { b.setAttribute('aria-current', on); if (on && started) b.scrollIntoView({ inline: 'center', block: 'nearest' }); } }); }
 
 /* ---------- 載入 ---------- */
-const lmT = new T.TextureLoader().load('light.jpg'); lmT.flipY = false; lmT.encoding = T.GammaEncoding;
-new T.GLTFLoader().load('shop.glb', g => {
+const lmT = new T.TextureLoader().load('light.jpg?v=5'); lmT.flipY = false; lmT.encoding = T.GammaEncoding;
+new T.GLTFLoader().load('shop.glb?v=5', g => {
   g.scene.updateMatrixWorld(true); const add = [];
   g.scene.traverse(o => { if (!o.isMesh) return; const k = o.material.name, [map, color] = LOOK[k] || [null, '#cccccc'], root = (() => { let q = o; while (q.parent && q.parent !== g.scene) q = q.parent; return q.name; })();
     if (root === 'glass') { o.material = new T.MeshBasicMaterial({ color: '#dcebea', transparent: true, opacity: .16, depthWrite: false, side: T.DoubleSide }); addTris(o); }
@@ -64,9 +64,9 @@ new T.GLTFLoader().load('shop.glb', g => {
   sc.add(g.scene); const sun = new T.DirectionalLight('#fff3dc', .7); sun.position.set(6, 12, 8); sc.add(sun);
   SPOTS = [['大門外', 1.75, -.3, 3.0, 0, .06], ['一樓', 1.75, 0, .1, 0], ['二樓前間', 1.35, 3.67, -2.3, Math.PI], ['二樓後間', 2.1, 3.67, -3.9, -.35], ['三樓', 1.2, 6.84, -5.6, Math.PI], ['中庭', 2.9, 0, -7.2, .25]].map(([n, x, y, z, yaw, pitch]) => ({ n, x, y, z, yaw, pitch }));
   $('top').replaceChildren(...SPOTS.map(s => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s.n; b.onclick = () => { goTo(s); $('cv').focus(); }; return b; }));
-  goTo(SPOTS[0]); loaded = true; $('start').disabled = false; $('start').textContent = '走進去';
+  makeDims(); goTo(SPOTS[0]); loaded = true; $('start').disabled = false; $('start').textContent = '走進去';
 }, null, () => { $('start').textContent = '載入失敗，請重新整理'; });
-$('start').onclick = () => { $('go').hidden = true; started = true; $('rp').hidden = !window.REPORT_ON; $('vw').hidden = false; view3(false); $('cv').focus(); if (!touch) lock(); };
+$('start').onclick = () => { $('go').hidden = true; started = true; $('rp').hidden = !window.REPORT_ON; $('vw').hidden = $('dm').hidden = false; view3(false); setDims(false); $('cv').focus(); if (!touch) lock(); };
 
 /* ---------- 操作 ---------- */
 const key = {}, joy = { x: 0, y: 0 }; const K = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', KeyD: 'r', ArrowLeft: 'tl', ArrowRight: 'tr', ShiftLeft: 'run', ShiftRight: 'run' };
@@ -113,6 +113,46 @@ function follow(dt) { // 鏡頭平常在右肩後面，右邊太擠就換到左�
 function view3(on) { third = on; camD = camS = 0; side = .38; if (on) face = me.yaw; else man.visible = false; $('vw').textContent = (on ? '第一人稱' : '第三人稱') + (touch ? '' : '（按 V）'); }
 $('vw').onclick = () => { view3(!third); $('cv').focus(); }; addEventListener('keydown', e => { if (e.code === 'KeyV' && started && !paused && !e.ctrlKey && !e.metaKey && !e.repeat) view3(!third); });
 
+/* ---------- 尺寸：只標人所在的那一區。紅底是實量，白底是照片推算 ---------- */
+const dims = [0, 1, 2, 3, 4, 5].map(() => { const g = new T.Group(); g.visible = false; sc.add(g); return g; }), tags = []; let dimOn = false, zone = 1;
+const dLine = new T.MeshBasicMaterial({ color: lin('#c8201a') }), dGeo = new T.CylinderGeometry(.007, .007, 1, 6), noRay = () => { };
+function tag(g, p, text, real) { const c = document.createElement('canvas'), k = c.getContext('2d'), f = '600 44px "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif'; k.font = f; c.width = Math.ceil(k.measureText(text).width) + 36; c.height = 68; k.font = f; k.fillStyle = real ? '#b3261e' : '#fffdf8'; k.fillRect(0, 0, c.width, 68); k.strokeStyle = '#b3261e'; k.lineWidth = 6; k.strokeRect(0, 0, c.width, 68); k.fillStyle = real ? '#fff' : '#8f1d17'; k.textBaseline = 'middle'; k.fillText(text, 18, 36);
+  const t = new T.CanvasTexture(c); t.minFilter = T.LinearFilter; t.generateMipmaps = false; t.encoding = T.sRGBEncoding; const s = new T.Sprite(new T.SpriteMaterial({ map: t, sizeAttenuation: false, depthTest: false, depthWrite: false, toneMapped: false })); s.position.copy(p); s.raycast = noRay; s.renderOrder = 9; s.userData.r = c.width / 68; g.add(s); tags.push(s); return s; }
+function span(z, a, b, text, real, at = .5) { const g = z.isGroup ? z : dims[z], A = V(...a), B = V(...b), d = B.clone().sub(A), L = d.length(), n = d.clone().normalize(), bar = (p, u, l) => { const m = new T.Mesh(dGeo, dLine); m.position.copy(p); m.quaternion.setFromUnitVectors(V(0, 1, 0), u); m.scale.y = l; m.raycast = noRay; g.add(m); };
+  bar(A.clone().lerp(B, .5), n, L); const e = Math.abs(n.y) > .7 ? V(1, 0, 0) : Math.abs(n.x) > .7 ? V(0, 0, 1) : V(1, 0, 0); bar(A, e, .09); bar(B, e, .09); const s = tag(g, A.clone().lerp(B, at), text + ' ' + (real || text === '人' ? '' : '約 ') + Math.round(L * 100), real); Object.assign(s.userData, { A, B, at }); }
+function makeDims() { const m = {}; for (const k in SZ) m[k] = SZ[k] / 100; const { W, D, H, H2 } = m, t = .12, ov = m.f2 - (D - t - m.b2), Y2 = H + .13, Y3 = Y2 + H2 + .13, f = .03, d1 = m.dl + m.dw, bx = W - m.bw - .02, dr = q => -.3 * Math.max(0, q - .12) / m.fd + f;
+  const lampB = h => h - Math.max(.1, Math.min(1.2, h - 2.15 - .23)) - .23;
+  // 大門外
+  span(0, [m.dl, .05, t + .06], [d1, .05, t + .06], '大門寬'); span(0, [d1 + .08, 0, t + .06], [d1 + .08, m.dh, t + .06], '大門高'); span(0, [.12, dr(.12), .14], [.12, dr(m.fd), t + m.fd], '前院深');
+  const pw = .39, px = Math.max(pw - t, Math.min(W + t - pw - m.po, .7)); span(0, [px, -.24, t + m.fd], [px + m.po, -.24, t + m.fd], '入口寬'); span(0, [-.06, Y2 - .34, t], [-.06, Y2 - .34, ov + t], '二樓凸出');
+  // 一樓
+  span(1, [0, f, -2.6], [W, f, -2.6], '寬', 0, .3); span(1, [W - .06, f, 0], [W - .06, f, -D], '深', 0, .42); span(1, [W - .06, 0, -2.2], [W - .06, H, -2.2], '高', 0, .62); span(1, [m.dl, f, -.2], [d1, f, -.2], '大門寬'); span(1, [d1 + .08, 0, -.06], [d1 + .08, m.dh, -.06], '大門高', 0, .6);
+  span(1, [bx, f, -D + .1], [bx + m.bw, f, -D + .1], '後門寬'); span(1, [bx - .05, 0, -D + .05], [bx - .05, m.bh, -D + .05], '後門高', 0, .9); span(1, [W - m.sf, f, -D + m.sw + .12], [W, f, -D + m.sw + .12], '樓梯到牆'); span(1, [W - m.sf + .05, f, -D], [W - m.sf + .05, f, -D + m.sw], '樓梯寬'); span(1, [.25, 0, -D + m.sw + .05], [.25, m.sl, -D + m.sw + .05], '平台下高');
+  span(1, [W / 2, 0, -1.6], [W / 2, lampB(H), -1.6], '吊燈離地', 0, .8);
+  // 二樓前間、後間
+  span(2, [0, Y2 + f, -.75], [W, Y2 + f, -.75], '寬', 1, .4); span(2, [.06, Y2 + f, ov], [.06, Y2 + f, ov - m.f2], '前間深', 1); span(2, [.06, Y2, ov - .06], [.06, Y2 + H2, ov - .06], '高', 0, .55); span(2, [W - .62, Y2 + f, ov - 1.2], [W, Y2 + f, ov - 1.2], '樓梯寬'); const lx = (W - .845) / 2; span(2, [lx, Y2, ov - 2], [lx, Y2 + lampB(H2), ov - 2], '吊燈離地', 0, .8);
+  span(3, [W - .06, Y2 + f, -D], [W - .06, Y2 + f, -D + m.b2], '後間深'); span(3, [0, Y2 + f, -D + 2.75], [W, Y2 + f, -D + 2.75], '寬', 1, .6); span(3, [W - .06, Y2, -D + .06], [W - .06, Y2 + H2, -D + .06], '高', 0, .6);
+  // 三樓
+  span(4, [0, Y3 + f, -2.2], [W, Y3 + f, -2.2], '寬', 0, .35); span(4, [.25, Y3 + f, ov], [.25, Y3 + f, -D], '深', 0, .6); span(4, [.2, Y3, ov - .2], [.2, Y3 + m.H3, ov - .2], '前柱高', 0, .6); span(4, [W / 2, Y3, ov - .06], [W / 2, Y3 + .9, ov - .06], '矮牆高');
+  { const z = -3.32, x = W - .31, c = level(x, z, Y3 + .7, Y3 + 2.5, true); if (c !== null) span(4, [x, Y3, z], [x, c, z], '樓梯出口高'); }
+  // 中庭
+  const z0 = -D - t; span(5, [.25, f, z0], [.25, f, z0 - m.yd], '到鋼柱'); span(5, [0, f, z0 - 2.4], [W, f, z0 - 2.4], '寬', 0, .6); span(5, [W - .3, 0, z0 - m.yd + .08], [W - .3, m.ph, z0 - m.yd + .08], '平台高', 0, .6); span(5, [bx, f, z0 - .06], [bx + m.bw, f, z0 - .06], '後門寬'); span(5, [bx - .06, 0, z0 - .06], [bx - .06, m.bh, z0 - .06], '後門高', 0, .7);
+  manDim.position.x = 0; span(manDim, [.42, 0, 0], [.42, 1.75, 0], '人'); }
+const manDim = new T.Group(); manDim.visible = false; sc.add(manDim); // 人形旁邊的身高，跟著鏡頭轉，永遠在人的右邊
+const tp = V();
+function showDims() { dims.forEach((g, i) => { g.visible = dimOn && i === zone; }); manDim.visible = dimOn && man.visible; if (!dimOn) return; manDim.position.copy(man.position); manDim.rotation.y = me.yaw;
+  // 字固定大小，沿著線找一個畫面裡看得到、沒被按鈕和別的字擋住的位置
+  const px = touch ? 25 : 28, vh = innerHeight, vw = innerWidth, s = px * 2 * Math.tan(cam.fov * Math.PI / 360) / vh; cam.updateMatrixWorld(); manDim.updateMatrixWorld();
+  const put = ['top', 'dm', 'vw', 'rp', 'joy'].map(k => $(k).getBoundingClientRect()).filter(b => b.width).map(b => ({ x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width, h: b.height }));
+  const list = tags.filter(q => q.parent.visible).map(q => { const u = q.userData, c = []; for (const k of [0, .1, -.1, .2, -.2, .3, -.3, .4, -.4, .5, -.5, .6, -.6]) { const t = u.at + k; if (t < .04 || t > .96) continue; const p = u.A.clone().lerp(u.B, t); tp.copy(p).applyMatrix4(q.parent.matrixWorld); const d = tp.distanceTo(cam.position), n = tp.clone().project(cam); if (n.z >= 1 || d < .5) continue; c.push({ p, d, x: (n.x + 1) * vw / 2, y: (1 - n.y) * vh / 2 }); } return { q, c, w: px * u.r, d: c.length ? c[0].d : 99 }; }).sort((a, b) => a.d - b.d);
+  for (const { q, c, w } of list) { q.visible = false; let b = null, dy = 0;
+    const hit = (x, y) => put.find(o => Math.abs(o.x - x) < (o.w + w) / 2 + 3 && Math.abs(o.y - y) < (o.h + px) / 2 + 3), inn = (x, y) => x > w / 2 + 4 && x < vw - w / 2 - 4 && y > px && y < vh - px;
+    for (const e of c) if (inn(e.x, e.y) && !hit(e.x, e.y)) { b = e; break; }
+    if (!b) for (const e of c) for (const k of [-1, 1, -2, 2]) if (!b && inn(e.x, e.y) && inn(e.x, e.y + k * (px + 5)) && !hit(e.x, e.y + k * (px + 5))) { b = e; dy = k * (px + 5); }
+    if (!b) continue; q.visible = true; q.position.copy(b.p); q.scale.set(s * q.userData.r, s, 1); q.center.set(.5, .5 + dy / px); put.push({ x: b.x, y: b.y + dy, w, h: px }); } }
+function setDims(on) { dimOn = on; $('dm').textContent = `尺寸：${on ? '開' : '關'}${touch ? '' : '（按 M）'}`; $('dm').setAttribute('aria-pressed', on); if (on) hint('單位是公分。紅底是實際量的，白底是照片推算的', 6000); }
+$('dm').onclick = () => { setDims(!dimOn); $('cv').focus(); }; addEventListener('keydown', e => { if (e.code === 'KeyM' && started && !paused && !e.ctrlKey && !e.metaKey && !e.repeat) setDims(!dimOn); });
+
 /* ---------- 每一格 ---------- */
 let paused = false; // 回報視窗開著的時候不走也不畫
 let vx = 0, vz = 0, last = 0, low = false;
@@ -124,6 +164,6 @@ function step(dt) {
   me.y += (me.p.y - me.y) * (1 - Math.exp(-14 * dt)); const c = level(me.p.x, me.p.z, me.p.y + 1, me.p.y + 2.1, true), e = c === null ? EYE : Math.min(EYE, c - me.p.y - .12); me.eye += (e - me.eye) * (1 - Math.exp(-10 * dt));
   const lw = e < EYE - .04; if (lw && !low && started) hint('這裡很矮，要低頭過'); low = lw;
 }
-function draw(t) { requestAnimationFrame(draw); const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; if (!loaded || paused) return; step(dt); mark(); if (third) { pose(dt); follow(dt); } else { cam.position.set(me.p.x, me.y + me.eye, me.p.z); cam.rotation.set(me.pitch, me.yaw, 0); } R.render(sc, cam); }
+function draw(t) { requestAnimationFrame(draw); const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; if (!loaded || paused) return; step(dt); mark(); if (third) { pose(dt); follow(dt); } else { cam.position.set(me.p.x, me.y + me.eye, me.p.z); cam.rotation.set(me.pitch, me.yaw, 0); } showDims(); R.render(sc, cam); }
 function size() { const w = innerWidth, h = innerHeight; R.setPixelRatio(Math.min(2, devicePixelRatio)); R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 78 : 66; cam.updateProjectionMatrix(); }
 addEventListener('resize', size); size(); requestAnimationFrame(draw);
