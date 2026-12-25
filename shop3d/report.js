@@ -10,7 +10,7 @@ const open_ = () => {
   if (document.pointerLockElement) document.exitPointerLock(); for (const k in key) key[k] = 0; joy.x = joy.y = 0; vx = vz = 0; paused = true;
   R.render(sc, cam); const c = $('cv'), k = Math.min(1, 1280 / Math.max(c.width, c.height)); shot = document.createElement('canvas'); shot.width = pad.width = Math.round(c.width * k); shot.height = pad.height = Math.round(c.height * k); shot.getContext('2d').drawImage(c, 0, 0, shot.width, shot.height);
   pad.style.maxHeight = '62vh'; pad.style.width = 'auto'; pad.style.maxWidth = '100%'; pad.style.justifySelf = 'center';
-  at = { p: cam.position.toArray().map(v => +v.toFixed(2)), yaw: +me.yaw.toFixed(3), pitch: +me.pitch.toFixed(3), third, fov: cam.fov, aspect: +cam.aspect.toFixed(3), spot: [...$('top').children].find(b => b.getAttribute('aria-current') === 'true')?.textContent || '' };
+  at = { p: cam.position.toArray().map(v => +v.toFixed(2)), yaw: +me.yaw.toFixed(3), pitch: +me.pitch.toFixed(3), third, fov: cam.fov, aspect: +cam.aspect.toFixed(3), home, night, spot: [...$('top').children].find(b => b.getAttribute('aria-current') === 'true')?.textContent || '' };
   lines = []; say(''); $('send').hidden = false; paint(); $('sheet').hidden = false; $('sheet').scrollTop = 0; $('close').focus();
 };
 const shut = () => { if (busy) return; $('sheet').hidden = true; paused = false; last = performance.now(); $('cv').focus(); };
