@@ -66,3 +66,6 @@ details{margin-top:20px}summary{cursor:pointer;min-height:32px;display:flex;alig
 .w{background:var(--card);border-radius:4px;border-top:8px solid var(--line);padding:14px 18px 18px;display:grid;gap:6px;box-shadow:0 1px 2px #2a1a1424}.w.new{border-color:var(--red)}.w.ok{border-color:light-dark(#6f8748,#8ba35f)}.w.done,.w.no{color:var(--mut)}
 .w>div:first-child{display:flex;justify-content:space-between;align-items:baseline}.w b{font:700 26px/1.2 var(--kai)}.st{font-weight:700}.pk{font-weight:700;font-size:20px}.w a{color:inherit}.w ul{list-style:none;margin:4px 0;padding:0;border-block:1px solid var(--line)}.w li{display:flex;justify-content:space-between;padding:6px 0}.wt{font-weight:700;font-size:20px;text-align:right}.w .go{margin:0;min-height:50px;font-size:18px;flex:2 1 auto}.w .row button{min-height:50px}
 .head a{color:inherit}
+#menu form.m{grid-template-columns:1.6fr 1fr 6em auto auto}.up span{display:flex;align-items:center;gap:8px}.up img{width:34px;height:34px;object-fit:cover;border-radius:3px}
+@media(max-width:560px){#menu form.m{grid-template-columns:1fr 1fr}#menu form.m>:is(#an,#apl,button){grid-column:1/-1}#menu form.m>#apl,#menu form.m>button{min-height:52px;font-size:17px}}
+@media(max-width:560px){header>div{overflow:visible}nav{overflow-x:auto;scrollbar-width:none}nav a{flex:1 0 auto;padding:9px 10px}#who{flex:none}}
