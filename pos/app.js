@@ -5,6 +5,7 @@ const tw=t=>new Date(t+8*3600e3).toISOString(),ymd=(t=Date.now())=>tw(t).slice(0
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 // 網址加 ?test 或按「測試版」就進測試版；測試版的資料另外存，不會混進正式訂單
 if(/[?&]test\b/.test(location.search)){try{localStorage.setItem('pos-mode','test')}catch{}history.replaceState(null,'','./'+location.hash)}
+if(/[?&]login\b/.test(location.search)){try{localStorage.removeItem('pos-mode')}catch{}history.replaceState(null,'','./')}
 const TRY=(()=>{try{return !!window.POS_API&&localStorage.getItem('pos-mode')==='test'}catch{return false}})(),PRE=TRY?'postea-':'pos-';
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(PRE+k))??d}catch{return d}},set(k,v){try{localStorage.setItem(PRE+k,JSON.stringify(v))}catch{}}};
 const WAY={cash:'現金',line:'LINE Pay',card:'刷卡',other:'其他'};
