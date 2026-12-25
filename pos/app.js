@@ -9,7 +9,7 @@ const TRY=(()=>{try{return !!window.POS_API&&localStorage.getItem('pos-mode')===
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(PRE+k))??d}catch{return d}},set(k,v){try{localStorage.setItem(PRE+k,JSON.stringify(v))}catch{}}};
 const WAY={cash:'現金',line:'LINE Pay',card:'刷卡',other:'其他'};
 // 沒填時用的預估值，跟合夥分潤試算網頁的假設一樣
-const COST=[['cogs','進貨',r=>r*.35],['rent','店租',()=>20000],['util','水電瓦斯網路',()=>12000],['misc','雜支',()=>20000],['help','小幫手',()=>14213],['tax','稅',r=>r*.03]];
+const COST=[['cogs','進貨（含損耗）',r=>r*.385],['rent','店租',()=>20000],['util','水電瓦斯網路',()=>12000],['misc','雜支',()=>20000],['help','小幫手',()=>14213],['tax','稅',r=>r*.03]];
 const RULE={lab:70,res:15,n1:'ian',c1:35,d1:5,n2:'B',c2:35,d2:5,n3:'C',c3:35,d3:0};
 const RL=[['lab','出力先分（%）'],['res','預備金（%）'],...[1,2,3].flatMap(i=>[['n'+i,`第 ${i} 人名字`],['c'+i,'出資（萬）'],['d'+i,'每週顧店天數']])];
 let me=LS.get('me',null),menu=LS.get('menu',[]),menuOk=false,cart=LS.get('cart',{lines:[],way:'cash',kind:'內用'}),got='',disc='',note='',last=null,voiding='',day=ymd(),mon=day.slice(0,7),seenDay=day;
@@ -106,7 +106,11 @@ function ring(){const n=webs.filter(o=>o.state==='new').map(o=>o.id);if(heard&&n
  heard=new Set([...(heard||[]),...n])}
 // 結帳那筆還沒傳上去之前，這張先當成已取餐，免得收兩次
 const wst=o=>box.some(e=>e.p==='order'&&e.b.web===o.id)?'done':o.state;
-function badge(){const n=webs.filter(o=>o.state==='new').length;$('wn').hidden=!n;$('wn').textContent=n;document.title=(n?`(${n}) `:'')+'小店收銀台'}
+// 新的線上訂單：不管在哪一頁都跳出來，接單、不接或按「等等再看」才收起來
+let later=new Set();
+function popup(){const l=view()==='web'?[]:webs.filter(o=>o.state==='new'&&!later.has(o.id)),o=l[0];$('pop').hidden=!o;if(o)H('pop',`<h3>有新的線上訂單${l.length>1?`（${l.length} 張）`:''}</h3><p><b>線上 ${o.no}</b>　${esc(o.pick)} 取餐　${nf(o.total)} 元</p><p>${o.items.map(i=>`${esc(i.n)} ×${i.q}`).join('、')}</p><div class="row seg"><button class="go" data-see>去看訂單</button><button data-later>等等再看</button></div>`)}
+$('pop').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('see' in b.dataset)location.hash='web';else{for(const o of webs)if(o.state==='new')later.add(o.id);popup()}};
+function badge(){const n=webs.filter(o=>o.state==='new').length;$('wn').hidden=!n;$('wn').textContent=n;popup();document.title=(n?`(${n}) `:'')+NAME}
 function drawWeb(){$('wsw').textContent=webset.on?'開放中，按一下暫停':'沒有開放，按一下開放';$('wsw').setAttribute('aria-pressed',!!webset.on);
  const card=o=>{const s=wst(o);return `<article class="w ${s}"><div><b>線上 ${o.no}</b><span class="st">${WS[s]}</span></div><p class="pk">${esc(o.pick)} 取餐</p><p>${esc(o.name)}　<a href="tel:${esc(o.tel)}">${esc(o.tel)}</a></p><ul>${o.items.map(i=>`<li><span>${esc(i.n)}</span><span>×${i.q}</span></li>`).join('')}</ul>${o.note?`<p>備註：${esc(o.note)}</p>`:''}<p class="wt">${nf(o.total)} 元</p>${s==='new'?`<div class="row seg"><button class="go" data-w="ok" data-id="${esc(o.id)}">接單</button><button data-w="no" data-id="${esc(o.id)}">不接</button></div>`:s==='ok'?`<div class="row seg"><button class="go" data-w="pay" data-id="${esc(o.id)}">客人來了，結帳</button><button data-w="no" data-id="${esc(o.id)}">沒來拿</button></div>`:''}</article>`};
  H('wlist',webs.length?['new','ok','done','no'].map(s=>{const l=webs.filter(o=>wst(o)===s);return l.length?`<h3>${WS[s]}</h3><div class="wg">${l.map(card).join('')}</div>`:''}).join(''):`<div class="empty">今天還沒有線上訂單。${webset.on?'':'要先按右上角開放，客人才能點。'}</div>`)}
@@ -144,22 +148,26 @@ function drawMenu(){$('cats').innerHTML=cats().map(c=>`<option value="${esc(c)}"
  menu.forEach((m,i)=>{let e=[...L.children].find(x=>x.dataset.id===m.id);if(!e){e=document.createElement('div');e.className='m';e.dataset.id=m.id;e.innerHTML='<input data-k="n" aria-label="品名" maxlength="30"><input data-k="c" aria-label="分類" list="cats" maxlength="12"><input data-k="p" type="number" min="0" inputmode="numeric" aria-label="價格"><button data-off></button><label class="up"><span></span><input type="file" accept="image/*" data-ph hidden></label><button data-del></button>'}
   if(L.children[i]!==e)L.insertBefore(e,L.children[i]||null);
   for(const x of e.querySelectorAll('input[data-k]'))if(x!==document.activeElement&&x.value!==String(m[x.dataset.k]??''))x.value=m[x.dataset.k]??'';
-  const o=e.querySelector('[data-off]'),d=e.querySelector('[data-del]'),ot=m.off?'賣完了':'販售中',dt=m.id===voiding?'確定刪除':'刪除';o.setAttribute('aria-pressed',!!m.off);if(o.textContent!==ot)o.textContent=ot;if(d.textContent!==dt)d.textContent=dt;d.hidden=!boss();const u=e.querySelector('.up'),ut=photos[m.id]?'換照片':'加照片';u.hidden=!boss();if(u.firstChild.textContent!==ut)u.firstChild.textContent=ut;for(const x of e.querySelectorAll('input'))x.disabled=!boss()});$('add').hidden=!boss();$('mb').hidden=boss()}
-const V=['order','web','today','report','menu','admin'],view=()=>{const v=location.hash.slice(1);return V.includes(v)&&(boss()||!['report','admin'].includes(v))?v:'order'};
-function draw(){if(!me||!$('login').hidden)return;const v=view();for(const x of V){$(x).hidden=x!==v;const a=document.querySelector(`nav a[href="#${x}"]`);x===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
+  const o=e.querySelector('[data-off]'),d=e.querySelector('[data-del]'),ot=m.off?'賣完了':'販售中',dt=m.id===voiding?'確定刪除':'刪除';o.setAttribute('aria-pressed',!!m.off);if(o.textContent!==ot)o.textContent=ot;if(d.textContent!==dt)d.textContent=dt;d.hidden=!boss();const u=e.querySelector('.up'),ut=photos[m.id]?'換照片':'加照片';u.hidden=!boss();if(u.firstChild.textContent!==ut)u.firstChild.textContent=ut;for(const x of e.querySelectorAll('input'))x.disabled=!boss()});$('add').hidden=!boss()}
+const V=['order','web','today','report','menu','admin'],BACK=['report','menu','admin'];
+// 收銀台（GitHub）只有點餐、線上、今日；報表、菜單、管理在後台。測試版兩邊都能看，切過去就換成後台的樣子
+const view=()=>{const v=location.hash.slice(1);return V.includes(v)&&(boss()||!['report','admin'].includes(v))&&(!API||TRY||!BACK.includes(v))?v:API?'order':'today'};
+let NAME=API?'小店收銀台':'小店後台';
+function skin(){if(!TRY)return;const b=BACK.includes(view());NAME=b?'小店後台':'小店收銀台';document.body.classList.toggle('back',b);$('brand').textContent=NAME;$('logo').src=b?'icon-back.svg':'icon.svg';for(const e of document.querySelectorAll('[data-try]'))e.hidden=e.dataset.try!==(b?'back':'front')}
+function draw(){if(!me||!$('login').hidden)return;skin();const v=view();for(const x of V){$(x).hidden=x!==v;const a=document.querySelector(`nav a[href="#${x}"]:not([data-go])`);if(a)x===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
  badge();if(v==='web')drawWeb();if(v==='order'){tiles();if(!$('cart').contains(document.activeElement)||document.activeElement.tagName!=='INPUT')drawCart()}
  if(v==='today'){$('day').hidden=!boss();drawDay()}if(v==='report')drawMon();if(v==='menu')drawMenu()}
 const go=()=>{draw();pull();if(view()==='admin')drawAdmin()};
 
 /* ---- 登入與管理 ---- */
 // 一進來都是登入；還沒有老闆帳號時，下面才有「建立帳號」（要開店碼，只能在後台建立）
-function making(on){$('lcb').hidden=$('lh').hidden=!on;$('lc').required=on;$('lt').textContent=on?'建立帳號':'登入';$('lb').textContent=on?'建立並登入':'登入';$('mk').textContent=on?'回登入':'建立帳號';$('login').dataset.fresh=on?1:'';$('err').textContent=''}
+function making(on){$('lcb').hidden=$('lh').hidden=!on;$('lc').required=on;$('lt').textContent=on?'建立帳號':API?'登入收銀台':'登入後台';$('lb').textContent=on?'建立並登入':'登入';$('mk').textContent=on?'回登入':'建立帳號';$('login').dataset.fresh=on?1:'';$('err').textContent=''}
 $('mk').onclick=()=>{if(API)return location.assign(API+'#new');making(!$('login').dataset.fresh)};
-function showLogin(fresh=false){$('hero').innerHTML=scene('入座');for(const x of V)$(x).hidden=true;document.querySelector('nav').hidden=$('who').hidden=true;$('login').hidden=false;$('mk').hidden=!fresh;making(!API&&fresh&&location.hash==='#new');$('ln').value=me?.name||'';$('lp').value='';say()}
+function showLogin(fresh=false){$('hero').innerHTML=scene('入座');for(const x of V)$(x).hidden=true;document.querySelector('nav').hidden=$('who').hidden=true;$('login').hidden=false;$('pop').hidden=true;$('mk').hidden=!fresh;making(!API&&fresh&&location.hash==='#new');$('ln').value=me?.name||'';$('lp').value='';say()}
 function enter(u){me=u;LS.set('me',u);$('login').hidden=true;document.querySelector('nav').hidden=$('who').hidden=false;$('who').textContent=u.name+'　登出';for(const e of document.querySelectorAll('[data-boss]'))e.hidden=!boss();if(TRY){$('tryb').hidden=false;$('who').textContent='離開測試版';for(const e of document.querySelectorAll('[data-real]'))e.hidden=true}go();flush()}
 if($('try'))$('try').onclick=()=>{location.href='./?test'};
 $('login').onsubmit=async e=>{e.preventDefault();const b=$('lb');b.disabled=true;$('err').textContent='';
- try{const f=$('login').dataset.fresh,s=await call(f?'setup':'login',{name:$('ln').value,pw:$('lp').value,code:$('lc').value});if(s.token)LS.set('token',s.token);const r=await call('me');authed=true;srv={};since={};docs={};lost=null;stale='';enter(r.me)}
+ try{const f=$('login').dataset.fresh,s=await call(f?'setup':'login',{name:$('ln').value,pw:$('lp').value,code:$('lc').value});if(s.token)LS.set('token',s.token);const r=await call('me');authed=true;LS.set('seen',Date.now());srv={};since={};docs={};lost=null;stale='';enter(r.me)}
  catch(x){$('err').textContent=x.status?x.message:'連不上網路，請再試一次'}b.disabled=false};
 $('who').onclick=async()=>{if(TRY){localStorage.removeItem('pos-mode');return location.replace('./')}
  if(box.length){lost='還有資料沒傳完，連上網路後再登出。';say();setTimeout(()=>{lost=null;say()},5000);return}
@@ -208,8 +216,14 @@ $('csv').onclick=async()=>{const t=['日期\t時間\t號碼\t品項\t折扣\t金
 addEventListener('hashchange',()=>{voiding='';$('cart').classList.remove('up');go();document.querySelector('nav [aria-current]')?.scrollIntoView({inline:'center',block:'nearest'});scrollTo(0,0)});addEventListener('online',()=>{flush();pull()});
 setInterval(()=>{const t=ymd();if(t!==seenDay){if(day===seenDay)day=t;if(mon===seenDay.slice(0,7))mon=t.slice(0,7);seenDay=t;go()}},30000);
 
-setInterval(()=>{if(!document.hidden)pull()},8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+setInterval(pull,8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
-(async()=>{try{const r=await call('me');if(r.me){authed=true;enter(r.me)}else showLogin(r.fresh)}
+// 後台 30 分鐘沒人動就自動登出；關掉網頁再回來也算（收銀畫面不會）
+const IDLE=30*60e3,idle=()=>!API&&Date.now()-LS.get('seen',Date.now())>IDLE;let seen=0;
+const touch=()=>{const t=Date.now();if(t-seen>5000){seen=t;if(authed&&!idle())LS.set('seen',t)}};
+const bye=async()=>{if(box.length)return;try{await call('logout',{})}catch(e){if(e.status!==401)return}authed=false;for(const k of ['me','cart','menu','seen'])localStorage.removeItem(PRE+k);me=null;showLogin();$('err').textContent='30 分鐘沒有使用，已自動登出。'};
+for(const k of ['pointerdown','keydown'])addEventListener(k,touch);
+setInterval(()=>{if(authed&&idle())bye()},20000);
+(async()=>{try{const r=await call('me');if(r.me&&idle()){me=r.me;authed=true;await bye();if(!authed)return}if(r.me){authed=true;touch();enter(r.me)}else showLogin(r.fresh)}
  // 斷線時重新整理：上次登入過就先讓他繼續點餐，連上後再確認身分
  catch{if(!me)return showLogin();stale='網路不穩。';enter(me);say();const again=setInterval(async()=>{try{const r=await call('me');clearInterval(again);if(r.me){authed=true;enter(r.me)}else showLogin(r.fresh)}catch{}},5000)}})();

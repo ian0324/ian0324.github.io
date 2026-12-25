@@ -1,6 +1,6 @@
 /* 客人的手機點餐頁，其他樣式沿用 style.css */
 body{padding-bottom:env(safe-area-inset-bottom)}
-header>div{max-width:860px;flex-wrap:nowrap;padding:10px 16px}h1{display:block!important;white-space:nowrap}
+header>div{max-width:860px;flex-wrap:nowrap!important;padding:10px 16px}h1{display:block!important;white-space:nowrap;flex:none!important}nav:not([hidden]){order:0!important;flex:1 1 0!important}
 #cn{overflow-x:auto;scrollbar-width:none;justify-content:safe flex-end}#cn a{padding:9px 12px;white-space:nowrap;flex:none}
 #hero{height:clamp(200px,44vw,340px);max-width:860px;margin:auto;overflow:hidden}#hero svg{width:100%;height:100%;display:block}
 main{max-width:860px;padding-top:20px!important;padding-bottom:110px}#tip{font-size:16px;text-align:center;margin-bottom:22px}
