@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>琴心茶點｜店內點餐</title><meta name="description" content="坐下來用手機點，送到你的桌上。"><meta name="theme-color" content="#241917"><link rel="icon" href="icon.svg">
+<meta name="ver" content="3eaea4a5"><title>琴心茶點｜店內點餐</title><meta name="description" content="坐下來用手機點，送到你的桌上。"><meta name="theme-color" content="#241917"><link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=e88dec3b"><link rel="stylesheet" href="order.css?v=8d507cd1"></head><body>
+<link rel="stylesheet" href="style.css?v=e88dec3b"><link rel="stylesheet" href="order.css?v=2e2edc35"></head><body>
 <header><div><h1>琴心茶點</h1><nav id="cn" aria-label="分類" hidden></nav></div></header>
 <div id="hero"></div>
 <main><p id="tip" class="mut"></p><div id="list" aria-live="polite"><div class="empty">正在讀菜單…</div></div></main>
 <button id="bar" class="go" hidden></button>
-<dialog id="sheet" aria-labelledby="sh"><form id="f"><div class="top"><h2 id="sh">你的訂單</h2><button type="button" id="x">再加點</button></div><div id="lines"></div>
+<dialog id="sheet" aria-labelledby="sh"><form id="f"><div class="top"><h2 id="sh">你的訂單</h2><button class="go" id="send">送出訂單</button></div><p id="err" role="alert"></p><div id="lines"></div>
 <div class="sum"><span>吃完到櫃台結帳</span><b id="sum"></b></div>
 <label>你坐幾號桌<select id="table" required></select></label>
 <label>備註<input id="note" maxlength="60" placeholder="例如少冰、過敏食物"></label>
-<p id="err" role="alert"></p><button class="go" id="send">送出訂單</button></form></dialog>
+<button type="button" id="x">再加點</button></form></dialog>
 <script>window.POS_API='https://ian777.pythonanywhere.com/pos/'</script>
 <script type="importmap">{"imports":{"./pic.js":"./pic.js?v=71d705a3"}}</script>
-<script src="order.js?v=a583997a" type="module"></script></body></html>
+<script src="order.js?v=bf7e967a" type="module"></script></body></html>

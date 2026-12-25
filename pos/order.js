@@ -44,7 +44,7 @@ function show(o){const [a,b]=SAY[o.state];$('bar').hidden=true;$('cn').hidden=tr
 async function follow(){try{show((await look(LS.get(MINE,''))).order)}catch{poll=setTimeout(follow,20000)}}
 $('hero').innerHTML=scene('茶點');
 // GitHub 會讓手機留著舊網頁 10 分鐘；每次打開都對一下版本，有新版就自己換過去，免得舊網頁配新的店家資料
-(async()=>{try{const v=new URL(import.meta.url).searchParams.get('v'),n=(await(await fetch(location.pathname,{cache:'reload'})).text()).match(/order\.js\?v=(\w+)/)?.[1];
+(async()=>{try{const v=document.querySelector('meta[name=ver]')?.content,n=(await(await fetch(location.pathname,{cache:'reload'})).text()).match(/name="ver" content="(\w+)"/)?.[1];
  if(v&&n&&n!==v&&!count()&&sessionStorage.getItem('ver')!==n){sessionStorage.setItem('ver',n);location.reload()}}catch{}})();
 (async()=>{const old=LS.get(MINE,'');
  if(old)try{const {order:o}=await look(old);if(o.day===tw(Date.now()).slice(0,10)&&o.state!=='done')return show(o)}catch{}
