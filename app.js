@@ -167,7 +167,7 @@ function showLogin(fresh=false){$('hero').innerHTML=scene('入座');for(const x 
 function enter(u){me=u;LS.set('me',u);$('login').hidden=true;document.querySelector('nav').hidden=$('who').hidden=false;$('who').textContent=u.name+'　登出';for(const e of document.querySelectorAll('[data-boss]'))e.hidden=!boss();if(TRY){$('tryb').hidden=false;$('who').textContent='離開測試版';for(const e of document.querySelectorAll('[data-real]'))e.hidden=true}go();flush()}
 if($('try'))$('try').onclick=()=>{location.href='./?test'};
 $('login').onsubmit=async e=>{e.preventDefault();const b=$('lb');b.disabled=true;$('err').textContent='';
- try{const f=$('login').dataset.fresh,s=await call(f?'setup':'login',{name:$('ln').value,pw:$('lp').value,code:$('lc').value});if(s.token)LS.set('token',s.token);const r=await call('me');authed=true;LS.set('seen',Date.now());srv={};since={};docs={};lost=null;stale='';enter(r.me)}
+ try{const f=$('login').dataset.fresh,s=await call(f?'setup':'login',{name:$('ln').value,pw:$('lp').value,code:$('lc').value});if(s.token)LS.set('token',s.token);const r=await call('me');authed=true;LS.set('seen',Date.now());srv={};since={};docs={};lost=null;stale='';if(API)history.replaceState(null,'','#order');enter(r.me)}
  catch(x){$('err').textContent=x.status?x.message:'連不上網路，請再試一次'}b.disabled=false};
 $('who').onclick=async()=>{if(TRY){localStorage.removeItem('pos-mode');return location.replace('./')}
  if(box.length){lost='還有資料沒傳完，連上網路後再登出。';say();setTimeout(()=>{lost=null;say()},5000);return}
