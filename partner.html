@@ -24,6 +24,7 @@ table td:first-child{overflow-wrap:anywhere}
 .band span{display:block;font-size:14px}.band b{display:block;font-size:clamp(17px,2.4vw,26px);line-height:1.2;white-space:nowrap}.band .big b{font-size:clamp(24px,4.6vw,46px)}
 #warn{background:var(--mist);border-bottom:1px solid var(--line)}#warn p{padding-block:12px;font-weight:500}#warn[hidden]{display:none}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:48px;padding-block:32px 56px;align-items:start}
+#save{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700;padding-inline:20px!important}#save:disabled{opacity:.45;cursor:default}#svm{flex-basis:100%;color:var(--mut);font-size:14px}
 section+section{margin-top:40px}
 section>p{color:var(--mut);font-size:15px;margin-top:4px}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-top:8px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
@@ -48,7 +49,7 @@ footer{background:var(--mist);padding-block:36px 48px}footer ul{padding-left:1.2
 body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;height:30px;background:radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 12.5% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 16.7% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 20% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 25% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 33.3% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 40% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 3.4px,#0000 4px) 50% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 60% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 66.7% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 75% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 80% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 83.3% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 87.5% 2px/8px 8px no-repeat,repeating-linear-gradient(#e2bd7e 0 1px,#0000 1px 3px) 0 11px/100% 19px no-repeat,linear-gradient(#5b2219,#35130e)}
 </style></head><body>
 <header class="w"><h1>開店合夥分潤試算</h1>
-<p>拉下面的滑桿，結果馬上跟著變。不領薪水，只分淨利；出力的人先分一塊，剩下照出資分。預設數字都是假設，請換成你們談好的數字。你改的數字只會存在自己的瀏覽器，別人看不到。</p>
+<p>拉下面的滑桿，結果馬上跟著變。不領薪水，只分淨利；出力的人先分一塊，剩下照出資分。預設數字都是假設，請換成你們談好的數字。改完按「儲存」，其他人打開就會看到同一組數字。</p>
 <div class="row"><a class="jump" href="#detail">看完整明細</a></div></header>
 <div class="band"><div class="w" id="top"></div></div>
 <div id="warn" role="status" hidden><div class="w" id="warnin"></div></div>
@@ -65,7 +66,7 @@ body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;hei
 </div>
 <div>
 <form id="ctl"></form>
-<div id="quick"><div class="row" style="margin:12px 0 32px"><button type="button" id="undo">復原</button><button type="button" id="reset">全部恢復預設</button></div></div>
+<div id="quick"><div class="row" style="margin:12px 0 32px"><button type="button" id="save">儲存</button><button type="button" id="undo">復原</button><button type="button" id="reset">全部恢復預設</button><span id="svm" role="status"></span></div></div>
 <fieldset><legend>改名字</legend><div class="names" id="names"></div></fieldset>
 </div>
 </main>

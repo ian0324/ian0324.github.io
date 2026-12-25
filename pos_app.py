@@ -548,7 +548,28 @@ def api_restore(b):
     return reply({'added': added})
 
 
-OPEN = {('GET', 'me'): api_me, ('POST', 'setup'): api_setup, ('POST', 'login'): api_login, ('GET', 'shopweb'): api_shopweb, ('GET', 'weborder'): api_weborder, ('POST', 'weborder'): api_weborder}
+# ---- 合夥試算的共用存檔（不用登入，知道網址就能看和改） ----
+def api_partner(b):
+    need(not from_web(), '這裡不能存', 403)
+    d = get_doc('partner')
+    if request.method == 'POST':
+        limit(('partner:' + client_ip(), 60), ('partner', 200))
+        d = get_doc('partner')
+        s = b.get('v')
+        need(isinstance(s, dict) and 0 < len(s) <= 80, '資料格式不對')
+        for k, v in s.items():
+            need(re.fullmatch(r'[A-Za-z]\w{0,9}', k, re.A), '資料格式不對')
+            need(type(v) in (int, float) and 0 <= v < 1e9 or isinstance(v, str) and len(v) <= 8, '數字太大或名字太長')
+        # 別人在你打開之後存過，先不要蓋掉
+        need(b.get('base') == d.get('n', 0), '別人剛剛存過', 409)
+        # 留前 20 版，被改壞了可以救回來
+        old = ([{'t': d['t'], 's': d['s']}] if d else []) + d.get('old', [])
+        d = {'n': d.get('n', 0) + 1, 't': now_ms(), 's': s, 'old': old[:20]}
+        patch_doc('partner', d)
+    return reply({'n': d.get('n', 0), 't': d.get('t', 0), 'v': d.get('s')})
+
+
+OPEN = {('GET', 'partner'): api_partner, ('POST', 'partner'): api_partner, ('GET', 'me'): api_me, ('POST', 'setup'): api_setup, ('POST', 'login'): api_login, ('GET', 'shopweb'): api_shopweb, ('GET', 'weborder'): api_weborder, ('POST', 'weborder'): api_weborder}
 ANYONE = {
     ('POST', 'logout'): api_logout, ('POST', 'password'): api_password, ('GET', 'sync'): api_sync, ('POST', 'order'): api_order,
     ('POST', 'void'): api_void, ('POST', 'closing'): api_closing, ('POST', 'soldout'): api_soldout,
@@ -611,7 +632,7 @@ def help_page():
 @app.route('/partner')
 @app.route('/partner.js')
 def partner():
-    # 公開的試算模板，只有範例數字；別人改的數字只存在他自己的瀏覽器
+    # 合夥人共用的試算，按儲存會存到這裡；GitHub 那份 shop-partner.html 是公開模板，不連這裡
     return send_from_directory(os.path.join(HERE, 'static'), 'partner.js' if request.path.endswith('.js') else 'partner.html')
 
 

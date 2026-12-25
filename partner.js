@@ -124,8 +124,29 @@ function draw(){
  last=`開店合夥分潤試算（不領薪水，${S.flat?`出力先分 ${S.pf}%`:'分三級'}）\n每月營業額 ${yen(S.rev)}，淨利 ${yen(r.net)}，可分紅 ${yen(Math.max(0,r.pool))}\n`+['I','B','C'].map(p=>{const q=r.P[p];return `${S[p]}：每月 ${yen(q.t)}（${q.d<0?`分攤虧損 ${nf(-q.d)}`:`出資分紅 ${nf(q.dc)}、勞務分紅 ${nf(q.dl)}`}${q.adv>=.5?`、保底預支 ${nf(q.adv)}`:''}）`}).join('\n')+`\n占營業額：${RT.map(x=>`${x.l} ${mn(x.p)}%${x.bad?`（${x.w}）`:''}`).join('、')}\n開店資金需要 ${wan(r.need/1e4)}，出資 ${wan(r.cap/1e4)}，回本 ${months(r.back)}\n損益平衡：每月營業額 ${Number.isFinite(r.even)?yen(r.even):'算不出來'}`;
 }
 let tag='';
+// 共用存檔：頁面上有「儲存」按鈕才啟用（公開模板沒有）。base 是這份數字從第幾版改來的
+const shared=$('save')&&(()=>{
+ const b=$('save'),say=t=>$('svm').textContent=t,same=(x,y)=>Object.keys(D).every(k=>x[k]===y[k]);
+ let base=0,saved=null,at=0,busy=false,clash=false,ready=false;
+ const when=()=>new Date(at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+ const dirty=()=>!saved||!same(S,saved);
+ const api=async body=>{const r=await fetch('api/partner',body?{method:'POST',headers:{'Content-Type':'application/json','X-Pos':'1'},body:JSON.stringify(body)}:{cache:'no-store'}),d=await r.json();if(!r.ok)throw Object.assign(new Error(d.error),{status:r.status});return d};
+ const take=d=>{base=d.n;at=d.t;saved=d.v?clean(d.v):null};
+ const mark=()=>{if(busy||!ready)return;b.disabled=!dirty();b.textContent=clash?'用我的蓋過去':'儲存';
+  say(clash?'別人剛剛存過新的數字。要用你的，請再按一次；要看對方的，請重新整理。':!saved?'還沒有人存過。按「儲存」，其他人打開就會看到這組數字。':dirty()?`有改過，還沒儲存。上次儲存 ${when()}`:`已儲存 ${when()}`)};
+ const load=async first=>{if(busy)return;
+  try{const d=await api();if(busy||!first&&(d.n===base||dirty()))return;const mine={...S};take(d);ready=true;
+   if(saved&&!same(mine,saved)){if(first)H.push(mine);S={...saved};save();draw();if(first)say(`已打開 ${when()} 儲存的數字。按「復原」可以回到你這台之前的數字。`)}else mark()}
+  catch{if(first){ready=true;mark();say('讀不到存檔，現在看到的是這台裝置的數字。請重新整理再試。');b.disabled=true;ready=false}}};
+ b.onclick=async()=>{if(busy)return;busy=true;b.disabled=true;say('儲存中…');const s={...S};let err='';
+  try{if(clash)base=(await api()).n;take(await api({v:s,base}));clash=false}
+  catch(e){if(e.status===409)clash=true;else err='沒有存成功：'+(e.status?e.message:'連不上網路')+'。請再按一次。'}
+  busy=false;mark();if(err)say(err)};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready)load()});
+ return{mark,load};
+})();
 function set(o,t=''){if(!t||t!==tag){H.push({...S});if(H.length>60)H.shift()}tag=t;S=clean({...S,...o});save();draw()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}window.claude?.hot?.snapshot?.(()=>({S,H}))}
+function save(){shared?.mark();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}window.claude?.hot?.snapshot?.(()=>({S,H}))}
 for(const f of F){const id=f[0];
  $(id).addEventListener('input',e=>set({[id]:+e.target.value},id));$(id).addEventListener('change',()=>tag='');
  $(id+'-n').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>=0&&v<1e9)set({[id]:/^(cogs|waste|tax|res|p[0-3f])$/.test(id)?Math.min(v,100):/^d[IB]$/.test(id)?Math.min(v,7):/^(hr|oh)$/.test(id)?Math.min(v,24):id==='od'?Math.min(v,31):v},id)});
@@ -134,7 +155,7 @@ for(const k of 'BCI'){$('nm'+k).addEventListener('input',e=>set({[k]:e.target.va
 $('mflat').onclick=()=>set({flat:1});$('mtier').onclick=()=>set({flat:0});
 $('reset').onclick=()=>set({...D});$('undo').onclick=()=>{if(H.length){S=H.pop();tag='';save();draw()}};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(last);$('msg').textContent='已複製，可以貼到 LINE'}catch{$('msg').textContent='這裡不能複製，請改用截圖'}setTimeout(()=>$('msg').textContent='',4000)};
-const start=d=>{let v=d?.S;if(!v)try{v=JSON.parse(localStorage.getItem(KEY))}catch{}S=clean(v);H=Array.isArray(d?.H)?d.H.map(clean):[];draw()};
+const start=d=>{let v=d?.S;if(!v)try{v=JSON.parse(localStorage.getItem(KEY))}catch{}S=clean(v);H=Array.isArray(d?.H)?d.H.map(clean):[];draw();shared?.load(true)};
 draw();window.claude?.hot?.ready?window.claude.hot.ready(start):start();
 globalThis.__calc=calc;globalThis.__D=D;
 }
