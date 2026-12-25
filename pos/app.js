@@ -144,11 +144,11 @@ function draw(){if(!me||!$('login').hidden)return;const v=view();for(const x of 
 const go=()=>{draw();pull();if(view()==='admin')drawAdmin()};
 
 /* ---- 登入與管理 ---- */
-function showLogin(fresh=false){$('hero').innerHTML=pic({n:'下午茶'});if(API&&fresh){fresh=false;$('err').textContent='還沒有老闆帳號，請先到後台建立。'}for(const x of V)$(x).hidden=true;document.querySelector('nav').hidden=$('who').hidden=true;$('login').hidden=false;$('lcb').hidden=$('lh').hidden=!fresh;$('lt').textContent=fresh?'建立老闆帳號':'登入';$('login').dataset.fresh=fresh?1:'';$('ls').value=LS.get('shop','');$('ln').value=me?.name||'';$('lp').value='';say()}
+function showLogin(fresh=false){$('hero').innerHTML=pic({n:'下午茶'});if(API&&fresh){fresh=false;$('err').textContent='還沒有老闆帳號，請先到後台建立。'}for(const x of V)$(x).hidden=true;document.querySelector('nav').hidden=$('who').hidden=true;$('login').hidden=false;$('lcb').hidden=$('lh').hidden=!fresh;$('lt').textContent=fresh?'建立老闆帳號':'登入';$('login').dataset.fresh=fresh?1:'';$('ln').value=me?.name||'';$('lp').value='';say()}
 function enter(u){me=u;LS.set('me',u);$('login').hidden=true;document.querySelector('nav').hidden=$('who').hidden=false;$('who').textContent=u.name+'　登出';for(const e of document.querySelectorAll('[data-boss]'))e.hidden=!boss();if(TRY){$('tryb').hidden=false;$('who').textContent='離開測試版';for(const e of document.querySelectorAll('[data-real]'))e.hidden=true}go();flush()}
 if($('try'))$('try').onclick=()=>{location.href='./?test'};
 $('login').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;$('err').textContent='';
- try{const f=$('login').dataset.fresh,s=await call(f?'setup':'login',{shop:$('ls').value,name:$('ln').value,pw:$('lp').value,code:$('lc').value});LS.set('shop',$('ls').value.trim());if(s.token)LS.set('token',s.token);const r=await call('me');authed=true;srv={};since={};docs={};lost=null;stale='';enter(r.me)}
+ try{const f=$('login').dataset.fresh,s=await call(f?'setup':'login',{name:$('ln').value,pw:$('lp').value,code:$('lc').value});if(s.token)LS.set('token',s.token);const r=await call('me');authed=true;srv={};since={};docs={};lost=null;stale='';enter(r.me)}
  catch(x){$('err').textContent=x.status?x.message:'連不上網路，請再試一次'}b.disabled=false};
 $('who').onclick=async()=>{if(TRY){localStorage.removeItem('pos-mode');return location.replace('./')}
  if(box.length){lost='還有資料沒傳完，連上網路後再登出。';say();setTimeout(()=>{lost=null;say()},5000);return}
@@ -158,13 +158,12 @@ const tell=m=>{$('am').textContent=m;setTimeout(()=>{if($('am').textContent===m)
 const act=async(f,m)=>{try{const r=await f();tell(typeof m==='function'?m(r):m);drawAdmin();return true}catch(e){tell(e.status?e.message:'連不上網路，沒有改成功')}};
 let reset='';
 async function drawAdmin(){try{const r=await call('users');
- if(document.activeElement!==$('sn'))$('sn').value=r.shop;$('users').innerHTML=r.users.map(u=>`<div class="u" data-id="${esc(u.id)}"><span>${esc(u.name)}</span><span class="mut">${u.role==='owner'?'老闆':'店員'}${u.off?'，已停用':''}</span>${u.id===me.id?'':`<button data-reset>重設密碼</button><button data-toggle="${u.off?0:1}">${u.off?'啟用':'停用'}</button>`}${reset===u.id?'<form class="row" style="flex:1 1 100%"><input type="password" aria-label="新密碼" placeholder="新密碼（至少 8 個字）" minlength="8" required autocomplete="new-password" style="flex:1"><button>存</button></form>':''}</div>`).join('');
+ $('users').innerHTML=r.users.map(u=>`<div class="u" data-id="${esc(u.id)}"><span>${esc(u.name)}</span><span class="mut">${u.role==='owner'?'老闆':'店員'}${u.off?'，已停用':''}</span>${u.id===me.id?'':`<button data-reset>重設密碼</button><button data-toggle="${u.off?0:1}">${u.off?'啟用':'停用'}</button>`}${reset===u.id?'<form class="row" style="flex:1 1 100%"><input type="password" aria-label="新密碼" placeholder="新密碼（至少 8 個字）" minlength="8" required autocomplete="new-password" style="flex:1"><button>存</button></form>':''}</div>`).join('');
  $('log').innerHTML=r.log.map(l=>`<div class="u"><span style="font-weight:400">${esc(l.act)}　${esc(l.ref)}</span><span class="mut">${esc(l.user)}　${ymd(l.t).slice(5).replace('-','/')} ${hm(l.t)}</span></div>`).join('')||'<p class="mut">還沒有紀錄。</p>'}catch(e){tell(e.status?e.message:'連不上網路')}}
 $('users').onclick=e=>{const b=e.target.closest('button'),id=b?.closest('.u').dataset.id;if(!b)return;if('reset' in b.dataset){reset=reset===id?'':id;drawAdmin()}else if('toggle' in b.dataset)act(()=>call('users',{id,off:b.dataset.toggle==='1'}),'已更新')};
 $('users').onsubmit=e=>{e.preventDefault();const id=e.target.closest('.u').dataset.id,pw=e.target.querySelector('input').value;reset='';act(()=>call('users',{id,pw}),'密碼已重設')};
 $('nu').onsubmit=async e=>{e.preventDefault();if(await act(()=>call('users',{name:$('nn').value,pw:$('np').value,role:$('nr').value}),'已新增帳號'))e.target.reset()};
 $('cp').onsubmit=async e=>{e.preventDefault();if(await act(()=>call('password',{old:$('co').value,pw:$('cn').value}),'密碼已更改'))e.target.reset()};
-$('sf').onsubmit=e=>{e.preventDefault();act(()=>call('shop',{name:$('sn').value}),'公司名稱已更改，下次登入用新的')};
 $('rb').onclick=()=>$('rs').click();
 $('rs').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text())}catch{return tell('這不是收銀台的備份檔')}if(await act(()=>call('restore',d),r=>`已補回 ${r.added} 筆資料`)){srv={};since={};pull()}};
 
