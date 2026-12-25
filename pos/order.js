@@ -43,6 +43,9 @@ function show(o){const [a,b]=SAY[o.state];$('bar').hidden=true;$('cn').hidden=tr
  clearTimeout(poll);if(o.state==='new'||o.state==='ok')poll=setTimeout(follow,TEST?2000:15000)}
 async function follow(){try{show((await look(LS.get(MINE,''))).order)}catch{poll=setTimeout(follow,20000)}}
 $('hero').innerHTML=scene('茶點');
+// GitHub 會讓手機留著舊網頁 10 分鐘；每次打開都對一下版本，有新版就自己換過去，免得舊網頁配新的店家資料
+(async()=>{try{const v=new URL(import.meta.url).searchParams.get('v'),n=(await(await fetch(location.pathname,{cache:'reload'})).text()).match(/order\.js\?v=(\w+)/)?.[1];
+ if(v&&n&&n!==v&&!count()&&sessionStorage.getItem('ver')!==n){sessionStorage.setItem('ver',n);location.reload()}}catch{}})();
 (async()=>{const old=LS.get(MINE,'');
  if(old)try{const {order:o}=await look(old);if(o.day===tw(Date.now()).slice(0,10)&&o.state!=='done')return show(o)}catch{}
  try{const r=await load();menu=r.menu;photos=r.photos;set=r.set;draw()}catch{$('list').innerHTML='<div class="empty">連不上店家，請重新整理再試一次。</div>'}})();
