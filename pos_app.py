@@ -7,6 +7,7 @@ import json
 import os
 import re
 import secrets
+import shutil
 import sqlite3
 import time
 from datetime import datetime, timedelta, timezone
@@ -20,6 +21,11 @@ DB = os.path.join(DATA, 'pos.db')
 BACKUPS = os.path.join(DATA, 'backups')
 SETUP_FILE = os.path.join(DATA, 'setup_code.txt')
 PHOTOS = os.path.join(DATA, 'photos')
+# 走進店面（ian0324.github.io/shop3d/）送來的回報：一筆一個資料夾，裡面是 r.json 和圖
+REPORTS = os.path.join(DATA, 'reports')
+REPORT_KEY = 'e0960301d9b7e07c827e23829c051a48146924a3d5efc14a0bd5c057f6b50b69'  # 讀回報的鑰匙，這裡只放雜湊
+REPORT_MAX = 150_000_000  # 回報的圖全部加起來最多佔這麼多
+REPORT_BODY = 6_000_000
 
 TAIPEI = timezone(timedelta(hours=8))
 SESSION_DAYS = 30
@@ -569,7 +575,85 @@ def api_partner(b):
     return reply({'n': d.get('n', 0), 't': d.get('t', 0), 'v': d.get('s')})
 
 
-OPEN = {('GET', 'partner'): api_partner, ('POST', 'partner'): api_partner, ('GET', 'me'): api_me, ('POST', 'setup'): api_setup, ('POST', 'login'): api_login, ('GET', 'shopweb'): api_shopweb, ('GET', 'weborder'): api_weborder, ('POST', 'weborder'): api_weborder}
+def report_key():
+    need(hmac.compare_digest(sha(request.headers.get('X-Report-Key', '')), REPORT_KEY), '沒有權限', 403)
+
+
+def report_list():
+    """所有回報，舊的在前面。還沒寫完的資料夾（.tmp）不算。"""
+    if not os.path.isdir(REPORTS):
+        return []
+    return sorted(f for f in os.listdir(REPORTS) if is_id(f))
+
+
+def report_size(rid):
+    d = os.path.join(REPORTS, rid)
+    return sum(os.path.getsize(os.path.join(d, f)) for f in os.listdir(d))
+
+
+def api_report(b):
+    """POST：送一筆回報。GET：拿鑰匙讀，不帶 id 是清單，帶 id 會連圖一起回。"""
+    if request.method == 'GET':
+        report_key()
+        rid = request.args.get('id')
+        if rid is None:
+            out = []
+            for x in report_list():
+                with open(os.path.join(REPORTS, x, 'r.json'), encoding='utf-8') as f:
+                    out.append(json.load(f))
+            return reply({'reports': out})
+        need(is_id(rid) and rid in report_list(), '找不到這筆回報', 404)
+        d = os.path.join(REPORTS, rid)
+        pics = []
+        for f in sorted(f for f in os.listdir(d) if f.endswith('.jpg')):
+            with open(os.path.join(d, f), 'rb') as h:
+                pics.append(base64.b64encode(h.read()).decode())
+        with open(os.path.join(d, 'r.json'), encoding='utf-8') as f:
+            return reply({'report': json.load(f), 'pics': pics})
+    need(from_web(), '來源不對', 403)
+    note, who = text(b.get('note', ''), 500, '說明'), text(b.get('who', ''), 20, '名字')
+    at = b.get('at')
+    need(isinstance(at, dict) and len(json.dumps(at)) <= 6000, '資料格式不對')
+    pics = b.get('pics')
+    need(isinstance(pics, list) and 1 <= len(pics) <= 7, '圖片太多張')
+    raws = []
+    for p in pics:
+        try:
+            raws.append(base64.b64decode(p, validate=True))
+        except (binascii.Error, TypeError, ValueError):
+            raise Bad(400, '圖片格式不對')
+        need(raws[-1][:3] == b'\xff\xd8\xff' and len(raws[-1]) < 700_000, '圖片格式不對或太大')
+    limit(('report:' + client_ip(), 8), ('reportall', 25))
+    # 滿了先清已經處理完的舊回報，還是不夠就不收
+    used, size = {x: report_size(x) for x in report_list()}, sum(map(len, raws))
+    for x in list(used):
+        if sum(used.values()) + size <= REPORT_MAX:
+            break
+        if os.path.exists(os.path.join(REPORTS, x, 'done')):
+            shutil.rmtree(os.path.join(REPORTS, x))
+            del used[x]
+    need(sum(used.values()) + size <= REPORT_MAX, '回報的空間滿了，請跟 ian 說一聲', 507)
+    rid = '%d-%s' % (now_ms(), secrets.token_hex(4))
+    d = os.path.join(REPORTS, rid)
+    os.makedirs(d + '.tmp')
+    for i, raw in enumerate(raws):
+        with open(os.path.join(d + '.tmp', '%d.jpg' % i), 'wb') as f:
+            f.write(raw)
+    with open(os.path.join(d + '.tmp', 'r.json'), 'w', encoding='utf-8') as f:
+        json.dump({'id': rid, 't': now_ms(), 'who': who, 'note': note, 'at': at, 'pics': len(raws)}, f, ensure_ascii=False)
+    os.rename(d + '.tmp', d)
+    return reply({'ok': 1, 'id': rid})
+
+
+def api_reportdone(b):
+    """處理完的做記號，空間滿的時候會先清掉。"""
+    report_key()
+    need(is_id(b.get('id')) and b['id'] in report_list(), '找不到這筆回報', 404)
+    with open(os.path.join(REPORTS, b['id'], 'done'), 'w'):
+        pass
+
+
+OPEN = {('GET', 'report'): api_report, ('POST', 'report'): api_report, ('POST', 'reportdone'): api_reportdone, ('GET', 'partner'): api_partner, ('POST', 'partner'): api_partner, ('GET', 'me'): api_me, ('POST', 'setup'): api_setup, ('POST', 'login'): api_login, ('GET', 'shopweb'): api_shopweb, ('GET', 'weborder'): api_weborder, ('POST', 'weborder'): api_weborder}
 ANYONE = {
     ('POST', 'logout'): api_logout, ('POST', 'password'): api_password, ('GET', 'sync'): api_sync, ('POST', 'order'): api_order,
     ('POST', 'void'): api_void, ('POST', 'closing'): api_closing, ('POST', 'soldout'): api_soldout,
@@ -592,6 +676,7 @@ def api(name):
         if request.method == 'POST':
             # 自訂標頭加上 SameSite=Strict，除了 WEB 以外的網站送不進來
             need(request.headers.get('X-Pos') == '1', '來源不對', 403)
+            need(name != 'report' or (request.content_length or 0) < REPORT_BODY, '圖片太大，請少放幾張', 413)
             body = request.get_json(force=True, silent=True)
             need(isinstance(body, dict), '資料格式不對')
             daily_backup(g.db)
