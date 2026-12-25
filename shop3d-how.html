@@ -56,7 +56,7 @@ h2.s{display:flex;gap:12px;align-items:center;font-size:1.45rem;line-height:1.35
 <li><a href="#s3"><b>缺哪裡，就照鏡位圖補拍</b><span>不用猜，畫好該拍成什麼樣子再去拍。</span></a></li>
 <li><a href="#s4"><b>先做空屋框架</b><span>家具全部拿掉，只把比例做對。</span></a></li>
 <li><a href="#s5"><b>用 Blender 加材質、算光影</b><span>先把光算好，手機才跑得動。</span></a></li>
-<li><a href="#s6"><b>放上網頁，做到能走</b><span>牆會擋人，樓梯走得上去。</span></a></li>
+<li><a href="#s6"><b>用 Three.js 做成網頁，走得進去</b><span>網頁是用什麼做的，怎麼讓牆擋人、樓梯走得上去。</span></a></li>
 <li><a href="#s7"><b>加上裝潢，白天晚上各一套</b><span>地板、牆面、落地玻璃和植栽。</span></a></li>
 <li><a href="#s8"><b>圈起來回報，再改</b><span>看到哪裡不對，直接在畫面上圈。</span></a></li>
 </ol>
@@ -127,9 +127,19 @@ h2.s{display:flex;gap:12px;align-items:center;font-size:1.45rem;line-height:1.35
 </ol>
 <p>先把光影算好存起來，網頁就不用即時算光，手機也走得順。代價是只要動了牆或燈，光影就要重算一次，四個版本全部重做大約 15 分鐘。</p>
 
-<h2 class="s" id="s6"><span class="step">6</span>放上網頁，做到能走</h2>
+<h2 class="s" id="s6"><span class="step">6</span>用 Three.js 做成網頁，走得進去</h2>
+<p>網頁是用 <b>Three.js</b> 做的。它是一套免費的 JavaScript 程式庫，專門在瀏覽器裡顯示 3D。Blender 把店面做好，Three.js 負責讓大家在網頁上看到、走進去。</p>
+<h3>這個網頁由哪些東西組成</h3>
+<div class="scroll"><table><tr><th>用什麼</th><th>做什麼</th></tr>
+<tr><td>HTML、CSS</td><td>畫面上的按鈕、文字和操作說明</td></tr>
+<tr><td>JavaScript</td><td>走路、轉頭、撞牆、爬樓梯、切換白天晚上，都是另外寫的規則</td></tr>
+<tr><td>Three.js</td><td>打開 Blender 輸出的 .glb 模型，貼上光影圖，畫到螢幕上</td></tr>
+<tr><td>GitHub Pages</td><td>免費放網頁的地方，檔案傳上去就有網址</td></tr>
+<tr><td>PythonAnywhere</td><td>收「回報」的小伺服器，用 Python 寫的，截圖和文字存在這裡</td></tr></table></div>
+<p>程式都是請 AI（Claude）寫的，沒有用架站軟體，也不用安裝 App。你現在看的這一頁也是一樣的做法，只是沒有用到 3D。</p>
+<h3>怎麼做到能走</h3>
 <div class="side"><div>
-<p>模型放進網頁後，再加上走路的規則：</p>
+<p>模型放進網頁後，還只能看。再加上這些規則，才走得進去：</p>
 <ul>
 <li>碰到牆會停下來，走到樓梯會一階一階上去。</li>
 <li>電腦用鍵盤和滑鼠；手機左邊圓盤走路，右邊滑動轉頭。</li>
@@ -139,7 +149,7 @@ h2.s{display:flex;gap:12px;align-items:center;font-size:1.45rem;line-height:1.35
 <figure class="shot"><a href="sh-third.jpg" title="點圖看大張"><img src="sh-third.jpg" width="1100" height="680" loading="lazy" alt="第三人稱視角，人形站在一樓，畫面標出尺寸"></a><figcaption>電腦：第三人稱，打開尺寸</figcaption></figure>
 </div>
 <figure class="shot"><a href="sh-phone.jpg" title="點圖看大張"><img src="sh-phone.jpg" width="390" height="664" loading="lazy" alt="手機畫面，左下角有走路圓盤"></a><figcaption>手機：推圓盤走路</figcaption></figure></div>
-<p>網頁放在 GitHub Pages，傳網址給合夥人就能看，不用裝任何東西。</p>
+<p>做好以後，傳網址給合夥人就能看，電腦和手機都用一般的瀏覽器打開。</p>
 
 <h2 class="s" id="s7"><span class="step">7</span>加上裝潢，白天晚上各一套</h2>
 <p>空屋能走了，才開始談裝潢。先不放家具，只做地板、牆面和造景：一樓石磚、二樓木地板和榻榻米、三樓加屋頂，朝中庭那面換成落地玻璃，前院和中庭種竹子和楓樹。一、二樓各掛一顆直徑 50 公分的竹編吊燈。</p>
@@ -169,9 +179,10 @@ h2.s{display:flex;gap:12px;align-items:center;font-size:1.45rem;line-height:1.35
 <tr><td>捲尺、手機</td><td>現場的比例尺和照片</td></tr>
 <tr><td>Claude（AI）</td><td>讀照片、推尺寸、寫下面所有程式、測試</td></tr>
 <tr><td>Python</td><td>從照片反推相機位置和尺寸</td></tr>
-<tr><td>Three.js</td><td>畫空屋框架，也負責網頁上的走路和畫面</td></tr>
+<tr><td>Three.js</td><td>畫空屋框架，也讓店面在網頁上走得進去</td></tr>
 <tr><td>Blender</td><td>材質和光影，輸出 .glb 模型</td></tr>
-<tr><td>GitHub Pages</td><td>放網頁，給大家一個網址</td></tr></table></div>
+<tr><td>GitHub Pages</td><td>放網頁，給大家一個網址</td></tr>
+<tr><td>PythonAnywhere</td><td>收大家送出的回報</td></tr></table></div>
 
 <h2>想自己做，可以這樣跟 AI 講</h2>
 <p class="say">「這些照片裡的捲尺都是 1 公尺。用它當比例尺推算這個空間的尺寸，每個數字都標明是實量還是推算。」</p>
