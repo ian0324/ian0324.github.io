@@ -8,7 +8,7 @@
 <script src="theme.js"></script>
 <link rel="stylesheet" href="sched.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap">
-<link rel="stylesheet" href="zen.css">
+<link rel="stylesheet" href="zen.css?v=79ebe26d">
 <style>.tb{overflow-x:auto;margin:14px 0}.tb table{border-collapse:collapse;width:100%;min-width:420px}.tb th,.tb td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}.tb th{color:var(--sub);font-weight:700}</style>
 </head>
 <body>
@@ -18,6 +18,6 @@
 <h1>小店收銀台</h1><p class="big">一間禪風茶點店每天要點餐、收錢、找零、關店對帳。我想知道能不能自己做一套收銀網頁，平板、手機、電腦打開就能用。</p><p><a class="layer" style="display:block;text-decoration:none" href="pos/?test"><b>👉 打開測試版</b><br><span class="desc">不用登入，裡面有甜點和飲料的範例菜單，隨便按。資料只存在你的瀏覽器。</span></a></p><p><a class="layer" style="display:block;text-decoration:none" href="pos/order.html?test"><b>👉 看客人的手機點餐頁</b><br><span class="desc">測試版。在這裡送出的訂單，收銀台測試版的「線上」馬上看得到。</span></a></p><h2>能做什麼</h2><ul><li>點餐、折扣、內用外帶、算找零。</li><li>客人用手機點外帶，訂單直接進收銀台，到店再付款。</li><li>打錯單可以作廢，紀錄會留著，也能恢復。</li><li>關店點鈔，告訴你抽屜的錢多了還是少了。</li><li>看每天和每月的營業額、熱賣品項，再照合夥規則算每個人分多少。</li><li>正式版分老闆和店員，店員看不到報表。</li><li>正式版斷網也能繼續點餐，連上後自動補傳。</li></ul><h2>整個系統怎麼串</h2><div class="flow"><div class="fork"><div class="node c-staff"><span class="who b-staff">店員</span><span class="t">點餐、收錢</span></div><div class="node c-boss"><span class="who b-boss">老闆</span><span class="t">報表、菜單、帳號</span></div></div><div class="arrow">↓</div><div class="fork"><div class="node c-web"><span class="who b-web">畫面</span><span class="t">收銀台網頁</span><small>放在 GitHub Pages</small></div><div class="node c-web"><span class="who b-web">後台</span><span class="t">後台網頁</span><small>放在 PythonAnywhere</small></div></div><div class="arrow">↓<span>登入後才能存取</span></div><div class="node c-cloud"><span class="who b-cloud">資料</span><span class="t">訂單和菜單的資料庫</span><small>每天有人用時自動備份，保留 30 天</small></div></div><h2>還沒做的</h2><ul><li>真的刷卡或 LINE Pay 收款，現在只記錄用哪種方式付。</li><li>電子發票和出單機。</li></ul><h2>怎麼做出來的</h2><p>我跟 AI（Claude）一起做：先做一個只存在瀏覽器的試用版，再加上登入、資料庫和多台一起點餐。測試過兩台同時結帳 40 張單，號碼沒有重複。</p><p><a class="layer" style="display:block;text-decoration:none" href="pos/"><b>👉 登入正式版</b><br><span class="desc">填帳號和密碼。同一頁下面也有「測試版」按鈕。</span></a></p>
 <nav class="pn"><a class="prev" href="shop.html">← 開店合夥試算</a><a class="next" href="index.html#works">回首頁 →</a></nav>
 </div>
-<script type="module">import{scene}from'./pos/pic.js';document.getElementById('scene').innerHTML=scene('收銀')</script>
+<script type="module">import{scene}from'./pos/pic.js?v=71d705a3';document.getElementById('scene').innerHTML=scene('收銀')</script>
 </body>
 </html>
