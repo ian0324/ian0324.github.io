@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>線上點餐｜外帶自取</title><meta name="description" content="先用手機點好，到店付款取餐。"><meta name="theme-color" content="#241917"><link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="order.css"></head><body>
+<header><div><h1>外帶點餐</h1><nav id="cn" aria-label="分類" hidden></nav></div></header>
+<div id="hero"></div>
+<main><p id="tip" class="mut"></p><div id="list" aria-live="polite"><div class="empty">正在讀菜單…</div></div></main>
+<button id="bar" class="go" hidden></button>
+<dialog id="sheet" aria-labelledby="sh"><form id="f"><div class="top"><h2 id="sh">你的訂單</h2><button type="button" id="x">再加點</button></div><div id="lines"></div>
+<div class="sum"><span>到店付款</span><b id="sum"></b></div>
+<label>取餐時間<select id="pick" required></select></label>
+<label>怎麼稱呼你<input id="name" maxlength="20" autocomplete="name" required></label>
+<label>手機號碼<input id="tel" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="09 開頭，共 10 碼" pattern="09[0-9 \-]{8,12}" title="09 開頭，共 10 碼" required></label>
+<label>備註<input id="note" maxlength="60" placeholder="例如少冰、過敏食物"></label>
+<p class="mut">稱呼和手機只用來聯絡這張訂單，30 天後會刪掉。</p>
+<p id="err" role="alert"></p><button class="go" id="send">送出訂單</button></form></dialog>
+<script>window.POS_API='https://ian777.pythonanywhere.com/pos/'</script>
+<script src="order.js" type="module"></script></body></html>

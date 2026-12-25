@@ -1,0 +1,16 @@
+/* 客人的手機點餐頁，其他樣式沿用 style.css */
+body{padding-bottom:env(safe-area-inset-bottom)}
+header>div{max-width:860px;flex-wrap:nowrap;padding:10px 16px}h1{display:block!important;white-space:nowrap}
+#cn{overflow-x:auto;scrollbar-width:none;justify-content:safe flex-end}#cn a{padding:9px 12px;white-space:nowrap;flex:none}
+#hero{height:clamp(200px,44vw,340px);max-width:860px;margin:auto;overflow:hidden}#hero svg{width:100%;height:100%;display:block}
+main{max-width:860px;padding-top:20px!important;padding-bottom:110px}#tip{font-size:16px;text-align:center;margin-bottom:22px}
+#list h3{font-size:26px;margin:30px 0 12px;scroll-margin-top:110px}#list h3:first-child{margin-top:0}
+.it{background:var(--card);border-radius:4px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 2px #2a1a1424}
+.it .ph{height:auto;aspect-ratio:4/3;background:linear-gradient(#0000 78%,#0000001c 78%) var(--t);display:grid;place-items:end center;overflow:hidden}.it .ph svg{width:62%;height:auto;margin-bottom:6%}
+.it>div:last-child{padding:10px 12px 12px;display:grid;gap:8px;flex:1;align-content:space-between}.it em{font:700 20px/1.3 var(--kai);display:block}.it p{font-weight:700}
+.it .q{justify-content:space-between}.it .q button{width:46px;height:46px}.it .q span{font-size:20px}.add{width:100%;font-weight:700;background:var(--soft)}
+#bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:auto;max-width:836px;margin:auto;z-index:6;box-shadow:0 6px 20px #2b161055}
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(100%,520px);max-width:none;max-height:92dvh;margin:auto auto 0;border-top:12px solid var(--cloth);border-radius:4px 4px 0 0}dialog::backdrop{background:#17110fb0}
+@media(min-width:620px){dialog{margin:auto;border-radius:4px}}
+#f{display:grid;gap:14px;padding:18px 20px calc(20px + env(safe-area-inset-bottom))}#f label{display:grid;gap:4px;font-weight:700}#f .go{margin:0}#f .sum{margin:0}.top{display:flex;justify-content:space-between;align-items:center}
+.ok{background:var(--card);border-radius:4px;border-top:12px solid var(--cloth);padding:26px 20px;text-align:center;display:grid;gap:10px;max-width:480px;margin:auto}.ok .no{font:700 64px/1 var(--kai)}.ok .s{font-size:21px;font-weight:700}.ok ul{list-style:none;margin:6px 0;padding:0;border-block:1px solid var(--line);text-align:left}.ok li{display:flex;justify-content:space-between;padding:8px 0}
