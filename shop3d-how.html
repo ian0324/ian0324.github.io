@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>把空店面做成能走進去的 3D｜Ian</title>
+<link rel="stylesheet" href="poker.css">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="sched.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap">
+<link rel="stylesheet" href="zen.css?v=79ebe26d">
+<style>
+img{max-width:100%}
+.cmp{margin:16px 0 8px;padding:0;border:0;background:none}
+.cmp .v{position:relative;aspect-ratio:16/9;border-radius:4px;overflow:hidden;background:var(--card)}
+.cmp .v img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+.cmp .v img.on{opacity:1}
+.pick{display:flex;flex-wrap:wrap;gap:8px 20px;margin:10px 0 0}
+.pick div{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{font:inherit;min-height:44px;padding:4px 16px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:700}
+.pick button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.go{display:block;text-decoration:none;color:var(--ink)}
+h2.s{display:flex;gap:12px;align-items:center;font-size:1.45rem;line-height:1.35;margin:52px 0 8px;scroll-margin-top:12px}
+.shot figcaption{display:block;margin:8px 4px 2px;color:var(--sub)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start}.two .shot{margin:8px 0}
+.side{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:20px;align-items:start}.side .shot{margin:8px 0}
+.tl{list-style:none;padding:0;margin:14px 0}.tl li{display:grid;grid-template-columns:4em minmax(0,1fr);gap:12px;margin:0;padding:9px 0;border-bottom:1px solid var(--line)}
+.tl b{color:var(--accent);font-variant-numeric:tabular-nums}
+.say{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:12px 16px;margin:8px 0}
+.num td{font-variant-numeric:tabular-nums}
+@media(max-width:640px){.side{grid-template-columns:minmax(0,1fr)}.side>.shot{max-width:260px}th,td{min-width:4em}}
+@media(prefers-reduced-motion:reduce){.cmp .v img{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="crumbs"><a href="index.html">首頁</a> › 店面 3D 怎麼做的</div>
+<h1>把空店面做成能走進去的 3D</h1>
+<p class="src">微光造物所｜製作過程｜2026 年 12 月 25 日</p>
+
+<div class="cmp">
+<div class="v" id="v"><img class="on" src="sh-yard-n.jpg" alt="店面 3D：中庭，裝潢後，晚上"></div>
+<div class="pick"><div id="place" role="group" aria-label="看哪裡"></div><div id="look" role="group" aria-label="看哪個版本"></div></div>
+</div>
+
+<p class="big">一支捲尺、三十幾張照片，加上 AI，一天之內把一間空店面做成可以走進去逛的 3D，手機也能開。下面是我們一步一步怎麼做的。</p>
+<p><a class="layer go" href="shop3d/"><b>👉 走進店面</b><br><span class="desc">手機推圓盤走路，電腦用 W A S D。可以切換空屋和裝潢、白天和晚上。</span></a></p>
+
+<ol class="toc">
+<li><a href="#s1"><b>現場拍照，每張都放一支 1 公尺捲尺</b><span>照片有了比例尺，才算得出尺寸。</span></a></li>
+<li><a href="#s2"><b>從照片推算尺寸</b><span>兩個地方拿捲尺實量核對，差 2% 到 3%。</span></a></li>
+<li><a href="#s3"><b>缺哪裡，就照鏡位圖補拍</b><span>不用猜，畫好該拍成什麼樣子再去拍。</span></a></li>
+<li><a href="#s4"><b>先做空屋框架</b><span>家具全部拿掉，只把比例做對。</span></a></li>
+<li><a href="#s5"><b>用 Blender 加材質、算光影</b><span>先把光算好，手機才跑得動。</span></a></li>
+<li><a href="#s6"><b>放上網頁，做到能走</b><span>牆會擋人，樓梯走得上去。</span></a></li>
+<li><a href="#s7"><b>加上裝潢，白天晚上各一套</b><span>地板、牆面、落地玻璃和植栽。</span></a></li>
+<li><a href="#s8"><b>圈起來回報，再改</b><span>看到哪裡不對，直接在畫面上圈。</span></a></li>
+</ol>
+
+<h2 class="s" id="s1"><span class="step">1</span>現場拍照，每張都放一支 1 公尺捲尺</h2>
+<p>一開始只拍了影片。影片看得出格局，像是樓梯在哪、後門在哪，但是看不出尺寸。所以改成拍照，每張都把捲尺拉出 1 公尺放進畫面，當作比例尺。</p>
+<ul>
+<li><b>尺要貼著要量的那面牆。</b>尺離牆 3 公尺，牆在照片裡就會變小，不能直接比。</li>
+<li><b>手機拿平，正對著牆拍。</b>空間小就用 0.5 倍廣角，一樣能算。</li>
+<li><b>牆的四個角都要入鏡。</b>少一個角，就少一個可以算的點。</li>
+</ul>
+
+<h2 class="s" id="s2"><span class="step">2</span>從照片推算尺寸</h2>
+<div class="side"><div>
+<p>AI 在照片上找出牆角、門框、每一階樓梯的位置，反過來推出手機當時站在哪裡、朝哪個方向，再用那 1 公尺換算出整個空間的大小。</p>
+<p>之後拿捲尺實際量了兩個地方來核對：</p>
+<div class="scroll"><table class="num"><tr><th>位置</th><th>照片算的</th><th>實際量的</th><th>差多少</th></tr>
+<tr><td>二樓寬</td><td>360 公分</td><td>350 公分</td><td>約 3%</td></tr>
+<tr><td>二樓前間深</td><td>430 公分</td><td>440 公分</td><td>約 2%</td></tr></table></div>
+<p>這個準度拿來看空間、討論裝潢夠用，但是不能拿來下料。木作和施工前，還是要到現場量。</p>
+</div>
+<figure class="shot"><a href="sh-plan.jpg" title="點圖看大張"><img src="sh-plan.jpg" width="690" height="1170" loading="lazy" alt="一樓平面示意圖，標出要量的寬、深、大門、樓梯和後門"></a><figcaption>先把要量的地方編號，照片、圖和 3D 都用同一組號碼</figcaption></figure></div>
+
+<h2 class="s" id="s3"><span class="step">3</span>缺哪裡，就照鏡位圖補拍</h2>
+<p>一樓的深度最難算。用斜拍的照片，第一次算出 690，第二次變成 735，根本對不起來。與其繼續猜，不如畫一張圖，直接說清楚：站哪裡、尺放哪裡、哪幾個角要拍到。</p>
+<figure class="shot"><a href="sh-shot.jpg" title="點圖看大張"><img src="sh-shot.jpg" width="1040" height="469" loading="lazy" alt="補拍鏡位圖：一樓整面右牆，四個牆角用紅圈標出，黃色是捲尺，藍點是站的位置"></a><figcaption>鏡位圖是用還沒完成的 3D 截出來的。紅圈要入鏡，黃色是捲尺，藍點是站的位置</figcaption></figure>
+<p>照這張圖正對整面牆拍一次，深度算出來是 <b>645 公分</b>，下次去現場再用捲尺確認。樓梯也順便改對了：原本以為到平台是 7 階，其實是 8 階。</p>
+
+<h2 class="s" id="s4"><span class="step">4</span>先做空屋框架</h2>
+<p>第一版放了吧台、桌椅和茶席，看起來很熱鬧，可是空間比例還沒對。所以全部拿掉，只留牆、樓板、樓梯、門窗和鋼架。</p>
+<div class="two">
+<figure class="shot"><a href="sh-clay-1.jpg" title="點圖看大張"><img src="sh-clay-1.jpg" width="1280" height="760" loading="lazy" alt="一樓的空屋框架，標著寬、深、高"></a><figcaption>一樓：黃色桿子是 1 公尺，跟照片裡的捲尺放在差不多的位置</figcaption></figure>
+<figure class="shot"><a href="sh-clay-2.jpg" title="點圖看大張"><img src="sh-clay-2.jpg" width="1280" height="760" loading="lazy" alt="二樓的空屋框架，標著前間深、後間深和高度"></a><figcaption>二樓：前間、後間和往三樓的樓梯</figcaption></figure>
+</div>
+<p>整棟是用程式畫的（Three.js），每個尺寸都是一個數字。量到新的數字，改那一格，牆、窗、樓梯會一起跟著動。</p>
+<p>檢查的方法是把照片半透明疊在 3D 上，牆角、樑、門框疊得起來，比例就對了。</p>
+<figure class="shot"><a href="sh-clay-all.jpg" title="點圖看大張"><img src="sh-clay-all.jpg" width="1280" height="760" loading="lazy" alt="整棟三層樓的空屋框架剖開來看"></a><figcaption>整棟剖開來看</figcaption></figure>
+
+<h2 class="s" id="s5"><span class="step">5</span>用 Blender 加材質、算光影</h2>
+<p>框架的比例對了，才交給 Blender。這裡也是用 Python 腳本自動做，不是用手拉：</p>
+<ol class="steps-list">
+<li>把框架的每一個面轉進 Blender。</li>
+<li>套上材質：米白牆、水泥地、洗石子外牆、黑色窗框。</li>
+<li>放太陽和燈，算出每個角落有多亮，存成一張光影圖。這個動作叫「烘焙」。</li>
+<li>輸出成網頁用的模型檔（.glb）。</li>
+</ol>
+<p>先把光影算好存起來，網頁就不用即時算光，手機也走得順。代價是只要動了牆或燈，光影就要重算一次，四個版本全部重做大約 15 分鐘。</p>
+
+<h2 class="s" id="s6"><span class="step">6</span>放上網頁，做到能走</h2>
+<div class="side"><div>
+<p>模型放進網頁後，再加上走路的規則：</p>
+<ul>
+<li>碰到牆會停下來，走到樓梯會一階一階上去。</li>
+<li>電腦用鍵盤和滑鼠；手機左邊圓盤走路，右邊滑動轉頭。</li>
+<li>可以切成第三人稱。人形是 175 公分，拿來比門、樓梯和吊燈的高度。</li>
+<li>打開「尺寸」，紅底是實際量的，白底是照片推算的，不會搞混。</li>
+</ul>
+<figure class="shot"><a href="sh-third.jpg" title="點圖看大張"><img src="sh-third.jpg" width="1100" height="680" loading="lazy" alt="第三人稱視角，人形站在一樓，畫面標出尺寸"></a><figcaption>電腦：第三人稱，打開尺寸</figcaption></figure>
+</div>
+<figure class="shot"><a href="sh-phone.jpg" title="點圖看大張"><img src="sh-phone.jpg" width="390" height="664" loading="lazy" alt="手機畫面，左下角有走路圓盤"></a><figcaption>手機：推圓盤走路</figcaption></figure></div>
+<p>網頁放在 GitHub Pages，傳網址給合夥人就能看，不用裝任何東西。</p>
+
+<h2 class="s" id="s7"><span class="step">7</span>加上裝潢，白天晚上各一套</h2>
+<p>空屋能走了，才開始談裝潢。先不放家具，只做地板、牆面和造景：一樓石磚、二樓木地板和榻榻米、三樓加屋頂，朝中庭那面換成落地玻璃，前院和中庭種竹子和楓樹。一、二樓各掛一顆直徑 50 公分的竹編吊燈。</p>
+<p>空屋版也留著，隨時可以切回去對照。同一個角度，換一下看看：</p>
+<p><a href="#v">↑ 回到最上面的圖，按「空屋」「白天」「晚上」</a></p>
+<p class="desc">這是構想圖。真的要打牆開窗或加屋頂，動工前要先找結構技師或建築師看過，也要確認法規。</p>
+
+<h2 class="s" id="s8"><span class="step">8</span>圈起來回報，再改</h2>
+<p>用講的很難說清楚「那邊那個」是哪裡。所以網頁上有一顆「回報」：按下去會截圖，用紅筆圈起來，打幾個字，還能附參考圖。</p>
+<p>截圖會連同當時站的位置、紅圈指到 3D 裡的哪一點一起送出，AI 收到就知道要改哪裡。</p>
+<p>有些錯是走進去才發現的。三樓的樓梯出口，走過去覺得太矮，回頭重算照片，原本做 150 公分，應該是 173 公分左右，就改掉了。</p>
+
+<h2>一天的時間表</h2>
+<ol class="tl">
+<li><b>11:03</b><span>傳現場影片，開始看格局</span></li>
+<li><b>11:16</b><span>第一版 3D，尺寸全部用猜的</span></li>
+<li><b>11:50</b><span>照捲尺照片重做，家具拿掉，只留空屋框架</span></li>
+<li><b>12:06</b><span>補拍的照片全部算進去</span></li>
+<li><b>13:20</b><span>可以走進去的網頁上線</span></li>
+<li><b>13:49</b><span>「回報」可以用了</span></li>
+<li><b>14:20</b><span>加上第三人稱</span></li>
+<li><b>15:45</b><span>裝潢版上線，可以切換白天和晚上</span></li>
+</ol>
+
+<h2>用到的工具</h2>
+<div class="scroll"><table><tr><th>工具</th><th>負責什麼</th></tr>
+<tr><td>捲尺、手機</td><td>現場的比例尺和照片</td></tr>
+<tr><td>Claude（AI）</td><td>讀照片、推尺寸、寫下面所有程式、測試</td></tr>
+<tr><td>Python</td><td>從照片反推相機位置和尺寸</td></tr>
+<tr><td>Three.js</td><td>畫空屋框架，也負責網頁上的走路和畫面</td></tr>
+<tr><td>Blender</td><td>材質和光影，輸出 .glb 模型</td></tr>
+<tr><td>GitHub Pages</td><td>放網頁，給大家一個網址</td></tr></table></div>
+
+<h2>想自己做，可以這樣跟 AI 講</h2>
+<p class="say">「這些照片裡的捲尺都是 1 公尺。用它當比例尺推算這個空間的尺寸，每個數字都標明是實量還是推算。」</p>
+<p class="say">「你缺哪些尺寸，直接列給我，不要猜。要補拍的話，畫圖告訴我站哪裡、尺放哪裡、要拍到什麼。」</p>
+<p class="say">「先不要放家具，只做建築框架，把比例做對。做好後把照片疊上去給我比對。」</p>
+<p class="say">「用 Blender 加材質和光影，放進 Three.js 網頁，做到能走進去。牆要擋人，樓梯要走得上去，手機也要能用。」</p>
+
+<p style="margin-top:32px"><a class="layer go" href="shop3d/"><b>👉 走進店面</b><br><span class="desc">看完過程，自己走一圈。</span></a></p>
+<nav class="pn"><a class="prev" href="index.html">← 回首頁</a><a class="next" href="station.html">另一個例子：3D 車站搭建教學 →</a></nav>
+</div>
+<script>
+{ // 最上面的比較圖：換地方、換版本
+  const PL = [["yard", "中庭"], ["1f", "一樓"], ["2f", "二樓"]], LK = [["e", "空屋"], ["d", "裝潢・白天"], ["n", "裝潢・晚上"]];
+  const v = document.getElementById("v"), im = { "yard-n": v.querySelector("img") };
+  let p = "yard", l = "n";
+  const show = () => {
+    const k = p + "-" + l;
+    if (!im[k]) {
+      const i = im[k] = new Image();
+      i.alt = "店面 3D：" + PL.find(x => x[0] === p)[1] + "，" + LK.find(x => x[0] === l)[1];
+      i.onload = () => { if (k === p + "-" + l) flip(k); };
+      i.src = "sh-" + k + ".jpg"; v.appendChild(i);
+    }
+    if (im[k].complete) flip(k);
+    for (const [id, cur] of [["place", p], ["look", l]]) document.querySelectorAll("#" + id + " button").forEach(b => b.setAttribute("aria-pressed", b.value === cur));
+  };
+  const flip = k => { for (const q in im) { im[q].classList.toggle("on", q === k); im[q].setAttribute("aria-hidden", q !== k); } };
+  const mk = (id, list, set) => list.forEach(([val, t]) => {
+    const b = document.createElement("button"); b.type = "button"; b.value = val; b.textContent = t;
+    b.onclick = () => { set(val); show(); }; document.getElementById(id).appendChild(b);
+  });
+  mk("place", PL, x => p = x); mk("look", LK, x => l = x); show();
+}
+</script>
+</body>
+</html>
