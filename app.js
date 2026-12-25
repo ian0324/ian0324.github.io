@@ -3,9 +3,9 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const nf=n=>Math.round(n).toLocaleString('en-US').replace(/^-/,'−'),num=v=>{const n=parseFloat(v);return Number.isFinite(n)&&n>=0?Math.round(n):null};
 const tw=t=>new Date(t+8*3600e3).toISOString(),ymd=(t=Date.now())=>tw(t).slice(0,10),hm=t=>tw(t).slice(11,16);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-// 網址加 ?test 或按「測試版」就進測試版；測試版的資料另外存，不會混進正式訂單
-if(/[?&]test\b/.test(location.search)){try{localStorage.setItem('pos-mode','test')}catch{}history.replaceState(null,'','./'+location.hash)}
-const TRY=(()=>{try{return !!window.POS_API&&localStorage.getItem('pos-mode')==='test'}catch{return false}})(),PRE=TRY?'postea-':'pos-';
+// 測試版先收起來（ian 2026-12-25）；頁面有設 window.POS_TEST 才會用到。以前進過測試版的瀏覽器一律回到正式版
+if(location.search)history.replaceState(null,'','./'+location.hash);if(!window.POS_TEST)try{localStorage.removeItem('pos-mode')}catch{}
+const TRY=!!window.POS_TEST,PRE=TRY?'postea-':'pos-';
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(PRE+k))??d}catch{return d}},set(k,v){try{localStorage.setItem(PRE+k,JSON.stringify(v))}catch{}}};
 const WAY={cash:'現金',line:'LINE Pay',card:'刷卡',other:'其他'};
 // 沒填時用的預估值，跟合夥分潤試算網頁的假設一樣
@@ -99,27 +99,31 @@ function pay(){if(!count())return;const d=due(),g=num(got);if(cart.way==='cash'&
  last=o;cart={lines:[],way:'cash',kind:cart.kind};got=disc=note='';keep();send('order',b,{o});draw()}
 
 /* ---- 線上訂單 ---- */
-const WS={new:'等你確認',ok:'準備中',done:'已取餐',no:'沒有接'};
+const WS={new:'等你確認',ok:'用餐中，還沒結帳',done:'已結帳',no:'沒有接'};
+// 以前外帶單的這一欄是取餐時間
+const at=o=>o.pick.includes(':')?o.pick+' 取餐':o.pick+' 號桌';
 let heard=null;
 // 有新訂單時撥一聲弦（瀏覽器要先點過畫面才會出聲）
 function ring(){const n=webs.filter(o=>o.state==='new').map(o=>o.id);if(heard&&n.some(i=>!heard.has(i)))try{const a=new AudioContext();[196,293.7,392].forEach((f,i)=>{const o=a.createOscillator(),v=a.createGain(),t=a.currentTime+i*.22;o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.35,t);v.gain.exponentialRampToValueAtTime(.001,t+1.4);o.connect(v).connect(a.destination);o.start(t);o.stop(t+1.5)})}catch{}
  heard=new Set([...(heard||[]),...n])}
-// 結帳那筆還沒傳上去之前，這張先當成已取餐，免得收兩次
-const wst=o=>box.some(e=>e.p==='order'&&e.b.web===o.id)?'done':o.state;
+// 結帳那筆還沒傳上去之前，這張先當成已結帳，免得收兩次
+const wst=o=>box.some(e=>e.p==='order'&&[].concat(e.b.web||[]).includes(o.id))?'done':o.state;
 // 新的線上訂單：不管在哪一頁都跳出來，接單、不接或按「等等再看」才收起來
 let later=new Set();
-function popup(){const l=view()==='web'?[]:webs.filter(o=>o.state==='new'&&!later.has(o.id)),o=l[0];$('pop').hidden=!o;if(o)H('pop',`<h3>有新的線上訂單${l.length>1?`（${l.length} 張）`:''}</h3><p><b>線上 ${o.no}</b>　${esc(o.pick)} 取餐　${nf(o.total)} 元</p><p>${o.items.map(i=>`${esc(i.n)} ×${i.q}`).join('、')}</p><div class="row seg"><button class="go" data-see>去看訂單</button><button data-later>等等再看</button></div>`)}
+function popup(){const l=view()==='web'?[]:webs.filter(o=>o.state==='new'&&!later.has(o.id)),o=l[0];$('pop').hidden=!o;if(o)H('pop',`<h3>有新的線上訂單${l.length>1?`（${l.length} 張）`:''}</h3><p><b>${esc(at(o))}</b>　線上 ${o.no}　${nf(o.total)} 元</p><p>${o.items.map(i=>`${esc(i.n)} ×${i.q}`).join('、')}</p><div class="row seg"><button class="go" data-see>去看訂單</button><button data-later>等等再看</button></div>`)}
 $('pop').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('see' in b.dataset)location.hash='web';else{for(const o of webs)if(o.state==='new')later.add(o.id);popup()}};
 function badge(){const n=webs.filter(o=>o.state==='new').length;$('wn').hidden=!n;$('wn').textContent=n;popup();document.title=(n?`(${n}) `:'')+NAME}
+// 同一桌加點的單一起結
+const same=o=>webs.filter(x=>x.pick===o.pick&&wst(x)==='ok');
 function drawWeb(){$('wsw').textContent=webset.on?'開放中，按一下暫停':'沒有開放，按一下開放';$('wsw').setAttribute('aria-pressed',!!webset.on);
- const card=o=>{const s=wst(o);return `<article class="w ${s}"><div><b>線上 ${o.no}</b><span class="st">${WS[s]}</span></div><p class="pk">${esc(o.pick)} 取餐</p><p>${esc(o.name)}　<a href="tel:${esc(o.tel)}">${esc(o.tel)}</a></p><ul>${o.items.map(i=>`<li><span>${esc(i.n)}</span><span>×${i.q}</span></li>`).join('')}</ul>${o.note?`<p>備註：${esc(o.note)}</p>`:''}<p class="wt">${nf(o.total)} 元</p>${s==='new'?`<div class="row seg"><button class="go" data-w="ok" data-id="${esc(o.id)}">接單</button><button data-w="no" data-id="${esc(o.id)}">不接</button></div>`:s==='ok'?`<div class="row seg"><button class="go" data-w="pay" data-id="${esc(o.id)}">客人來了，結帳</button><button data-w="no" data-id="${esc(o.id)}">沒來拿</button></div>`:''}</article>`};
- H('wlist',webs.length?['new','ok','done','no'].map(s=>{const l=webs.filter(o=>wst(o)===s);return l.length?`<h3>${WS[s]}</h3><div class="wg">${l.map(card).join('')}</div>`:''}).join(''):`<div class="empty">今天還沒有線上訂單。${webset.on?'':'要先按右上角開放，客人才能點。'}</div>`)}
+ const card=o=>{const s=wst(o),t=s==='ok'?same(o):[];return `<article class="w ${s}"><div><b>${esc(at(o))}</b><span class="st">${WS[s]}</span></div><p>線上 ${o.no}　${hm(o.t)}</p><ul>${o.items.map(i=>`<li><span>${esc(i.n)}</span><span>×${i.q}</span></li>`).join('')}</ul>${o.note?`<p>備註：${esc(o.note)}</p>`:''}<p class="wt">${nf(o.total)} 元</p>${s==='new'?`<div class="row seg"><button class="go" data-w="ok" data-id="${esc(o.id)}">接單</button><button data-w="no" data-id="${esc(o.id)}">不接</button></div>`:s==='ok'?`<div class="row seg"><button class="go" data-w="pay" data-id="${esc(o.id)}">${t.length>1?`整桌結帳（${t.length} 張 ${nf(t.reduce((a,x)=>a+x.total,0))} 元）`:'結帳'}</button><button data-w="no" data-id="${esc(o.id)}">取消</button></div>`:''}</article>`};
+ H('wlist',webs.length?['new','ok','done','no'].map(s=>{const l=webs.filter(o=>wst(o)===s);return l.length?`<h3>${WS[s]}</h3><div class="wg">${l.map(card).join('')}</div>`:''}).join(''):`<div class="empty">今天還沒有手機點的單。${webset.on?'':'要先按右上角開放，客人才能點。'}</div>`)}
 const wtell=m=>{$('wm').textContent=m;setTimeout(()=>{if($('wm').textContent===m)$('wm').textContent=''},6000)};
 $('wlist').onclick=async e=>{const b=e.target.closest('[data-w]');if(!b)return;const o=webs.find(x=>x.id===b.dataset.id),s=b.dataset.w;if(!o)return;
- if(s==='pay'){if(count())return wtell('點餐畫面還有一張沒結的單，先結完或清空再按。');cart={lines:o.items.map(({i,n,p,q})=>({i,n,p,q})),way:'cash',kind:'外帶',web:o.id};got=disc='';note=`線上 ${o.no}`;last=null;keep();location.hash='order';$('cart').classList.add('up');return}
+ if(s==='pay'){if(count())return wtell('點餐畫面還有一張沒結的單，先結完或清空再按。');const t=same(o),l=[];for(const {i,n,p,q} of t.flatMap(x=>x.items)){const h=l.find(x=>x.i===i&&x.p===p);if(h)h.q+=q;else l.push({i,n,p,q})}cart={lines:l,way:'cash',kind:'內用',web:t.map(x=>x.id)};got=disc='';note=`${at(o)}，線上 ${t.map(x=>x.no).join('、')}`.slice(0,60);last=null;keep();location.hash='order';$('cart').classList.add('up');return}
  b.disabled=true;try{await call('webstate',{id:o.id,state:s});o.state=s;draw();pull()}catch(x){wtell(x.status?x.message:'連不上網路，沒有改成功');b.disabled=false}};
 $('wsw').onclick=async()=>{const on=webset.on?0:1;try{await call('webset',{on});webset={...webset,on};draw()}catch(x){wtell(x.status?x.message:'連不上網路，沒有改成功')}};
-$('wf').onsubmit=e=>{e.preventDefault();act(()=>call('webset',{from:$('wf1').value,to:$('wf2').value,gap:num($('wf3').value)}),'線上點餐時間已儲存')};
+$('wf').onsubmit=e=>{e.preventDefault();act(()=>call('webset',{tables:num($('wf1').value)}),'桌數已儲存')};
 
 /* ---- 今日與報表 ---- */
 const rows=(l,mx)=>l.map(([k,v,t])=>`<div class="b"><span>${k}</span><i style="width:${v/(mx||1)*100}%"></i><em>${t}</em></div>`).join('')||'<p class="mut">還沒有資料。</p>';
@@ -164,8 +168,7 @@ const go=()=>{draw();pull();if(view()==='admin')drawAdmin()};
 function making(on){$('lcb').hidden=$('lh').hidden=!on;$('lc').required=on;$('lt').textContent=on?'建立帳號':API?'登入收銀台':'登入後台';$('lb').textContent=on?'建立並登入':'登入';$('mk').textContent=on?'回登入':'建立帳號';$('login').dataset.fresh=on?1:'';$('err').textContent=''}
 $('mk').onclick=()=>{if(API)return location.assign(API+'#new');making(!$('login').dataset.fresh)};
 function showLogin(fresh=false){$('hero').innerHTML=scene('入座');for(const x of V)$(x).hidden=true;document.querySelector('nav').hidden=$('who').hidden=true;$('login').hidden=false;$('pop').hidden=true;$('mk').hidden=!fresh;making(!API&&fresh&&location.hash==='#new');$('ln').value=me?.name||'';$('lp').value='';say()}
-function enter(u){me=u;LS.set('me',u);$('login').hidden=true;document.querySelector('nav').hidden=$('who').hidden=false;$('who').textContent=u.name+'　登出';for(const e of document.querySelectorAll('[data-boss]'))e.hidden=!boss();if(TRY){$('tryb').hidden=false;$('who').textContent='離開測試版';for(const e of document.querySelectorAll('[data-real]'))e.hidden=true}go();flush()}
-if($('try'))$('try').onclick=()=>{location.href='./?test'};
+function enter(u){me=u;LS.set('me',u);$('login').hidden=true;document.querySelector('nav').hidden=$('who').hidden=false;$('who').textContent=u.name+'　登出';for(const e of document.querySelectorAll('[data-boss]'))e.hidden=!boss();if(TRY){$('who').textContent='離開測試版';for(const e of document.querySelectorAll('[data-real]'))e.hidden=true}go();flush()}
 $('login').onsubmit=async e=>{e.preventDefault();const b=$('lb');b.disabled=true;$('err').textContent='';
  try{const f=$('login').dataset.fresh,s=await call(f?'setup':'login',{name:$('ln').value,pw:$('lp').value,code:$('lc').value});if(s.token)LS.set('token',s.token);const r=await call('me');authed=true;LS.set('seen',Date.now());srv={};since={};docs={};lost=null;stale='';if(API)history.replaceState(null,'','#order');enter(r.me)}
  catch(x){$('err').textContent=x.status?x.message:'連不上網路，請再試一次'}b.disabled=false};
@@ -176,7 +179,7 @@ $('who').onclick=async()=>{if(TRY){localStorage.removeItem('pos-mode');return lo
 const tell=m=>{$('am').textContent=m;setTimeout(()=>{if($('am').textContent===m)$('am').textContent=''},6000)};
 const act=async(f,m)=>{try{const r=await f();tell(typeof m==='function'?m(r):m);drawAdmin();return true}catch(e){tell(e.status?e.message:'連不上網路，沒有改成功')}};
 let reset='';
-async function drawAdmin(){if(!$('wf').contains(document.activeElement)&&webset.from){$('wf1').value=webset.from;$('wf2').value=webset.to;$('wf3').value=webset.gap}
+async function drawAdmin(){if(!$('wf').contains(document.activeElement)&&webset.tables)$('wf1').value=webset.tables;$('qrl').href='https://ian0324.github.io/pos/qr.html?n='+(webset.tables||8);
  try{const r=await call('users');
  $('users').innerHTML=r.users.map(u=>`<div class="u" data-id="${esc(u.id)}"><span>${esc(u.name)}</span><span class="mut">${u.role==='owner'?'老闆':'店員'}${u.off?'，已停用':''}</span>${u.id===me.id?'':`<button data-reset>重設密碼</button><button data-toggle="${u.off?0:1}">${u.off?'啟用':'停用'}</button>`}${reset===u.id?'<form class="row" style="flex:1 1 100%"><input type="password" aria-label="新密碼" placeholder="新密碼（至少 5 個字）" minlength="5" required autocomplete="new-password" style="flex:1"><button>存</button></form>':''}</div>`).join('');
  $('log').innerHTML=r.log.map(l=>`<div class="u"><span style="font-weight:400">${esc(l.act)}　${esc(l.ref)}</span><span class="mut">${esc(l.user)}　${ymd(l.t).slice(5).replace('-','/')} ${hm(l.t)}</span></div>`).join('')||'<p class="mut">還沒有紀錄。</p>'}catch(e){tell(e.status?e.message:'連不上網路')}}
