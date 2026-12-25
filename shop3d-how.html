@@ -24,6 +24,8 @@ img{max-width:100%}
 h2.s{display:flex;gap:12px;align-items:center;font-size:1.45rem;line-height:1.35;margin:52px 0 8px;scroll-margin-top:12px}
 .shot figcaption{display:block;margin:8px 4px 2px;color:var(--sub)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start}.two .shot{margin:8px 0}
+.cams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin:14px 0}.cams .shot{margin:0}
+.cam{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px;padding:10px 6px 4px;font-size:.92rem;line-height:1.6}.cam p{margin:3px 0;display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:6px}.cam span{color:var(--sub)}.cam img{background:#f5f4ef;border-radius:4px}
 .side{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:20px;align-items:start}.side .shot{margin:8px 0}
 .tl{list-style:none;padding:0;margin:14px 0}.tl li{display:grid;grid-template-columns:4em minmax(0,1fr);gap:12px;margin:0;padding:9px 0;border-bottom:1px solid var(--line)}
 .tl b{color:var(--accent);font-variant-numeric:tabular-nums}
@@ -78,9 +80,17 @@ h2.s{display:flex;gap:12px;align-items:center;font-size:1.45rem;line-height:1.35
 <figure class="shot"><a href="sh-plan.jpg" title="點圖看大張"><img src="sh-plan.jpg" width="690" height="1170" loading="lazy" alt="一樓平面示意圖，標出要量的寬、深、大門、樓梯和後門"></a><figcaption>先把要量的地方編號，照片、圖和 3D 都用同一組號碼</figcaption></figure></div>
 
 <h2 class="s" id="s3"><span class="step">3</span>缺哪裡，就照鏡位圖補拍</h2>
-<p>一樓的深度最難算。用斜拍的照片，第一次算出 690，第二次變成 735，根本對不起來。與其繼續猜，不如畫一張圖，直接說清楚：站哪裡、尺放哪裡、哪幾個角要拍到。</p>
-<figure class="shot"><a href="sh-shot.jpg" title="點圖看大張"><img src="sh-shot.jpg" width="1040" height="469" loading="lazy" alt="補拍鏡位圖：一樓整面右牆，四個牆角用紅圈標出，黃色是捲尺，藍點是站的位置"></a><figcaption>鏡位圖是用還沒完成的 3D 截出來的。紅圈要入鏡，黃色是捲尺，藍點是站的位置</figcaption></figure>
-<p>照這張圖正對整面牆拍一次，深度算出來是 <b>645 公分</b>，下次去現場再用捲尺確認。樓梯也順便改對了：原本以為到平台是 7 階，其實是 8 階。</p>
+<p>一樓的深度最難算。用斜拍的照片，第一次算出 690，第二次變成 735，根本對不起來。與其繼續猜，不如畫圖說清楚：站哪裡、尺放哪裡、哪幾個角要拍到。</p>
+<p>一共畫了 6 張。圖是用還沒完成的 3D 截出來的：<b>紅圈</b>的角都要入鏡，<b>黃色</b>是拉出 1 公尺的捲尺，小平面圖的<b>藍點</b>是站的位置。</p>
+<div class="cams">
+<figure class="shot"><a href="sh-cam1.jpg" title="點圖看大張"><img src="sh-cam1.jpg" width="598" height="448" loading="lazy" alt="鏡位圖 1：一樓整面右牆，紅圈是要入鏡的角，黃色是捲尺"></a><div class="cam"><div><b>1. 一樓整面右牆</b><p><span>站</span>左牆中間，背貼牆，正對右牆</p><p><span>尺</span>平放在右牆的牆腳</p><p><span>鏡頭</span>0.5 倍，橫拍</p><p><span>用途</span>算出一樓的深度</p></div><img src="sh-cam1p.png" width="131" height="193" loading="lazy" alt="平面圖：藍點是站的位置"></div></figure>
+<figure class="shot"><a href="sh-cam2.jpg" title="點圖看大張"><img src="sh-cam2.jpg" width="598" height="448" loading="lazy" alt="鏡位圖 2：一樓後牆和樓梯，紅圈是要入鏡的角，黃色是捲尺"></a><div class="cam"><div><b>2. 一樓後牆和樓梯</b><p><span>站</span>屋子中間，正對後牆</p><p><span>尺</span>平放在地上，靠樓梯底邊</p><p><span>鏡頭</span>1 倍，橫拍</p><p><span>用途</span>核對寬和高，數出樓梯是 8 階</p></div><img src="sh-cam2p.png" width="131" height="195" loading="lazy" alt="平面圖：藍點是站的位置"></div></figure>
+<figure class="shot"><a href="sh-cam3.jpg" title="點圖看大張"><img src="sh-cam3.jpg" width="598" height="448" loading="lazy" alt="鏡位圖 3：中庭側牆，紅圈是要入鏡的角，黃色是捲尺"></a><div class="cam"><div><b>3. 中庭側牆</b><p><span>站</span>右牆，背貼牆，正對側牆</p><p><span>尺</span>平放在側牆的牆腳</p><p><span>鏡頭</span>0.5 倍，橫拍</p><p><span>用途</span>算出後牆到鋼柱的距離</p></div><img src="sh-cam3p.png" width="131" height="201" loading="lazy" alt="平面圖：藍點是站的位置"></div></figure>
+<figure class="shot"><a href="sh-cam4.jpg" title="點圖看大張"><img src="sh-cam4.jpg" width="598" height="448" loading="lazy" alt="鏡位圖 4：一樓樓梯第一階，紅圈是要入鏡的角，黃色是捲尺"></a><div class="cam"><div><b>4. 一樓樓梯第一階</b><p><span>站</span>後門旁邊，由上往下拍</p><p><span>尺</span>平放在階面上，一端頂到後牆</p><p><span>鏡頭</span>1 倍</p><p><span>用途</span>讀出樓梯有多寬</p></div><img src="sh-cam4p.png" width="131" height="190" loading="lazy" alt="平面圖：藍點是站的位置"></div></figure>
+<figure class="shot"><a href="sh-cam5.jpg" title="點圖看大張"><img src="sh-cam5.jpg" width="598" height="448" loading="lazy" alt="鏡位圖 5：二樓前間，紅圈是要入鏡的角，黃色是捲尺"></a><div class="cam"><div><b>5. 二樓前間</b><p><span>站</span>左牆，正對往三樓的樓梯</p><p><span>尺</span>平放在地上，靠樓梯底邊</p><p><span>鏡頭</span>0.5 倍，橫拍</p><p><span>用途</span>算出二樓前間的深度</p></div><img src="sh-cam5p.png" width="131" height="182" loading="lazy" alt="平面圖：藍點是站的位置"></div></figure>
+<figure class="shot"><a href="sh-cam6.jpg" title="點圖看大張"><img src="sh-cam6.jpg" width="600" height="462" loading="lazy" alt="鏡位圖 6：大門外，往上拍，紅圈是要入鏡的角，黃色是捲尺"></a><div class="cam"><div><b>6. 大門外，往上拍</b><p><span>站</span>前院右邊、靠巷子的角落</p><p><span>尺</span>一頭頂住大門那面牆的牆腳，往巷子拉</p><p><span>鏡頭</span>0.5 倍，稍微往上仰</p><p><span>用途</span>確認二樓比一樓往外凸</p></div><img src="sh-cam6p.png" width="262" height="296" loading="lazy" alt="平面圖：藍點是站的位置"></div></figure>
+</div>
+<p>照第 1 張正對整面牆拍，一樓的深度算出來是 <b>645 公分</b>，下次去現場再用捲尺確認。第 2 張也把樓梯改對了：原本以為到平台是 7 階，其實是 8 階。</p>
 
 <h2 class="s" id="s4"><span class="step">4</span>先做空屋框架</h2>
 <p>第一版放了吧台、桌椅和茶席，看起來很熱鬧，可是空間比例還沒對。所以全部拿掉，只留牆、樓板、樓梯、門窗和鋼架。</p>
