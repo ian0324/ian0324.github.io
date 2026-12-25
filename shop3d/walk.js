@@ -1,7 +1,7 @@
 'use strict';
 const T = THREE, $ = i => document.getElementById(i), V = (x, y, z) => new T.Vector3(x, y, z);
 const touch = matchMedia('(pointer:coarse)').matches; if (touch) document.body.classList.add('touch');
-$('how').textContent = touch ? '左下角的圓盤用來走路，手指在畫面右邊滑動可以轉頭。直接走上樓梯就會上樓。' : '按 W A S D 或方向鍵走路，移動滑鼠轉頭，按住 Shift 走快一點。直接走上樓梯就會上樓，按 Esc 放開滑鼠。';
+$('how').textContent = touch ? '左下角的圓盤用來走路，手指在畫面右邊滑動可以轉頭。直接走上樓梯就會上樓。想在哪裡放東西，看著那裡按「回報」。' : '按 W A S D 或方向鍵走路，移動滑鼠轉頭，按住 Shift 走快一點。直接走上樓梯就會上樓，按 Esc 放開滑鼠。想在哪裡放東西，看著那裡按 R 回報。';
 const R = new T.WebGLRenderer({ canvas: $('cv'), antialias: true, powerPreference: 'high-performance' });
 R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.25;
 const sc = new T.Scene(); sc.background = new T.Color('#b9d0e2'); sc.fog = new T.Fog('#b9d0e2', 18, 60);
