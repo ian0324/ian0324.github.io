@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>小店收銀台</title>
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#241917">
+<title>小店後台</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-back.svg"><meta name="theme-color" content="#1f3b30">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap">
-<link rel="stylesheet" href="style.css"></head><body>
-<header><div><h1>小店收銀台</h1><nav hidden aria-label="頁面"><a href="#order">點餐</a><a href="#web">線上<b id="wn" hidden></b></a><a href="#today">今日</a><a data-boss href="#report">報表</a><a href="#menu">菜單</a><a data-boss href="#admin">管理</a><a data-boss href="partner" target="_blank">合夥</a><a href="help" target="_blank">說明</a></nav><button id="who" hidden></button></div></header>
+<link rel="stylesheet" href="style.css"></head><body class="back">
+<header><div><img id="logo" src="icon-back.svg" alt="" width="42" height="42"><h1 id="brand">小店後台</h1><nav hidden aria-label="頁面"><a href="#today">今日</a><a data-boss href="#report">報表</a><a href="#menu">菜單</a><a data-boss href="#admin">管理</a><a data-boss href="partner" target="_blank">合夥</a><a href="#order">點餐</a><a href="#web">線上<b id="wn" hidden></b></a><a href="help" target="_blank">說明</a></nav><button id="who" hidden></button></div></header>
 <div id="msg" role="status" hidden></div>
+<div id="pop" role="alert" hidden></div>
 <main>
 <form id="login" hidden><div id="hero" class="hero"></div><h2 id="lt">登入</h2><p class="mut" id="lh" hidden>第一次使用，先建立老闆帳號。開店碼在伺服器的 data/setup_code.txt 裡。</p><label id="lcb" hidden>開店碼<input id="lc" type="password" autocomplete="off"></label><label>帳號<input id="ln" autocomplete="username" maxlength="20" required></label><label>密碼<input id="lp" placeholder="至少 5 個字" type="password" autocomplete="current-password" minlength="5" maxlength="100" required></label><p id="err" role="alert"></p><button class="go" id="lb" style="margin:0">登入</button><button type="button" id="mk" class="alt" hidden>建立帳號</button><a class="alt try2" href="https://ian0324.github.io/pos/?test">測試版</a><a href="help" target="_blank">看使用說明</a></form>
 <div id="order" hidden><div id="tiles"></div><aside id="cart" aria-label="目前訂單"></aside><button id="open" class="go"></button></div>
@@ -18,7 +19,7 @@
 <div class="two"><div><section><h3>每天營業額</h3><div id="mdays"></div></section><section><h3>熱賣品項</h3><div id="mtop"></div></section><section><h3>付款方式</h3><div id="mpay"></div></section><div class="row" style="margin-top:20px"><button id="csv">複製訂單明細（可貼到 Excel）</button><span id="csvm" role="status"></span></div></div>
 <div><section><h3>這個月誰分多少</h3><div id="split"></div></section><section><h3>這個月的成本</h3><p class="mut" style="margin-bottom:10px">沒填的先用灰色的預估值算。</p><div class="k" id="costs"></div></section>
 <details><summary>分潤規則</summary><div class="k" id="rules"></div></details></div></div></div>
-<div id="menu" hidden><div class="head"><h2>菜單</h2></div><form id="add" class="m"><input id="an" placeholder="品名" aria-label="品名" maxlength="30" required><input id="ac" placeholder="分類，例如甜點" aria-label="分類" maxlength="12" list="cats"><input id="ap" type="number" min="0" inputmode="numeric" placeholder="價格" aria-label="價格" required><label class="up" id="apl"><span>拍照或選照片</span><input id="aph" type="file" accept="image/*" hidden></label><button style="background:var(--go);color:var(--goink);font-weight:700">新增品項</button></form><p id="mb" class="mut" style="margin-bottom:14px" hidden>要新增、改價或換照片，請到<a href="https://ian777.pythonanywhere.com/pos/#menu" style="color:inherit">後台的菜單</a>。</p><datalist id="cats"></datalist><div id="mlist"></div></div>
+<div id="menu" hidden><div class="head"><h2>菜單</h2></div><form id="add" class="m"><input id="an" placeholder="品名" aria-label="品名" maxlength="30" required><input id="ac" placeholder="分類，例如甜點" aria-label="分類" maxlength="12" list="cats"><input id="ap" type="number" min="0" inputmode="numeric" placeholder="價格" aria-label="價格" required><label class="up" id="apl"><span>拍照或選照片</span><input id="aph" type="file" accept="image/*" hidden></label><button style="background:var(--go);color:var(--goink);font-weight:700">新增品項</button></form><datalist id="cats"></datalist><div id="mlist"></div></div>
 <div id="admin" hidden><div class="head"><h2>管理</h2></div><div class="two"><div>
 <section><h3>帳號</h3><div id="users"></div></section>
 <section><h3>新增帳號</h3><form id="nu" class="form"><input id="nn" placeholder="名字" aria-label="名字" maxlength="20" required autocomplete="off"><input id="np" type="password" placeholder="密碼（至少 5 個字）" aria-label="密碼" minlength="5" required autocomplete="new-password"><select id="nr" aria-label="身分"><option value="staff">店員：只能點餐、看今天、標賣完</option><option value="owner">老闆：全部都能看能改</option></select><button>新增</button></form></section>
