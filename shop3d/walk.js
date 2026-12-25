@@ -30,7 +30,7 @@ const LOOK = {
 const LM = 1.6 * 1.15; // 光影貼圖的最亮值 × 整體亮度
 
 /* ---------- 碰撞：全部三角形，身體用兩顆球，腳用往下找地面 ---------- */
-const tris = []; const RAD = .2, STEP = .42, EYE = 1.56;
+const tris = []; const RAD = .2, STEP = .42, EYE = 1.63; // 身高 175 的眼睛高度
 function addTris(o) { const p = o.geometry.attributes.position, ix = o.geometry.index, n = ix ? ix.count : p.count, g = i => V().fromBufferAttribute(p, ix ? ix.getX(i) : i).applyMatrix4(o.matrixWorld);
   for (let i = 0; i < n; i += 3) { const t = new T.Triangle(g(i), g(i + 1), g(i + 2)); if (t.getArea() < 1e-7) continue; tris.push({ t, n: t.getNormal(V()), b: new T.Box3().setFromPoints([t.a, t.b, t.c]) }); } }
 function solidBox(b) { const g = new T.BoxGeometry(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z), m = new T.Mesh(g); b.getCenter(m.position); m.updateMatrixWorld(); addTris(m); }
@@ -46,7 +46,7 @@ function walk(dx, dz) { const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .08
 
 /* ---------- 站點 ---------- */
 let SPOTS = [], loaded = false, started = false;
-function goTo(s) { const g = level(s.x, s.z, s.y - .6, s.y + .5, false); me.p.set(s.x, g === null ? s.y : g, s.z); me.y = me.p.y; me.yaw = s.yaw; me.pitch = s.pitch || 0; }
+function goTo(s) { const g = level(s.x, s.z, s.y - .6, s.y + .5, false); me.p.set(s.x, g === null ? s.y : g, s.z); me.y = me.p.y; me.yaw = s.yaw; me.pitch = s.pitch || 0; face = me.yaw; camD = 0; }
 let tip = 0; function hint(t, ms = 3500) { const h = $('hint'); if (h.textContent !== t) h.textContent = t; h.style.opacity = 1; clearTimeout(tip); tip = setTimeout(() => h.style.opacity = 0, ms); }
 function mark() { const p = me.p, D = 6.45; const k = p.z > .1 && p.y < 1 ? 0 : p.z < -D - .1 ? 5 : p.y > 5.5 ? 4 : p.y > 2.7 ? (p.z < -3.1 ? 3 : 2) : 1; [...$('top').children].forEach((b, i) => { const on = i === k; if ((b.getAttribute('aria-current') === 'true') !== on) { b.setAttribute('aria-current', on); if (on && started) b.scrollIntoView({ inline: 'center', block: 'nearest' }); } }); }
 
@@ -66,7 +66,7 @@ new T.GLTFLoader().load('shop.glb', g => {
   $('top').replaceChildren(...SPOTS.map(s => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s.n; b.onclick = () => { goTo(s); $('cv').focus(); }; return b; }));
   goTo(SPOTS[0]); loaded = true; $('start').disabled = false; $('start').textContent = '走進去';
 }, null, () => { $('start').textContent = '載入失敗，請重新整理'; });
-$('start').onclick = () => { $('go').hidden = true; started = true; $('rp').hidden = !window.REPORT_ON; $('cv').focus(); if (!touch) lock(); };
+$('start').onclick = () => { $('go').hidden = true; started = true; $('rp').hidden = !window.REPORT_ON; $('vw').hidden = false; view3(false); $('cv').focus(); if (!touch) lock(); };
 
 /* ---------- 操作 ---------- */
 const key = {}, joy = { x: 0, y: 0 }; const K = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', KeyD: 'r', ArrowLeft: 'tl', ArrowRight: 'tr', ShiftLeft: 'run', ShiftRight: 'run' };
@@ -81,6 +81,38 @@ cv.addEventListener('pointermove', e => { if (!lk || e.pointerId !== lk.id || do
   j.addEventListener('pointerdown', e => { id = e.pointerId; j.setPointerCapture(id); mv(e); e.preventDefault(); }); j.addEventListener('pointermove', e => e.pointerId === id && mv(e)); ['pointerup', 'pointercancel'].forEach(n => j.addEventListener(n, e => { if (e.pointerId !== id) return; id = null; joy.x = joy.y = 0; kn.style.transform = ''; })); }
 document.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('gesturestart', e => e.preventDefault());
 
+/* ---------- 人形：175 公分，第三人稱才看得到 ---------- */
+const man = new T.Group(); man.visible = false; sc.add(man); let third = false, gait = 0, camD = 0, camS = 0, face = 0;
+const J = (() => {
+  const m = c => new T.MeshLambertMaterial({ color: lin(c) }), top = m('#6a6274'), low = m('#3d3a42'), skin = m('#c99b7c'), hair = m('#2a2320'), shoe = m('#26231f');
+  const add = (g, G, mt, y, sx = 1, sy = 1, sz = 1, z = 0) => { const o = new T.Mesh(G, mt); o.position.set(0, y, z); o.scale.set(sx, sy, sz); o.raycast = () => { }; g.add(o); return o; };
+  const ball = new T.SphereGeometry(1, 18, 14), limb = (p, x, y, r0, r1, l, mt) => { const g = new T.Group(); g.position.set(x, y, 0); p.add(g); add(g, new T.CylinderGeometry(r0, r1, l, 14), mt, -l / 2); add(g, ball, mt, 0, r0, r0, r0); add(g, ball, mt, -l, r1, r1, r1); return g; };
+  const hip = new T.Group(); hip.position.y = .9; man.add(hip); const body = new T.Group(); hip.add(body);
+  add(body, ball, low, .02, .165, .12, .115); add(body, new T.CylinderGeometry(.185, .172, .46, 24), top, .26, 1, 1, .7); add(body, ball, top, .49, .185, .085, .118);
+  add(body, new T.CylinderGeometry(.05, .055, .12, 12), skin, .58); add(body, ball, skin, .722, .09, .125, .105); add(body, ball, hair, .742, .097, .112, .108, .014);
+  const leg = s => { const t = limb(hip, s * .085, 0, .078, .058, .43, low), k = limb(t, 0, -.43, .057, .042, .4, low); add(k, ball, shoe, -.43, .048, .04, .125, -.045); return [t, k]; };
+  const arm = s => { const t = limb(body, s * .205, .48, .05, .04, .28, top), k = limb(t, 0, -.28, .039, .03, .24, top); add(k, ball, skin, -.28, .034, .055, .042); t.rotation.z = s * .1; return [t, k]; };
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 2, 32, 32, 32); q.addColorStop(0, 'rgba(20,16,12,.55)'); q.addColorStop(1, 'rgba(20,16,12,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64);
+  const sh = new T.Mesh(new T.PlaneGeometry(.8, .8), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = .012; sh.raycast = () => { }; man.add(sh);
+  return { hip, body, legs: [leg(-1), leg(1)], arms: [arm(-1), arm(1)] }; })();
+function pose(dt) { // 走多快擺多快；頭頂太矮就彎膝蓋
+  const v = Math.hypot(vx, vz), am = Math.min(1, v / 1.5); gait += v * dt * 4.4; if (v > .15) { let d = Math.atan2(-vx, -vz) - face; d = Math.atan2(Math.sin(d), Math.cos(d)); face += d * (1 - Math.exp(-10 * dt)); }
+  const dn = Math.max(0, EYE - me.eye), a = Math.acos(Math.max(.35, 1 - dn / .86)); J.hip.position.y = .9 - dn - .02 * am * Math.abs(Math.sin(gait)); J.body.rotation.x = -.05 * am;
+  J.legs.forEach(([t, k], i) => { const s = Math.sin(gait + i * Math.PI); t.rotation.x = a + s * .5 * am; k.rotation.x = -2 * a - Math.max(0, Math.cos(gait + i * Math.PI)) * .75 * am; }); J.arms.forEach(([t, k], i) => { t.rotation.x = -Math.sin(gait + i * Math.PI) * .42 * am; k.rotation.x = .18 + .25 * am; });
+  man.position.set(me.p.x, me.y, me.p.z); man.rotation.y = face; }
+/* 鏡頭從頭旁邊往後退，碰到牆就停在牆前面 */
+const cr = .16, cq = V();
+function reach(o, d, max) { bx.min.set(Math.min(o.x, o.x + d.x * max) - cr, Math.min(o.y, o.y + d.y * max) - cr, Math.min(o.z, o.z + d.z * max) - cr); bx.max.set(Math.max(o.x, o.x + d.x * max) + cr, Math.max(o.y, o.y + d.y * max) + cr, Math.max(o.z, o.z + d.z * max) + cr); const near = tris.filter(q => bx.intersectsBox(q.b));
+  for (let s = 0; s <= max; s += .04) { cq.copy(o).addScaledVector(d, s); for (const q of near) { q.t.closestPointToPoint(cq, cp); if (cp.distanceToSquared(cq) < cr * cr) return Math.max(0, s - .04); } } return max; }
+const fo = V(), fd = V(), fh = V(), fr = V(); let side = .38;
+function follow(dt) { // 鏡頭平常在右肩後面，右邊太擠就換到左肩
+  cam.rotation.set(me.pitch, me.yaw, 0); fh.set(me.p.x, me.y + me.eye + .06, me.p.z); fr.set(Math.cos(me.yaw), 0, -Math.sin(me.yaw)); fd.set(0, 0, 1).applyEuler(cam.rotation);
+  const tryS = s => { const k = Math.sign(s), l = reach(fh, fo.copy(fr).multiplyScalar(k), Math.abs(s)); return { s, l: l * k, d: reach(fo.copy(fh).addScaledVector(fr, l * k), fd, 2.5) }; };
+  let b = tryS(side); if (b.d < 1.6) for (const s of [.38, -.38, .7, -.7]) { const c = tryS(s); if (c.d > b.d + .4) b = c; } side = b.s;
+  camS += (b.l - camS) * (1 - Math.exp(-8 * dt)); { const k = Math.sign(camS) || 1; camS = k * Math.min(Math.abs(camS), reach(fh, fo.copy(fr).multiplyScalar(k), Math.abs(camS))); } const d = reach(fo.copy(fh).addScaledVector(fr, camS), fd, 2.5); camD = d < camD ? d : camD + (d - camD) * (1 - Math.exp(-5 * dt)); cam.position.copy(fo).addScaledVector(fd, camD); man.visible = cam.position.distanceTo(fh) > .55; }
+function view3(on) { third = on; camD = camS = 0; side = .38; if (on) face = me.yaw; else man.visible = false; $('vw').textContent = (on ? '第一人稱' : '第三人稱') + (touch ? '' : '（按 V）'); }
+$('vw').onclick = () => { view3(!third); $('cv').focus(); }; addEventListener('keydown', e => { if (e.code === 'KeyV' && started && !paused && !e.ctrlKey && !e.metaKey && !e.repeat) view3(!third); });
+
 /* ---------- 每一格 ---------- */
 let paused = false; // 回報視窗開著的時候不走也不畫
 let vx = 0, vz = 0, last = 0, low = false;
@@ -92,6 +124,6 @@ function step(dt) {
   me.y += (me.p.y - me.y) * (1 - Math.exp(-14 * dt)); const c = level(me.p.x, me.p.z, me.p.y + 1, me.p.y + 2.1, true), e = c === null ? EYE : Math.min(EYE, c - me.p.y - .12); me.eye += (e - me.eye) * (1 - Math.exp(-10 * dt));
   const lw = e < EYE - .04; if (lw && !low && started) hint('這裡很矮，要低頭過'); low = lw;
 }
-function draw(t) { requestAnimationFrame(draw); const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; if (!loaded || paused) return; step(dt); mark(); cam.position.set(me.p.x, me.y + me.eye, me.p.z); cam.rotation.set(me.pitch, me.yaw, 0); R.render(sc, cam); }
+function draw(t) { requestAnimationFrame(draw); const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; if (!loaded || paused) return; step(dt); mark(); if (third) { pose(dt); follow(dt); } else { cam.position.set(me.p.x, me.y + me.eye, me.p.z); cam.rotation.set(me.pitch, me.yaw, 0); } R.render(sc, cam); }
 function size() { const w = innerWidth, h = innerHeight; R.setPixelRatio(Math.min(2, devicePixelRatio)); R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 78 : 66; cam.updateProjectionMatrix(); }
 addEventListener('resize', size); size(); requestAnimationFrame(draw);
