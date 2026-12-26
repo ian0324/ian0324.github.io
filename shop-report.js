@@ -9,7 +9,7 @@ const say=(t,bad)=>{$('rp-msg').textContent=t;$('rp-msg').className=bad==='ok'?'
 async function capture(){
  const W=document.documentElement.clientWidth,H=innerHeight,b=document.body.cloneNode(true);
  const from=document.body.querySelectorAll('input,select'),to=b.querySelectorAll('input,select');
- from.forEach((e,i)=>{if(e.tagName==='SELECT')[...to[i].options].forEach((o,j)=>o.toggleAttribute('selected',j===e.selectedIndex));else to[i].setAttribute('value',e.value)});
+ from.forEach((e,i)=>{if(e.tagName==='SELECT')[...to[i].options].forEach((o,j)=>o.toggleAttribute('selected',j===e.selectedIndex));else{to[i].setAttribute('value',e.value);if(e.type==='checkbox')to[i].toggleAttribute('checked',e.checked)}});
  b.querySelectorAll('script,#rp-sheet,#rp').forEach(e=>e.remove());
  // 置頂的那一條在圖裡不會自己黏住，照現在的位置推下來
  const band=document.querySelector('.band'),main=$('warn').hidden?document.querySelector('main'):$('warn');
