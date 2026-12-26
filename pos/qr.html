@@ -12,10 +12,11 @@ button{font:700 16px/1 "Noto Sans TC",sans-serif;padding:13px 22px;border:0;bord
 .c b{display:block;font:700 34px/1.3 "LXGW WenKai TC",serif}.c svg{display:block;width:100%;max-width:200px;margin:8px auto}.c p{margin:0}.c .n{font:700 20px/1.4 "LXGW WenKai TC",serif}
 @page{size:A4;margin:10mm}@media print{body{background:#fff}.top{display:none}#s{margin:0;padding:0;max-width:none;grid-template-columns:repeat(2,1fr);gap:8mm}.c{border:1px solid #999;height:83mm;padding:4mm}.c svg{max-width:44mm;margin:2mm auto}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style></head><body>
-<div class="top"><h1>每桌的 QR code</h1><p>印出來剪開，放在對應的桌上。客人掃了就會打開點餐頁，桌號已經選好。</p><p><label for="n">店裡有幾桌</label><input id="n" type="number" min="1" max="60"><button id="p">列印</button></p></div>
+<div class="top"><p><a id="back" href="https://ian777.pythonanywhere.com/pos/#more" style="color:inherit;font-weight:700" hidden>‹ 回去</a></p><h1>每桌的 QR code</h1><p>印出來剪開，放在對應的桌上。客人掃了就會打開點餐頁，桌號已經選好。</p><p><label for="n">店裡有幾桌</label><input id="n" type="number" min="1" max="60"><button id="p">列印</button></p></div>
 <div id="s"></div>
 <script src="qrcode.js"></script>
 <script>
+document.getElementById('back').hidden=location.hash!=='#back';
 const n=document.getElementById('n'),base=new URL('order.html',location.href);base.search='';base.hash='';
 n.value=Math.min(60,Math.max(1,parseInt(new URLSearchParams(location.search).get('n'))||8));
 function draw(){const k=Math.min(60,Math.max(1,parseInt(n.value)||1));let h='';for(let i=1;i<=k;i++){const q=qrcode(0,'M');q.addData(base.href+'?t='+i);q.make();h+=`<div class="c"><p class="n">微光造物所</p><b>${i} 號桌</b>${q.createSvgTag({cellSize:4,margin:8,scalable:true})}<p>手機掃一下就能點餐</p></div>`}document.getElementById('s').innerHTML=h}

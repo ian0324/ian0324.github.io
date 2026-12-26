@@ -1,35 +1,20 @@
 <!DOCTYPE html>
-<html lang="zh-Hant-TW"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ver" content="11cca499"><title>微光造物所 收銀台</title>
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#241917">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=a353ef47"></head><body>
-<header><div><img id="logo" src="icon.svg" alt="" width="42" height="42"><h1 id="brand">微光造物所 收銀台</h1><nav hidden aria-label="頁面"><a class="hop" data-try="front" data-go href="#report" hidden>去後台</a><a class="hop" data-real href="https://ian777.pythonanywhere.com/pos/">去後台</a><a data-try="front" href="#order">點餐</a><a data-try="front" href="#web">線上<b id="wn" hidden></b></a><a data-try="front" href="#today">今日</a><a class="hop" data-try="back" data-go href="#order" hidden>去收銀台</a><a data-try="back" href="#report" hidden>報表</a><a data-try="back" href="#menu" hidden>菜單</a><a data-real href="https://ian777.pythonanywhere.com/pos/help" target="_blank" rel="noopener">說明</a></nav><button id="who" hidden></button></div></header>
-<div id="msg" role="status" hidden></div>
-<div id="pop" role="alert" hidden></div>
-<main>
-<form id="login" hidden><div id="hero" class="hero"></div><h2 id="lt">登入</h2><p class="mut" id="lh" hidden>第一次使用，先建立老闆帳號。開店碼在伺服器的 data/setup_code.txt 裡。</p><label id="lcb" hidden>開店碼<input id="lc" type="password" autocomplete="off"></label><label>帳號<input id="ln" autocomplete="username" maxlength="20" required></label><label>密碼<input id="lp" placeholder="至少 5 個字" type="password" autocomplete="current-password" minlength="5" maxlength="100" required></label><p id="err" role="alert"></p><button class="go" id="lb" style="margin:0">登入</button><button type="button" id="mk" class="alt" hidden>建立帳號</button><a class="alt try2" href="https://ian777.pythonanywhere.com/pos/">登入後台</a><div class="links"><a href="https://ian777.pythonanywhere.com/pos/help" target="_blank" rel="noopener">使用說明</a><a href="../index.html#works">回首頁</a></div></form>
-<div id="order" hidden><div id="tiles"></div><aside id="cart" aria-label="目前訂單"></aside><button id="open" class="go"></button></div>
-<div id="web" hidden><div class="head"><h2>線上訂單</h2><div class="row"><a id="wl" href="order.html" target="_blank">看客人的點餐頁</a><button id="wsw"></button></div></div><p id="wm" role="status" class="mut"></p><div id="wlist"></div></div>
-<div id="today" hidden><div class="head"><h2 id="dt"></h2><input type="date" id="day" aria-label="選日期"></div><div class="big" id="dbig"></div>
-<div class="two"><section><h3>訂單</h3><div id="olist"></div></section><div><section><h3>付款方式</h3><div id="dpay"></div></section>
-<section><h3>關店點鈔</h3><div class="k"><label for="cfloat">開店零用金</label><input id="cfloat" type="number" min="0" inputmode="numeric"><label for="ccount">抽屜實際點到</label><input id="ccount" type="number" min="0" inputmode="numeric"><span id="coutl" hidden>零用金支出</span><output id="cout" hidden></output><span>應該要有</span><output id="cexp"></output><span>差額</span><output id="cdiff"></output></div></section></div></div></div>
-<div id="report" hidden><div class="head"><h2 id="mt"></h2><input type="month" id="mon" aria-label="選月份"></div><div class="big" id="mbig"></div>
-<div class="two"><div><section><h3>每天營業額</h3><div id="mdays"></div></section><section><h3>熱賣品項</h3><div id="mtop"></div></section><section><h3>付款方式</h3><div id="mpay"></div></section><div class="row" style="margin-top:20px"><button id="csv">複製訂單明細（可貼到 Excel）</button><span id="csvm" role="status"></span></div></div>
-<div><section><h3>這個月誰分多少</h3><div id="split"></div></section><section><h3>這個月的成本</h3><p class="mut" style="margin-bottom:10px">沒填的先用灰色的預估值算。</p><p class="mut" id="cbook" style="margin-bottom:10px" hidden>不能改的那幾格，是<a href="#book" style="color:inherit">帳務</a>裡核可的合計。</p><div class="k" id="costs"></div></section>
-<details><summary>分潤規則</summary><div class="k" id="rules"></div></details></div></div></div>
-<div id="book" hidden></div>
-<div id="menu" hidden><div class="head"><h2>菜單</h2></div><form id="add" class="m"><input id="an" placeholder="品名" aria-label="品名" maxlength="30" required><input id="ac" placeholder="分類，例如甜點" aria-label="分類" maxlength="12" list="cats"><input id="ap" type="number" min="0" inputmode="numeric" placeholder="價格" aria-label="價格" required><label class="up" id="apl"><span>拍照或選照片</span><input id="aph" type="file" accept="image/*" hidden></label><button style="background:var(--go);color:var(--goink);font-weight:700">新增品項</button></form><datalist id="cats"></datalist><div id="mlist"></div></div>
-<div id="admin" hidden><div class="head"><h2>管理</h2></div><div class="two"><div>
-<section><h3>帳號</h3><div id="users"></div></section>
-<section><h3>新增帳號</h3><form id="nu" class="form"><input id="nn" placeholder="名字" aria-label="名字" maxlength="20" required autocomplete="off"><input id="np" type="password" placeholder="密碼（至少 5 個字）" aria-label="密碼" minlength="5" required autocomplete="new-password"><select id="nr" aria-label="身分"><option value="staff">店員：只能點餐、看今天、標賣完</option><option value="owner">老闆：全部都能看能改</option></select><button>新增</button></form></section>
-<section><h3>帳務分工</h3><p class="mut" style="margin-bottom:10px">三個工作要給三個不同的人，指派後每一步只有負責的人能按。名單只有老闆帳號，合夥人還沒有的話先在上面新增。</p><form id="du" class="form"><div class="k"><label for="du1">記帳：登記支出和出資</label><select id="du1"></select><label for="du2">審核：核可或退回</label><select id="du2"></select><label for="du3">管錢：付款和收款</label><select id="du3"></select><label for="du4">零用金一筆最多（元）</label><input id="du4" type="number" min="0" max="100000" inputmode="numeric" required></div><button>儲存</button></form></section>
-<section><h3>店內手機點餐</h3><form id="wf" class="form"><div class="k"><label for="wf1">店裡有幾桌</label><input id="wf1" type="number" min="1" max="60" required></div><button>儲存</button></form><p><a id="qrl" href="https://ian0324.github.io/pos/qr.html" target="_blank" rel="noopener">列印每桌的 QR code</a></p></section>
-<section><h3>改我的密碼</h3><p class="mut" style="margin-bottom:10px">現在是測試階段，密碼最短 5 個字。正式營業前請換成 8 個字以上、不好猜的密碼。</p><form id="cp" class="form"><input id="co" type="password" placeholder="舊密碼" aria-label="舊密碼" required autocomplete="current-password"><input id="cn" type="password" placeholder="新密碼（至少 5 個字）" aria-label="新密碼" minlength="5" required autocomplete="new-password"><button>更改</button></form></section></div>
-<div><section><h3>備份</h3><p class="mut" style="margin-bottom:10px">伺服器每天會自動留一份，保留 30 天。建議每週再下載一次，存到自己的電腦。下載的檔案裡沒有帳號和密碼，也沒有收據照片。</p><div class="row"><a id="bk" href="api/backup" download><button type="button" tabindex="-1">下載備份</button></a><label><input id="rs" type="file" accept=".json,application/json" hidden><button type="button" id="rb">從備份補回資料</button></label></div></section>
-<section><h3>最近操作</h3><div id="log"></div></section></div></div><p id="am" role="status" style="margin-top:16px;font-weight:700"></p></div>
-</main>
-<script>window.POS_API='https://ian777.pythonanywhere.com/pos/'</script>
-<script type="importmap">{"imports":{"./pic.js":"./pic.js?v=4767644c"}}</script>
-<script src="app.js?v=0aacfdb3" type="module"></script></body></html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>微光造物所</title><link rel="icon" href="icon.svg"><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#e3dfd8;color:#251f1c;font:18px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;text-align:center;padding:20px}a{color:inherit;font-weight:700}</style></head><body>
+<p><span id="m" role="status">收銀台搬家了，正在帶你過去…</span><br><a id="go" href="https://ian777.pythonanywhere.com/pos/">打開收銀台</a></p>
+<script type="module">
+const POS='https://ian777.pythonanywhere.com/pos/',$=i=>document.getElementById(i);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('pos-'+k))??d}catch{return d}};
+navigator.serviceWorker?.getRegistrations().then(l=>l.forEach(r=>r.update())).catch(()=>{});
+let box=get('box',[]);
+// 舊收銀台斷線時存在這台、還沒傳上去的單，先補傳完才離開
+async function run(){
+ for(const e of [...box]){
+  $('m').textContent=`這台還有 ${box.length} 筆沒傳完，正在補傳…`;let r;
+  try{r=await fetch(POS+'api/'+e.p,{method:'POST',headers:{'Content-Type':'application/json','X-Pos':'1',Authorization:'Bearer '+get('token','')},body:JSON.stringify(e.p==='order'?{...e.b,age:Date.now()-e.t}:e.b)})}catch{}
+  if(!r?.ok){$('m').textContent=`這台還有 ${box.length} 筆沒傳上去，請不要清除瀏覽器資料。`+(r&&r.status<500&&r.status!==429?'請跟老闆說。':'連上網路後會自動再試。');if(!r||r.status>=500||r.status===429)setTimeout(run,8000);return}
+  box=box.filter(x=>x!==e);localStorage.setItem('pos-box',JSON.stringify(box))}
+ for(const k of ['me','cart','menu','token','box','tmp','seen','mode'])localStorage.removeItem('pos-'+k);
+ location.replace(POS)}
+try{run()}catch{location.replace(POS)}
+</script></body></html>
