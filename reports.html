@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>回報｜微光造物所 後台</title><link rel="icon" href="icon-back.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+#list{display:grid;gap:14px}.rp{background:var(--card);border-radius:4px;padding:14px 18px}.rp.done{opacity:.6;text-align:left}
+.rp .top{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;color:var(--mut);font-size:15px}.rp .top b{display:inline;font-size:16px;line-height:1.5;color:var(--ink)}
+.rp .note{font-size:18px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}.rp img{display:block;max-width:100%;border:1px solid var(--line);margin-top:10px}
+.key{margin-top:44px}.key code{display:block;padding:12px;background:var(--card);overflow-wrap:anywhere;margin-top:12px;user-select:all}
+</style></head><body class="back">
+<header><div><h1>回報</h1><nav><a href="./">回後台</a></nav></div></header>
+<main><div class="head"><p id="sum" role="status">讀取中</p><button id="all" type="button" aria-pressed="false" hidden>也看處理完的</button></div>
+<div id="list"></div>
+<details class="key" id="key" hidden><summary>讓 Claude 定時來看回報</summary>
+<p class="mut" style="margin:10px 0">產生一把鑰匙，貼到專案設定的環境裡。鑰匙只能看回報、標記處理完，看不到訂單和帳號。重新產生的話，上一把就不能用了。</p>
+<button id="mk" type="button">產生鑰匙</button><div id="kv" role="status"></div></details></main>
+<script src="reports.js" type="module"></script></body></html>

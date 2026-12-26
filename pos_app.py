@@ -26,6 +26,8 @@ REPORTS = os.path.join(DATA, 'reports')
 REPORT_KEY = 'e0960301d9b7e07c827e23829c051a48146924a3d5efc14a0bd5c057f6b50b69'  # 讀回報的鑰匙，這裡只放雜湊
 REPORT_MAX = 150_000_000  # 回報的圖全部加起來最多佔這麼多
 REPORT_BODY = 6_000_000
+REPORT_DAY = 100  # 一天最多收幾筆，免得被人亂灌
+REPORT_KEY_FILE = os.path.join(DATA, 'report_key')  # 老闆在「回報」頁自己產生的鑰匙，只存雜湊
 
 TAIPEI = timezone(timedelta(hours=8))
 SESSION_DAYS = 30
@@ -576,7 +578,31 @@ def api_partner(b):
 
 
 def report_key():
-    need(hmac.compare_digest(sha(request.headers.get('X-Report-Key', '')), REPORT_KEY), '沒有權限', 403)
+    """看回報：老闆登入後台，或帶鑰匙。"""
+    if g.me and boss():
+        return
+    keys = [REPORT_KEY]
+    if os.path.exists(REPORT_KEY_FILE):
+        with open(REPORT_KEY_FILE, encoding='utf-8') as f:
+            keys.append(f.read().strip())
+    got = sha(request.headers.get('X-Report-Key', ''))
+    need(any([hmac.compare_digest(got, k) for k in keys]), '沒有權限', 403)
+
+
+def api_reportkey(b):
+    """產生新鑰匙，舊的那把馬上失效。只有這一次看得到內容。"""
+    key = secrets.token_hex(32)
+    tmp = REPORT_KEY_FILE + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        f.write(sha(key))
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, REPORT_KEY_FILE)
+    log('產生回報鑰匙', '')
+    return reply({'key': key})
+
+
+def same_site():
+    return request.headers.get('Origin', '').split('://')[-1] == request.host
 
 
 def report_list():
@@ -600,7 +626,7 @@ def api_report(b):
             out = []
             for x in report_list():
                 with open(os.path.join(REPORTS, x, 'r.json'), encoding='utf-8') as f:
-                    out.append(json.load(f))
+                    out.append({**json.load(f), 'done': os.path.exists(os.path.join(REPORTS, x, 'done'))})
             return reply({'reports': out})
         need(is_id(rid) and rid in report_list(), '找不到這筆回報', 404)
         d = os.path.join(REPORTS, rid)
@@ -610,7 +636,7 @@ def api_report(b):
                 pics.append(base64.b64encode(h.read()).decode())
         with open(os.path.join(d, 'r.json'), encoding='utf-8') as f:
             return reply({'report': json.load(f), 'pics': pics})
-    need(from_web(), '來源不對', 403)
+    need(from_web() or same_site(), '來源不對', 403)
     note, who = text(b.get('note', ''), 500, '說明'), text(b.get('who', ''), 20, '名字')
     at = b.get('at')
     need(isinstance(at, dict) and len(json.dumps(at)) <= 6000, '資料格式不對')
@@ -624,6 +650,7 @@ def api_report(b):
             raise Bad(400, '圖片格式不對')
         need(raws[-1][:3] == b'\xff\xd8\xff' and len(raws[-1]) < 700_000, '圖片格式不對或太大')
     limit(('report:' + client_ip(), 8), ('reportall', 25))
+    need(sum(x.split('-')[0] > str(now_ms() - 86400_000) for x in report_list()) < REPORT_DAY, '今天的回報太多了，請明天再送', 429)
     # 滿了先清已經處理完的舊回報，還是不夠就不收
     used, size = {x: report_size(x) for x in report_list()}, sum(map(len, raws))
     for x in list(used):
@@ -660,6 +687,7 @@ ANYONE = {
     ('POST', 'webstate'): api_webstate, ('POST', 'webset'): api_webset,
 }
 OWNER = {
+    ('POST', 'reportkey'): api_reportkey,
     ('GET', 'month'): api_month, ('POST', 'menu'): api_menu, ('POST', 'photo'): api_photo, ('POST', 'costs'): api_costs, ('POST', 'split'): api_split,
     ('GET', 'users'): api_users, ('POST', 'users'): api_users, ('GET', 'backup'): api_backup, ('POST', 'restore'): api_restore,
 }
@@ -719,6 +747,13 @@ def help_page():
 def partner():
     # 合夥人共用的試算，按儲存會存到這裡；GitHub 那份 shop-partner.html 是公開模板，不連這裡
     return send_from_directory(os.path.join(HERE, 'static'), 'partner.js' if request.path.endswith('.js') else 'partner.html')
+
+
+@app.route('/reports')
+@app.route('/reports.js')
+def reports():
+    # 看回報的頁面。內容要老闆登入才讀得到
+    return send_from_directory(os.path.join(HERE, 'static'), 'reports.js' if request.path.endswith('.js') else 'reports.html')
 
 
 @app.route('/photo/<pid>')
