@@ -16,7 +16,8 @@ let me=LS.get('me',null),menu=LS.get('menu',[]),menuOk=false,cart=LS.get('cart',
 let box=LS.get('box',[]),srv={},since={},docs={},stale='',lost=null,authed=false,photos={},webs=[],webset={};
 // 放在別的網站時（window.POS_API 有值），連回後台的 API，用 token 登入
 const API=window.POS_API||'',auth=()=>{const t=API&&LS.get('token','');return t?{Authorization:'Bearer '+t}:{}};
-const boss=()=>me?.role==='owner';
+// 老闆太久沒動會上鎖（me.locked）：點餐照用，帳務那些要再輸入一次密碼
+const boss=()=>me?.role==='owner',owner=()=>boss()||!!me?.locked;
 
 // 內容沒變就不重畫，避免雲端回傳時把正要按的按鈕換掉
 const H=(i,h)=>{const e=$(i);if(e._h!==h){e._h=h;e.innerHTML=h}};
@@ -28,7 +29,7 @@ async function call(path,body){if(TRY){const [p,q]=path.split('?');return local[
  const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
  try{const r=await fetch(API+'api/'+path,body?{method:'POST',headers:{'Content-Type':'application/json','X-Pos':'1',...auth()},body:JSON.stringify(body),signal:c.signal}:{headers:auth(),signal:c.signal}),j=await r.json();
   if(!r.ok)throw Object.assign(new Error(j.error||'出錯了'),{status:r.status});return j}
- catch(e){if(e.status===401&&path!=='login'&&authed){authed=false;showLogin()}throw e}finally{clearTimeout(t)}}
+ catch(e){if(e.status===401&&path!=='login'&&authed){authed=false;showLogin()}if(e.status===423)shut();throw e}finally{clearTimeout(t)}}
 /* ---- 測試版：不用登入，資料只存在這個瀏覽器 ---- */
 const tdb={get:(k,d)=>LS.get('db-'+k,d),set:(k,v)=>LS.set('db-'+k,v),patch(k,v){const o={...tdb.get(k,{}),...v};for(const i in o)if(o[i]===null)delete o[i];tdb.set(k,o)}};
 if(TRY&&!tdb.get('menu',null))tdb.set('menu',SAMPLE.map(([n,c,p],i)=>({id:'s'+i,n,c,p,off:0,s:i})));
@@ -45,9 +46,10 @@ const temp=e=>e.status===undefined||e.status===401||e.status===429||e.status>=50
 const keepSrv=o=>{if(!(srv[o.id]?.upd>o.upd))srv[o.id]=o};
 let busy=false,retry=0;
 async function flush(){if(busy||!authed)return say();busy=true;clearTimeout(retry);
- while(box.length){const e=box[0];
+ // 上鎖時存不進去的老闆修改先留著（held），不要擋到後面的訂單
+ for(let e;e=box.find(x=>!x.held);){
   try{const r=await call(e.p,e.p==='order'?{...e.b,age:Date.now()-e.t}:e.b);if(r.order){keepSrv(r.order);if(last?.id===r.order.id)last=r.order}stale=''}
-  catch(x){if(temp(x)){stale=x.status===401?'請重新登入。':'網路不穩。';retry=setTimeout(flush,x.status===401?60000:8000);break}
+  catch(x){if(x.status===423){e.held=1;LS.set('box',box);continue}if(temp(x)){stale=x.status===401?'請重新登入。':'網路不穩。';retry=setTimeout(flush,x.status===401?60000:8000);break}
    lost=`有一筆修改沒存成功：${x.message}`+(e.p==='order'?`（暫 ${e.b.tmp}，${nf(e.o.total)} 元，請手動補記）`:'');setTimeout(()=>{lost=null;say()},20000)}
   box=box.filter(x=>x!==e);LS.set('box',box)}
  busy=false;say();draw()}
@@ -65,11 +67,11 @@ function setMenu(l){menu=l.map(m=>({...m,off:!!m.off}));menuOk=true;
 let turn=0;
 async function pull(){if(!authed)return;const id=++turn,v=view();
  try{const days=new Set([ymd()]);if(v==='today')days.add(day);
-  for(const d of days){const r=await call(`sync?day=${d}&since=${since[d]||0}`);since[d]=r.now;r.orders.forEach(keepSrv);if(!pending('menu').length||id===turn)setMenu(r.menu);if(!pending('closing').length)docs['closings/'+d]=r.closing;if(!pending('photo').length)photos=r.photos||{};webs=r.web||[];webset=r.webset||{};todoN(r.todo);ring()}
+  for(const d of days){const r=await call(`sync?day=${d}&since=${since[d]||0}`);since[d]=r.now;r.orders.forEach(keepSrv);if(!pending('menu').length||id===turn)setMenu(r.menu);if(!pending('closing').length)docs['closings/'+d]=r.closing;if(!pending('photo').length)photos=r.photos||{};webs=r.web||[];webset=r.webset||{};todoN(r.todos);ring()}
   if(v==='report'&&boss()){const m=mon,r=await call('month?m='+m);r.orders.forEach(keepSrv);if(!pending('costs').length)docs['months/'+m]=r.costs;docs['book/'+m]=r.book;docs['settle/'+m]=r.settle;if(!pending('split').length)docs.split=r.split;docs['hours/'+m]=r.hours}
-  if(v==='book'&&boss())await (await books()).load();
+  if(v==='book'&&boss()){const b=await books();await b.load();if(jot){jot=false;b.add()}}
   if(!box.length)stale='';say();draw();if(box.length)flush()}
- catch(e){if(temp(e)&&e.status!==401){stale='網路不穩，畫面可能不是最新的。';say()}else if(e.status!==401){lost=e.message;say();setTimeout(()=>{lost=null;say()},8000)}}}
+ catch(e){if(temp(e)&&e.status!==401){stale='網路不穩，畫面可能不是最新的。';say()}else if(e.status!==401&&e.status!==423){lost=e.message;say();setTimeout(()=>{lost=null;say()},8000)}}}
 
 /* ---- 點餐 ---- */
 const sub0=()=>cart.lines.reduce((a,l)=>a+l.p*l.q,0),due=()=>Math.max(0,sub0()-(num(disc)||0)),count=()=>cart.lines.reduce((a,l)=>a+l.q,0);
@@ -111,9 +113,9 @@ function ring(){const n=webs.filter(o=>o.state==='new').map(o=>o.id);if(heard&&n
 const wst=o=>box.some(e=>e.p==='order'&&[].concat(e.b.web||[]).includes(o.id))?'done':o.state;
 // 新的線上訂單：不管在哪一頁都跳出來，接單、不接或按「等等再看」才收起來
 let later=new Set();
-function popup(){const l=view()==='web'?[]:webs.filter(o=>o.state==='new'&&!later.has(o.id)),o=l[0];$('pop').hidden=!o;if(o)H('pop',`<h3>有新的線上訂單${l.length>1?`（${l.length} 張）`:''}</h3><p><b>${esc(at(o))}</b>　線上 ${o.no}　${nf(o.total)} 元</p><p>${o.items.map(i=>`${esc(i.n)} ×${i.q}`).join('、')}</p><div class="row seg"><button class="go" data-see>去看訂單</button><button data-later>等等再看</button></div>`)}
+function popup(){const l=['web','home'].includes(view())?[]:webs.filter(o=>o.state==='new'&&!later.has(o.id)),o=l[0];$('pop').hidden=!o;if(o)H('pop',`<h3>有新的線上訂單${l.length>1?`（${l.length} 張）`:''}</h3><p><b>${esc(at(o))}</b>　線上 ${o.no}　${nf(o.total)} 元</p><p>${o.items.map(i=>`${esc(i.n)} ×${i.q}`).join('、')}</p><div class="row seg"><button class="go" data-see>去看訂單</button><button data-later>等等再看</button></div>`)}
 $('pop').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('see' in b.dataset)location.hash='web';else{for(const o of webs)if(o.state==='new')later.add(o.id);popup()}};
-function badge(){const n=webs.filter(o=>o.state==='new').length;$('wn').hidden=!n;$('wn').textContent=n;popup();document.title=(n?`(${n}) `:'')+NAME}
+function badge(){const n=webs.filter(o=>o.state==='new').length;for(const i of ['wn','wn2']){$(i).hidden=!n;$(i).textContent=n}popup();document.title=(n?`(${n}) `:'')+NAME}
 // 同一桌加點的單一起結
 const same=o=>webs.filter(x=>x.pick===o.pick&&wst(x)==='ok');
 function drawWeb(){$('wsw').textContent=webset.on?'開放中，按一下暫停':'沒有開放，按一下開放';$('wsw').setAttribute('aria-pressed',!!webset.on);
@@ -127,7 +129,7 @@ $('wsw').onclick=async()=>{const on=webset.on?0:1;try{await call('webset',{on});
 $('wf').onsubmit=e=>{e.preventDefault();act(()=>call('webset',{tables:num($('wf1').value)}),'桌數已儲存')};
 
 /* ---- 帳務（只有後台有，用到才載入） ---- */
-let bk;const todoN=n=>{const e=$('bn');if(e){e.hidden=!n;e.textContent=n||''}};
+let bk,jot=false,todos=[];const todoN=l=>{todos=l||[];const n=todos.reduce((a,x)=>a+x[0],0);$('bn').hidden=!n;$('bn').textContent=n||''};
 const books=()=>bk??=import('./book.js').then(m=>m.default({$,H,esc,nf,num,ymd,hm,call,COST,shrink,me:()=>me,month:()=>mon,setMonth:m=>{mon=m},refresh:todoN})).catch(e=>{bk=null;throw e});
 
 /* ---- 今日與報表 ---- */
@@ -155,28 +157,38 @@ function drawMenu(){$('cats').innerHTML=cats().map(c=>`<option value="${esc(c)}"
  // 一列一列更新，打字或按按鈕時不會被換掉
  for(const e of [...L.children])if(!e.dataset.id||!menu.some(m=>m.id===e.dataset.id))e.remove();
  if(!menu.length){L.innerHTML=`<div class="empty">${menuOk?'還沒有品項，從上面新增第一個。':'正在讀菜單…'}</div>`;return}
- menu.forEach((m,i)=>{let e=[...L.children].find(x=>x.dataset.id===m.id);if(!e){e=document.createElement('div');e.className='m';e.dataset.id=m.id;e.innerHTML='<input data-k="n" aria-label="品名" maxlength="30"><input data-k="c" aria-label="分類" list="cats" maxlength="12"><input data-k="p" type="number" min="0" inputmode="numeric" aria-label="價格"><button data-off></button><label class="up"><span></span><input type="file" accept="image/*" data-ph hidden></label><button data-del></button>'}
+ menu.forEach((m,i)=>{let e=[...L.children].find(x=>x.dataset.id===m.id);if(!e){e=document.createElement('div');e.className='m';e.dataset.id=m.id;e.innerHTML='<input data-k="n" aria-label="品名" maxlength="30"><input data-k="c" aria-label="分類" list="cats" maxlength="12"><input data-k="p" type="number" min="0" inputmode="numeric" aria-label="價格"><button data-off></button><label class="pick"><span></span><input type="file" accept="image/*" data-ph hidden></label><button data-del></button>'}
   if(L.children[i]!==e)L.insertBefore(e,L.children[i]||null);
   for(const x of e.querySelectorAll('input[data-k]'))if(x!==document.activeElement&&x.value!==String(m[x.dataset.k]??''))x.value=m[x.dataset.k]??'';
-  const o=e.querySelector('[data-off]'),d=e.querySelector('[data-del]'),ot=m.off?'賣完了':'販售中',dt=m.id===voiding?'確定刪除':'刪除';o.setAttribute('aria-pressed',!!m.off);if(o.textContent!==ot)o.textContent=ot;if(d.textContent!==dt)d.textContent=dt;d.hidden=!boss();const u=e.querySelector('.up'),ut=photos[m.id]?'換照片':'加照片';u.hidden=!boss();if(u.firstChild.textContent!==ut)u.firstChild.textContent=ut;for(const x of e.querySelectorAll('input'))x.disabled=!boss()});$('add').hidden=!boss()}
-const V=['order','web','today','report','book','menu','admin'],BACK=['report','book','menu','admin'];
-// 收銀台（GitHub）只有點餐、線上、今日；報表、菜單、管理在後台。測試版兩邊都能看，切過去就換成後台的樣子
-const view=()=>{const v=location.hash.slice(1);return V.includes(v)&&(boss()||!['report','book','admin'].includes(v))&&(!API||TRY||!BACK.includes(v))?v:API?'order':me?.duty?.length&&boss()?'book':'today'};
-let NAME=API?'微光造物所 收銀台':'微光造物所 後台';
-function skin(){if(!TRY)return;const b=BACK.includes(view());NAME=b?'微光造物所 後台':'微光造物所 收銀台';document.body.classList.toggle('back',b);$('brand').textContent=NAME;$('logo').src=b?'icon-back.svg':'icon.svg';for(const e of document.querySelectorAll('[data-try]'))e.hidden=e.dataset.try!==(b?'back':'front')}
-function draw(){if(!me||!$('login').hidden)return;skin();const v=view();for(const x of V){$(x).hidden=x!==v;const a=document.querySelector(`nav a[href="#${x}"]:not([data-go])`);if(a)x===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
- badge();if(v==='web')drawWeb();if(v==='order'){tiles();if(!$('cart').contains(document.activeElement)||document.activeElement.tagName!=='INPUT')drawCart()}
+  const o=e.querySelector('[data-off]'),d=e.querySelector('[data-del]'),ot=m.off?'賣完了':'販售中',dt=m.id===voiding?'確定刪除':'刪除';o.setAttribute('aria-pressed',!!m.off);if(o.textContent!==ot)o.textContent=ot;if(d.textContent!==dt)d.textContent=dt;d.hidden=!boss();const u=e.querySelector('.pick'),ut=photos[m.id]?'換照片':'加照片';u.hidden=!boss();if(u.firstChild.textContent!==ut)u.firstChild.textContent=ut;for(const x of e.querySelectorAll('input'))x.disabled=!boss()});$('add').hidden=!boss()}
+/* ---- 首頁和更多 ---- */
+function drawHome(){const l=live(orders(ymd().slice(0,7)).filter(o=>o.day===ymd())),n=webs.filter(o=>o.state==='new').length,eat=new Set(webs.filter(o=>wst(o)==='ok').map(o=>o.pick)).size;
+ H('hsum',`<span>今天賣了</span><b>${nf(tot(l))} 元</b><em>${l.length} 筆</em>`);
+ const t=[...(n?[[n,'張手機點的單等你接','web']]:[]),...(eat?[[eat,'桌用餐中，還沒結帳','web']]:[]),...todos.map(x=>[...x,'book'])];
+ H('htodo',`<h3>輪到你的事</h3>`+(t.map(([c,s,h])=>`<a href="#${h}"><b>${c}</b><span>${esc(s)}</span></a>`).join('')||'<p class="mut">現在沒有要處理的事。</p>'));
+ H('hgo',[['order','點餐','幫客人點和結帳'],me.rec?['book','記一筆','買東西、付房租','data-jot']:['book','帳務','支出和結算'],['today','關店點鈔','今天的單和現金'],['report','看報表','這個月賣多少']].map(([h,a,b,x])=>`<a href="#${h}" ${x||''}><b>${a}</b><span>${b}</span></a>`).join(''))}
+$('hgo').onclick=e=>{if(e.target.closest('[data-jot]'))jot=true};
+/* ---- 上鎖 ---- */
+function shut(){if(!boss())return;me={...me,role:'staff',locked:1};LS.set('me',me);todoN([]);srv={};since={};docs={};draw()}
+$('lock').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;$('lke').textContent='';
+ try{await call('unlock',{pw:$('lkp').value});$('lkp').value='';for(const x of box)delete x.held;LS.set('seen',Date.now());enter((await call('me')).me)}catch(x){$('lke').textContent=x.status?x.message:'連不上網路，請再試一次'}b.disabled=false};
+const V=['home','order','web','today','report','book','menu','admin','more','lock'],BACK=['home','report','book','admin'],TOP={web:'order',today:'order',order:'order',home:'home',book:'book'};
+const view=()=>{const v=location.hash.slice(1),k=V.includes(v)&&v!=='lock'&&(owner()||!BACK.includes(v))?v:boss()?'home':'order';return me?.locked&&BACK.includes(k)?'lock':k};
+const NAME='微光造物所';
+function draw(){if(!me||!$('login').hidden)return;const v=view(),top=v==='lock'?location.hash.slice(1)||'home':v;for(const x of V)$(x).hidden=x!==v;$('sub').hidden=TOP[v]!=='order';
+ for(const a of document.querySelectorAll('nav a')){const on=a.dataset.nav?a.dataset.nav===(TOP[top]||'more'):a.hash==='#'+v;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
+ badge();if(v==='home')drawHome();if(v==='more')$('mmenu').textContent=boss()?'改價錢、加照片、標賣完了':'標賣完了';if(v==='lock')$('lkn').textContent=me.name+' 的密碼';if(v==='web')drawWeb();if(v==='order'){tiles();if(!$('cart').contains(document.activeElement)||document.activeElement.tagName!=='INPUT')drawCart()}
  if(v==='today'){$('day').hidden=!boss();drawDay()}if(v==='report')drawMon();if(v==='menu')drawMenu()}
 const go=()=>{draw();pull();if(view()==='admin')drawAdmin()};
 
 /* ---- 登入與管理 ---- */
 // 一進來都是登入；還沒有老闆帳號時，下面才有「建立帳號」（要開店碼，只能在後台建立）
-function making(on){$('lcb').hidden=$('lh').hidden=!on;$('lc').required=on;$('lt').textContent=on?'建立帳號':API?'登入收銀台':'登入後台';$('lb').textContent=on?'建立並登入':'登入';$('mk').textContent=on?'回登入':'建立帳號';$('login').dataset.fresh=on?1:'';$('err').textContent=''}
+function making(on){$('lcb').hidden=$('lh').hidden=!on;$('lc').required=on;$('lt').textContent=on?'建立帳號':'登入';$('lb').textContent=on?'建立並登入':'登入';$('mk').textContent=on?'回登入':'建立帳號';$('login').dataset.fresh=on?1:'';$('err').textContent=''}
 $('mk').onclick=()=>{if(API)return location.assign(API+'#new');making(!$('login').dataset.fresh)};
-function showLogin(fresh=false){$('hero').innerHTML=scene('入座');for(const x of V)$(x).hidden=true;document.querySelector('nav').hidden=$('who').hidden=true;$('login').hidden=false;$('pop').hidden=true;$('mk').hidden=!fresh;making(!API&&fresh&&location.hash==='#new');$('ln').value=me?.name||'';$('lp').value='';say()}
-function enter(u){me=u;LS.set('me',u);$('login').hidden=true;document.querySelector('nav').hidden=$('who').hidden=false;$('who').textContent=u.name+'　登出';for(const e of document.querySelectorAll('[data-boss]'))e.hidden=!boss();if(TRY){$('who').textContent='離開測試版';for(const e of document.querySelectorAll('[data-real]'))e.hidden=true}go();flush()}
+function showLogin(fresh=false){$('hero').innerHTML=scene('入座');for(const x of V)$(x).hidden=true;document.querySelector('nav').hidden=$('sub').hidden=true;$('login').hidden=false;$('pop').hidden=true;$('mk').hidden=!fresh;making(!API&&fresh&&location.hash==='#new');$('ln').value=me?.name||'';$('lp').value='';say()}
+function enter(u){me=u;LS.set('me',u);$('login').hidden=true;document.querySelector('nav').hidden=false;$('who').innerHTML=`<b>登出</b><span>${esc(u.name)}</span>`;for(const e of document.querySelectorAll('[data-boss]'))e.hidden=!owner();if(TRY){$('who').textContent='離開測試版';for(const e of document.querySelectorAll('[data-real]'))e.hidden=true}go();flush()}
 $('login').onsubmit=async e=>{e.preventDefault();const b=$('lb');b.disabled=true;$('err').textContent='';
- try{const f=$('login').dataset.fresh,s=await call(f?'setup':'login',{name:$('ln').value,pw:$('lp').value,code:$('lc').value});if(s.token)LS.set('token',s.token);const r=await call('me');authed=true;LS.set('seen',Date.now());srv={};since={};docs={};lost=null;stale='';if(API)history.replaceState(null,'','#order');enter(r.me)}
+ try{const f=$('login').dataset.fresh,s=await call(f?'setup':'login',{name:$('ln').value,pw:$('lp').value,code:$('lc').value});if(s.token)LS.set('token',s.token);const r=await call('me');authed=true;LS.set('seen',Date.now());srv={};since={};docs={};lost=null;stale='';for(const x of box)delete x.held;history.replaceState(null,'','./');enter(r.me)}
  catch(x){$('err').textContent=x.status?x.message:'連不上網路，請再試一次'}b.disabled=false};
 $('who').onclick=async()=>{if(TRY){localStorage.removeItem('pos-mode');return location.replace('./')}
  if(box.length){lost='還有資料沒傳完，連上網路後再登出。';say();setTimeout(()=>{lost=null;say()},5000);return}
@@ -185,7 +197,7 @@ $('who').onclick=async()=>{if(TRY){localStorage.removeItem('pos-mode');return lo
 const tell=m=>{$('am').textContent=m;setTimeout(()=>{if($('am').textContent===m)$('am').textContent=''},6000)};
 const act=async(f,m)=>{try{const r=await f();tell(typeof m==='function'?m(r):m);drawAdmin();return true}catch(e){tell(e.status?e.message:'連不上網路，沒有改成功')}};
 let reset='';
-async function drawAdmin(){if(!$('wf').contains(document.activeElement)&&webset.tables)$('wf1').value=webset.tables;$('qrl').href='https://ian0324.github.io/pos/qr.html?n='+(webset.tables||8);
+async function drawAdmin(){if(!$('wf').contains(document.activeElement)&&webset.tables)$('wf1').value=webset.tables;$('qrl').href='https://ian0324.github.io/pos/qr.html?n='+(webset.tables||8)+'#back';
  try{const r=await call('users');if(!$('du').contains(document.activeElement))for(const [i,k] of [['du1','book'],['du2','audit'],['du3','cash']]){$(i).innerHTML='<option value="">還沒指派</option>'+r.users.filter(u=>u.role==='owner'&&!u.off).map(u=>`<option value="${esc(u.id)}">${esc(u.name)}</option>`).join('');$(i).value=r.duty?.[k]||'';$('du4').value=r.petty??''}
  $('users').innerHTML=r.users.map(u=>`<div class="u" data-id="${esc(u.id)}"><span>${esc(u.name)}</span><span class="mut">${u.role==='owner'?'老闆':'店員'}${u.off?'，已停用':''}</span>${u.id===me.id?'':`<button data-reset>重設密碼</button><button data-toggle="${u.off?0:1}">${u.off?'啟用':'停用'}</button>`}${reset===u.id?'<form class="row" style="flex:1 1 100%"><input type="password" aria-label="新密碼" placeholder="新密碼（至少 5 個字）" minlength="5" required autocomplete="new-password" style="flex:1"><button>存</button></form>':''}</div>`).join('');
  $('log').innerHTML=r.log.map(l=>`<div class="u"><span style="font-weight:400">${esc(l.act)}　${esc(l.ref)}</span><span class="mut">${esc(l.user)}　${ymd(l.t).slice(5).replace('-','/')} ${hm(l.t)}</span></div>`).join('')||'<p class="mut">還沒有紀錄。</p>'}catch(e){tell(e.status?e.message:'連不上網路')}}
@@ -219,21 +231,21 @@ async function shrink(f,most=TRY?400:800){const im=await createImageBitmap(f),k=
 let newPhoto='';
 const setPhoto=u=>{newPhoto=u;$('aph').value='';$('apl').firstChild.innerHTML=u?`<img src="${u}" alt="">換一張`:'拍照或選照片'};
 $('aph').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{setPhoto(await shrink(f))}catch{setPhoto('');$('apl').firstChild.textContent='這張讀不到，換一張'}};
-async function addPhoto(id,f){const w=$('mlist').querySelector(`[data-id="${CSS.escape(id)}"] .up span`);try{w.textContent='上傳中…';await call('photo',{id,img:(await shrink(f)).split(',')[1]});await pull()}catch(x){w.textContent=x.status?x.message:'沒有上傳成功'}}
+async function addPhoto(id,f){const w=$('mlist').querySelector(`[data-id="${CSS.escape(id)}"] .pick span`);try{w.textContent='上傳中…';await call('photo',{id,img:(await shrink(f)).split(',')[1]});await pull()}catch(x){w.textContent=x.status?x.message:'沒有上傳成功'}}
 $('mlist').onchange=e=>{const id=e.target.closest('.m').dataset.id;if('ph' in e.target.dataset){const f=e.target.files[0];e.target.value='';if(f)addPhoto(id,f);return}const k=e.target.dataset.k,v=k==='p'?num(e.target.value):e.target.value.trim();if(v===null||(k==='n'&&!v)){e.target.value=menu.find(m=>m.id===id)[k];return}edit(id,{[k]:v})};
 $('mlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('.m').dataset.id;if('off' in b.dataset)edit(id,{off:!menu.find(m=>m.id===id).off});else if(voiding===id){voiding='';menu=menu.filter(m=>m.id!==id);send('menu',{id,del:true})}else voiding=id;drawMenu()};
 $('csv').onclick=async()=>{const t=['日期\t時間\t號碼\t品項\t折扣\t金額\t付款\t內用外帶\t作廢\t結帳的人',...orders(mon).reverse().map(o=>[o.day,hm(o.t),o.no,o.items.map(i=>i.n+'x'+i.q).join('、'),o.disc,o.total,WAY[o.way],o.kind,o.void,o.by].map(x=>{const s=String(x??'').replace(/[\t\n]/g,' ');return /^[=+@-]/.test(s)?"'"+s:s}).join('\t'))].join('\n');try{await navigator.clipboard.writeText(t);$('csvm').textContent='已複製'}catch{$('csvm').textContent='這裡不能複製'}setTimeout(()=>$('csvm').textContent='',3000)};
-addEventListener('hashchange',()=>{voiding='';$('cart').classList.remove('up');go();document.querySelector('nav [aria-current]')?.scrollIntoView({inline:'center',block:'nearest'});scrollTo(0,0)});addEventListener('online',()=>{flush();pull()});
+addEventListener('hashchange',()=>{voiding='';$('cart').classList.remove('up');go();scrollTo(0,0)});addEventListener('online',()=>{flush();pull()});
 setInterval(()=>{const t=ymd();if(t!==seenDay){if(day===seenDay)day=t;if(mon===seenDay.slice(0,7))mon=t.slice(0,7);seenDay=t;go()}},30000);
 
 setInterval(pull,8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
-// 後台 30 分鐘沒人動就自動登出；關掉網頁再回來也算（收銀畫面不會）
-const IDLE=30*60e3,idle=()=>!API&&Date.now()-LS.get('seen',Date.now())>IDLE;let seen=0;
+// 老闆帳號 30 分鐘沒人動就把帳務和管理鎖起來；關掉網頁再回來也算。點餐不受影響
+const IDLE=30*60e3,idle=()=>boss()&&Date.now()-LS.get('seen',Date.now())>IDLE;let seen=0;
 const touch=()=>{const t=Date.now();if(t-seen>5000){seen=t;if(authed&&!idle())LS.set('seen',t)}};
-const bye=async()=>{if(box.length)return;try{await call('logout',{})}catch(e){if(e.status!==401)return}authed=false;for(const k of ['me','cart','menu','seen'])localStorage.removeItem(PRE+k);me=null;showLogin();$('err').textContent='30 分鐘沒有使用，已自動登出。'};
+const bye=async()=>{if(box.some(x=>!x.held))return;try{await call('lock',{});shut()}catch{}};
 for(const k of ['pointerdown','keydown'])addEventListener(k,touch);
 setInterval(()=>{if(authed&&idle())bye()},20000);
-(async()=>{try{const r=await call('me');if(r.me&&idle()){me=r.me;authed=true;await bye();if(!authed)return}if(r.me){authed=true;touch();enter(r.me)}else showLogin(r.fresh)}
+(async()=>{try{const r=await call('me');if(r.me){me=r.me;authed=true;if(idle()){await call('lock',{});r.me={...r.me,role:'staff',locked:1}}touch();enter(r.me)}else showLogin(r.fresh)}
  // 斷線時重新整理：上次登入過就先讓他繼續點餐，連上後再確認身分
  catch{if(!me)return showLogin();stale='網路不穩。';enter(me);say();const again=setInterval(async()=>{try{const r=await call('me');clearInterval(again);if(r.me){authed=true;enter(r.me)}else showLogin(r.fresh)}catch{}},5000)}})();

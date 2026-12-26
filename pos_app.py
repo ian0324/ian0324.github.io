@@ -135,6 +135,8 @@ def init():
     con.executescript(SCHEMA)
     if 'till' not in [r['name'] for r in con.execute('PRAGMA table_info(book)')]:  # 12-26 剛上線的那一版沒有這一欄
         con.execute("ALTER TABLE book ADD COLUMN till TEXT NOT NULL DEFAULT ''")
+    if 'boss' not in [r['name'] for r in con.execute('PRAGMA table_info(sessions)')]:  # 收銀台和後台合併時加的：老闆功能開到什麼時候
+        con.execute('ALTER TABLE sessions ADD COLUMN boss INTEGER NOT NULL DEFAULT 0')
     con.close()
     if not os.path.exists(SETUP_FILE):
         with open(SETUP_FILE, 'w', encoding='utf-8') as f:
@@ -233,21 +235,28 @@ def whoami():
     sid, web = session_id()
     if not sid:
         return None
-    r = one('SELECT u.id,u.name,u.role FROM sessions s JOIN users u ON u.id=s.user WHERE s.id=? AND s.exp>? AND u.off=0', sid, now_ms())
+    r = one('SELECT u.id,u.name,u.role,s.boss FROM sessions s JOIN users u ON u.id=s.user WHERE s.id=? AND s.exp>? AND u.off=0', sid, now_ms())
     if not r:
         return None
-    return {**dict(r), 'role': 'staff'} if web else dict(r)
+    until = r['boss'] or 0
+    me = {k: r[k] for k in ('id', 'name', 'role')}
+    if web:
+        return {**me, 'role': 'staff'}
+    # 老闆太久沒動會上鎖：點餐照用，帳務那些要再輸入一次密碼
+    if r['role'] == 'owner' and until < now_ms():
+        return {**me, 'role': 'staff', 'locked': 1}
+    return me
 
 
 def signed_in(user):
     t = secrets.token_hex(32)
     run('DELETE FROM sessions WHERE exp<?', now_ms())
     web = from_web()
-    run('INSERT INTO sessions VALUES(?,?,?)', sha('web:' + t if web else t), user, now_ms() + (SESSION_DAYS * 86400_000 if web else BACK_HOURS * 3600_000))
+    run('INSERT INTO sessions(id,user,exp,boss) VALUES(?,?,?,?)', sha('web:' + t if web else t), user, now_ms() + SESSION_DAYS * 86400_000, 0 if web else now_ms() + BACK_HOURS * 3600_000)
     if web:
         return reply({'ok': 1, 'token': t})
     res = reply({'ok': 1})
-    res.set_cookie('pos_s', t, path=(request.script_root or '') + '/', max_age=BACK_HOURS * 3600, secure=True, httponly=True, samesite='Strict')
+    res.set_cookie('pos_s', t, path=(request.script_root or '') + '/', max_age=SESSION_DAYS * 86400, secure=True, httponly=True, samesite='Strict')
     return res
 
 
@@ -269,8 +278,8 @@ def client_ip():
 
 # ---- 登入前 ----
 def api_me(_):
-    # duty：有指派帳務工作的人，登入後先看「帳務」
-    return reply({'me': g.me and {**g.me, 'duty': [k for k, v in get_doc('duty').items() if v == g.me['id']]}, 'fresh': not g.me and not one('SELECT 1 FROM users LIMIT 1')})
+    # duty：負責哪些帳務工作；rec：可不可以記帳（首頁要不要放「記一筆」）
+    return reply({'me': g.me and {**g.me, 'duty': [k for k, v in get_doc('duty').items() if v == g.me['id']], 'rec': duty_ok('book')}, 'fresh': not g.me and not one('SELECT 1 FROM users LIMIT 1')})
 
 
 def api_setup(b):
@@ -282,6 +291,23 @@ def api_setup(b):
     need(not one('SELECT 1 FROM users LIMIT 1'), '已經有老闆帳號了', 409)
     uid = make_user(text(b.get('name'), 20, '帳號', 1), 'owner', b.get('pw'))
     return signed_in(uid)
+
+
+def api_lock(_):
+    run('UPDATE sessions SET boss=0 WHERE id=?', session_id()[0])
+
+
+def api_unlock(b):
+    sid, web = session_id()
+    need(not web, '請到本站登入', 403)
+    pw = b.get('pw')
+    need(isinstance(pw, str) and len(pw) <= 100, '密碼不對', 403)
+    mine = 'unlock:' + g.me['id']
+    limit((mine, 8))
+    u = one('SELECT * FROM users WHERE id=?', g.me['id'])
+    need(u['role'] == 'owner' and hmac.compare_digest(hash_pw(pw, u['salt']), u['hash']), '密碼不對', 403)
+    run('DELETE FROM tries WHERE k=?', mine)
+    run('UPDATE sessions SET boss=? WHERE id=?', now_ms() + BACK_HOURS * 3600_000, sid)
 
 
 WRONG = '帳號或密碼不對'
@@ -389,7 +415,7 @@ def api_sync(_):
         'photos': get_doc('photos'),
         'web': [web_out(r) for r in rows('SELECT * FROM web WHERE day=? ORDER BY no', day_of())],
         'webset': web_set(),
-        'todo': book_todo() if boss() else 0,
+        'todos': todo_list() if boss() else [],
     })
 
 
@@ -722,13 +748,19 @@ def settles():
     return {r['k'][7:]: json.loads(r['v']) for r in rows("SELECT k,v FROM docs WHERE k LIKE 'settle/%'")}
 
 
-def book_todo():
-    """輪到我處理的有幾件，給選單上的紅點用。"""
+def todo_list():
+    """輪到我處理的事：[件數, 說明]。首頁一條一條列，選單的紅點是合計。"""
     n = {r['st']: r['c'] for r in rows('SELECT st,COUNT(*) c FROM book GROUP BY st')}
     s = settles().values()
-    return ((n.get('no', 0) + len(fixed_due()) if duty_ok('book') else 0)
-            + (n.get('new', 0) + n.get('post', 0) + sum(x['st'] == 'wait' for x in s) if duty_ok('audit') else 0)
-            + (n.get('ok', 0) + sum(1 for x in s if x['st'] == 'done' for h in x['share'] if h['v'] and not h.get('paid')) if duty_ok('cash') else 0))
+    due = sum(1 for x in s if x['st'] == 'done' for h in x['share'] if h['v'] and not h.get('paid'))
+    who = [('book', len(fixed_due()), '筆固定支出到日子了'), ('book', n.get('no', 0), '筆被退回，要修改'),
+           ('audit', n.get('new', 0), '筆帳等你審核'), ('audit', n.get('post', 0), '筆零用金等你看過'), ('audit', sum(x['st'] == 'wait' for x in s), '個月的結算等你確認'),
+           ('cash', n.get('ok', 0), '筆等你付款或收款'), ('cash', due, '個人的分潤還沒結清')]
+    return [[c, t] for k, c, t in who if c and duty_ok(k)]
+
+
+def book_todo():
+    return sum(c for c, _ in todo_list())
 
 
 def save_receipt(rid, img):
@@ -756,7 +788,7 @@ def api_book(b):
             'users': rows("SELECT id,name FROM users WHERE role='owner' AND off=0 ORDER BY name"),
             'fixed': [{**x, 'id': i} for i, x in get_doc('fixed').items()], 'due': fixed_due(), 'petty': petty_max(),
             'drawer': drawer(day_of()), 'drift': drift(),
-            'calc': month_calc(m), 'settle': settles(), 'split': split_rule(), 'hours': bool(get_doc('hours/' + m)), 'todo': book_todo(),
+            'calc': month_calc(m), 'settle': settles(), 'split': split_rule(), 'hours': bool(get_doc('hours/' + m)), 'todo': book_todo(), 'todos': todo_list(),
             # 結算後才補傳進來的訂單，要讓大家知道差多少
             'late': month_rev(m) - (get_doc('settle/' + m) or {'rev': month_rev(m)})['rev'],
         })
@@ -1039,7 +1071,7 @@ def api_reportdone(b):
 
 OPEN = {('GET', 'report'): api_report, ('POST', 'report'): api_report, ('POST', 'reportdone'): api_reportdone, ('GET', 'partner'): api_partner, ('POST', 'partner'): api_partner, ('GET', 'me'): api_me, ('POST', 'setup'): api_setup, ('POST', 'login'): api_login, ('GET', 'shopweb'): api_shopweb, ('GET', 'weborder'): api_weborder, ('POST', 'weborder'): api_weborder}
 ANYONE = {
-    ('POST', 'logout'): api_logout, ('POST', 'password'): api_password, ('GET', 'sync'): api_sync, ('POST', 'order'): api_order,
+    ('POST', 'logout'): api_logout, ('POST', 'lock'): api_lock, ('POST', 'unlock'): api_unlock, ('POST', 'password'): api_password, ('GET', 'sync'): api_sync, ('POST', 'order'): api_order,
     ('POST', 'void'): api_void, ('POST', 'closing'): api_closing, ('POST', 'soldout'): api_soldout,
     ('POST', 'webstate'): api_webstate, ('POST', 'webset'): api_webset,
 }
@@ -1074,6 +1106,7 @@ def api(name):
             need(g.me, '請先登入', 401)
             fn = ANYONE.get(key) or OWNER.get(key)
             need(fn, '沒有這個功能', 404)
+            need(key in ANYONE or not g.me.get('locked'), '請再輸入一次密碼', 423)
             need(key in ANYONE or boss(), '只有老闆可以做這件事', 403)
         res = fn(body) or reply({'ok': 1})
         run('COMMIT')

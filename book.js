@@ -21,7 +21,7 @@ function open(x,pre){form={id:x?.id||pre?.id||crypto.randomUUID(),upd:x?.upd,img
 <label><span id="bwl"></span><select id="bw"></select></label><label>日期<input id="bd" type="date" required max="${ymd()}" value="${esc(v.day)}"></label></div>
 <label><span id="btl"></span><input id="bt" maxlength="40" value="${esc(v.what)}"></label>
 <label class="bck" id="bfl"><input id="bfx" type="checkbox">每個月都固定付這筆，下個月自動帶出來</label>
-<label class="up" id="bpl"><span>${x?.pic?'換收據照片':'拍收據或選照片'}</span><input id="bp" type="file" accept="image/*" hidden></label>
+<label class="pick" id="bpl"><span>${x?.pic?'換收據照片':'拍收據或選照片'}</span><input id="bp" type="file" accept="image/*" hidden></label>
 <div class="row seg"><button class="go" id="bs">送出審核</button><button type="button" id="bx">取消</button></div>`;
  $('bc').value=v.cat||'cogs';kind(v.kind,v.who);$('bform').scrollIntoView({block:'nearest'});if(!x)$('ba').focus()}
 function kind(k,w=$('bw').value){form.kind=k;for(const b of $('bk').children)b.setAttribute('aria-pressed',b.dataset.k===k);
@@ -39,7 +39,7 @@ $('badd').onclick=()=>form?close():open();
 
 /* ---- 送出動作 ---- */
 async function post(p,b,ok){if(busy)return false;busy=true;try{await call(p,b);say(ok,1);ask='';await load();return true}catch(x){say(x.status?x.message:'連不上網路，沒有存到，請再按一次');if(x.status===412&&form){form.again=1;$('bs').textContent='不是同一筆，還是要記'}if(x.status===409)await load();return false}finally{busy=false}}
-async function load(){const m=month();const r=await call('book?m='+m);if(m!==month())return;d=r;draw();refresh(r.todo)}
+async function load(){const m=month();const r=await call('book?m='+m);if(m!==month())return;d=r;draw();refresh(r.todos)}
 
 /* ---- 畫面 ---- */
 const why=(id,to,label)=>`<form class="row brej" data-id="${esc(id)}" data-to="${to}"><input maxlength="40" required placeholder="${label}" aria-label="${label}"><button>確定退回</button><button type="button" data-noask>取消</button></form>`;
@@ -50,7 +50,7 @@ function card(x){const b=[];if(ask===x.id)return `<article class="bi">${top(x)}$
  if('new post no'.includes(x.st)&&can('book'))b.push(`<button data-edit="${esc(x.id)}">修改</button><button data-ask="del" data-id="${esc(x.id)}">刪掉</button>`);
  const more=x.st==='ok'&&can('audit')?`<button data-ask="no" data-id="${esc(x.id)}">退回重審</button>`:x.st==='paid'&&x.who==='0'?(can('audit')?`<button data-ask="no" data-id="${esc(x.id)}">退回</button>`:''):x.st==='paid'&&can('cash')?`<button data-go="unpaid" data-id="${esc(x.id)}">改回還沒${x.kind==='in'?'收到':'付'}</button>`:'';
  return `<article class="bi">${top(x)}${x.dup?`<p class="bwhy">可能重複：跟 ${md(x.dup.day)} 的「${esc(x.dup.what||'出資')}」金額一樣</p>`:''}${x.why?`<p class="bwhy">退回原因：${esc(x.why)}</p>`:''}${b.length?`<div class="row seg">${b.join('')}</div>`:''}<details data-h="${esc(x.id)}"><summary>誰做了什麼</summary>${hist(x.hist)}${more}</details></article>`}
-const top=x=>`<div class="bt">${x.pic?`<a href="api/receipt?id=${esc(x.id)}&v=${x.pic}" target="_blank" rel="noopener"><img src="api/receipt?id=${esc(x.id)}&v=${x.pic}" alt="收據" loading="lazy"></a>`:''}<div><b>${esc(name(x))}</b><small>${md(x.day)}　${x.kind==='cost'?CAT[x.cat]:KIND[x.kind]}　${x.kind==='in'?'':x.who==='0'?'零用金　':x.who?esc(person(x.who))+' 先墊　':'店裡的錢　'}${esc(x.by)} 記${x.pic||x.kind==='in'?'':'　沒有收據'}</small><span class="bs ${x.st}">${esc(state(x))}</span></div><strong>${nf(x.amt)}</strong></div>`;
+const top=x=>`<div class="bt">${x.pic?`<button class="bpic" data-pic="api/receipt?id=${esc(x.id)}&v=${x.pic}"><img src="api/receipt?id=${esc(x.id)}&v=${x.pic}" alt="看收據" loading="lazy"></button>`:''}<div><b>${esc(name(x))}</b><small>${md(x.day)}　${x.kind==='cost'?CAT[x.cat]:KIND[x.kind]}　${x.kind==='in'?'':x.who==='0'?'零用金　':x.who?esc(person(x.who))+' 先墊　':'店裡的錢　'}${esc(x.by)} 記${x.pic||x.kind==='in'?'':'　沒有收據'}</small><span class="bs ${x.st}">${esc(state(x))}</span></div><strong>${nf(x.amt)}</strong></div>`;
 const hist=h=>`<ul>${h.map(y=>`<li><span>${esc(y.a)}</span><span class="mut">${esc(y.u)}　${md(ymd(y.t))} ${hm(y.t)}</span></li>`).join('')}</ul>`;
 const group=(t,l,mine)=>l.length?`<section><h3>${t}（${l.length}）${mine?'<em>輪到你</em>':''}</h3>${l.map(card).join('')}</section>`:'';
 function todo(){const s=Object.entries(d.settle),by=st=>d.items.filter(x=>x.st===st),go=(m,t)=>`<div class="bi bgo"><span>${ym(m)}</span><span class="mut">${t}</span><button data-month="${m}">去看</button></div>`;
@@ -81,11 +81,13 @@ function draw(){if(!d)return;if(document.activeElement!==$('bmon'))$('bmon').val
  if($('bbody').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
  const o=[...$('bbody').querySelectorAll('details[open]')].map(x=>x.dataset.h);H('bbody',{todo,list,settle,fund}[tab]());for(const x of $('bbody').querySelectorAll('details'))if(o.includes(x.dataset.h))x.open=true}
 
+$('zoom').onclick=()=>$('zoom').close();
 $('btabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.tab;ask='';say('');draw()}};
 $('bmon').onchange=e=>{if(/^\d{4}-\d\d$/.test(e.target.value)){setMonth(e.target.value);e.target.blur();load().catch(()=>say('連不上網路'))}};
 const item=id=>d.items.find(x=>x.id===id);
 $('bbody').onclick=e=>{const b=e.target.closest('button');if(!b||b.form)return;const q=b.dataset;
- if(q.go){const x=item(q.id);if(x)post('bookmove',{id:x.id,upd:x.upd,to:q.go,...(q.way?{way:q.way}:{})},{ok:'已核可',seen:'記下了',paid:'已記下',unpaid:'已改回',del:'已刪掉'}[q.go])}
+ if(q.pic){$('zoom').lastChild.src=q.pic;$('zoom').showModal()}
+ else if(q.go){const x=item(q.id);if(x)post('bookmove',{id:x.id,upd:x.upd,to:q.go,...(q.way?{way:q.way}:{})},{ok:'已核可',seen:'記下了',paid:'已記下',unpaid:'已改回',del:'已刪掉'}[q.go])}
  else if(q.ask){ask=q.id;askTo=q.ask;draw();$('bbody').querySelector('.brej input')?.focus()}
  else if(q.due)post('book',d.due.find(x=>x.id===q.due),'已送出，等審核');
  else if(q.dueedit)open(null,d.due.find(x=>x.id===q.dueedit));
@@ -98,4 +100,4 @@ $('bbody').onclick=e=>{const b=e.target.closest('button');if(!b||b.form)return;c
 $('bbody').addEventListener('click',e=>{if(e.target.closest('[data-noask]')){document.activeElement.blur();ask='';draw()}});
 $('bbody').onsubmit=e=>{e.preventDefault();if(e.target.id==='bh'){const b={m:month()};for(const i of e.target.querySelectorAll('input'))b[i.name]=num(i.value)??0;document.activeElement.blur();return post('hours',b,'時數已儲存')}const f=e.target,w=f.querySelector('input').value.trim(),x=item(f.dataset.id);document.activeElement.blur();
  if(f.dataset.to==='back')post('settle',{m:f.dataset.id,to:'back',why:w},'已退回，可以重新結算');else if(x)post('bookmove',{id:x.id,upd:x.upd,to:'no',why:w},'已退回')};
-return{load}}
+return{load,add(){if(d&&can('book')&&!form)open()}}}
