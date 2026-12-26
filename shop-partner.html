@@ -48,7 +48,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 #rp-sheet form{display:grid;gap:12px}#rp-sheet .row{margin:0}#rp-sheet h2{flex:1;font-size:23px}#rp-sheet label{font-weight:500}#rp-sheet p{font-size:15px;color:var(--mut)}#rp-sheet #rp-msg{color:var(--ink);min-height:1.5em}#rp-sheet #rp-msg.bad{color:var(--bad)}
 #rp-pad{max-width:100%;max-height:62vh;justify-self:center;border:1px solid var(--line);cursor:crosshair;touch-action:none}
 #rp-sheet textarea{font:inherit;color:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
-#rp-share{background:#b3261e;border-color:#b3261e;color:#fff;font-weight:700}
+#rp-sheet p b{color:var(--ink)}#rp-sheet #rp-msg.ok{font-weight:700;padding:10px 12px;background:var(--mist);border-radius:4px}#rp-copy{background:#b3261e;border-color:#b3261e;color:#fff;font-weight:700}
 .names{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.names label{font-size:14px;color:var(--mut)}.names input{width:100%;height:44px;font-size:16px;color:var(--ink);border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:0 10px}
 footer{background:var(--mist);padding-block:36px 48px}footer ul{padding-left:1.2em;margin:12px 0 0;max-width:46em}footer li{margin-bottom:8px}a{color:inherit}
 @media(min-width:1500px){main{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:56px}#detail{columns:2;column-gap:48px}#detail>*{break-inside:avoid}#detail>#who{column-span:all;margin-bottom:40px}#detail>section+section{margin-top:0;margin-bottom:40px}}
@@ -96,9 +96,9 @@ body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;hei
 <div class="row"><h2 id="rp-t">在圖上圈出要改的地方</h2><button type="button" id="rp-close">關閉</button></div>
 <canvas id="rp-pad" aria-label="目前畫面的截圖，用手指或滑鼠畫紅圈"></canvas>
 <div class="row"><button type="button" id="rp-undo">復原一筆</button><button type="button" id="rp-clear">全部擦掉</button></div>
-<label for="rp-note">哪裡要改</label><textarea id="rp-note" rows="3" maxlength="500" placeholder="例如：這個數字看不懂，想多一個說明"></textarea>
-<div class="row"><button type="button" id="rp-share" hidden>分享到 LINE 等</button><button type="button" id="rp-copy">複製圖片</button><button type="button" id="rp-save">存成圖片</button></div>
-<p>圖裡會有畫面上的數字和名字，只存在這台裝置，要自己傳給別人。</p>
+<label for="rp-note">哪裡要改（會寫在圖片下面）</label><textarea id="rp-note" rows="3" maxlength="500" placeholder="例如：這個數字看不懂，想多一個說明"></textarea>
+<p><b>這裡不會自動送出。</b>複製後貼到聊天室，對方才看得到。圖裡會有畫面上的數字和名字。</p>
+<div class="row"><button type="button" id="rp-copy">複製圖片，去貼上</button><button type="button" id="rp-share" hidden>分享到 LINE 等</button><button type="button" id="rp-save">存成圖片</button></div>
 <p id="rp-msg" role="status"></p></form></dialog>
 <script type="module" src="shop-partner.js?v=9d49f143"></script>
-<script type="module" src="shop-report.js?v=8b53b09e"></script></body></html>
+<script type="module" src="shop-report.js?v=c4a8a506"></script></body></html>
