@@ -30,7 +30,7 @@ section>p{color:var(--mut);font-size:15px;margin-top:4px}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-top:8px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
 #people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 24px;margin-top:8px}
 .p>div:first-child{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px}.p h3{font-size:15px}.p h3 span{font-weight:400;font-size:14px;color:var(--mut)}.p b{font-size:17px;white-space:nowrap}
-.bar{display:flex;gap:2px;height:8px;margin-block:4px}.bar i{border-radius:2px;min-width:2px}
+.bar{display:grid;grid-template-columns:var(--z) 1fr;position:relative;height:10px;margin-block:6px}.bar span{display:flex;gap:2px;background:var(--mist)}.bar span:first-child{justify-content:flex-end;border-radius:3px 0 0 3px}.bar span:last-child{border-radius:0 3px 3px 0}.bar i{border-radius:0 2px 2px 0;min-width:2px;flex:none}.bar span:first-child i{border-radius:2px 0 0 2px}.bar::after{content:"";position:absolute;left:calc(var(--z) - 1px);width:2px;top:-4px;bottom:-4px;background:var(--ink)}
 .p small{font-size:14px;line-height:1.45;color:var(--mut);display:block}#who:not(.more) .ex{display:none}
 .wt{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}.wt h2{font-size:23px}.wt .key{margin:0}#more{margin-left:auto;border:0;padding-inline:4px;font-size:14px;text-decoration:underline;color:var(--mut)}
 .f{display:grid;grid-template-columns:8.2em 1fr 6.2em;gap:10px;align-items:center;font-size:15px;padding-block:4px}.f em{font-style:normal;text-align:right}.f.sum{font-weight:700;border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
@@ -68,7 +68,7 @@ body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;hei
 <div class="band"><div class="w" id="top"></div></div>
 <main class="w">
 <div id="detail">
-<section id="who"><div class="wt"><h2>每人每月拿多少</h2><div class="key"><span><i style="background:var(--div)"></i>出資分紅</span><span><i style="background:var(--lab)"></i>勞務分紅</span></div><button type="button" id="more" aria-expanded="false">時薪和回本</button></div><div id="people"></div><div id="warn" role="status"></div></section>
+<section id="who"><div class="wt"><h2>每人每月拿多少</h2><div class="key"><span><i style="background:var(--div)"></i>出資分紅</span><span><i style="background:var(--lab)"></i>勞務分紅</span><span><i style="background:var(--bad)"></i>虧損</span><span>直線是 0 元，左邊虧、右邊賺</span></div><button type="button" id="more" aria-expanded="false">時薪和回本</button></div><div id="people"></div><div id="warn" role="status"></div></section>
 <section id="flow"><h2>店的錢怎麼流</h2><p>從營業額扣到可以分的錢。結果是跟一般咖啡廳的大概範圍比，只供參考。</p><table id="mt"><thead><tr><th>項目</th><th>金額</th><th>占比</th><th>結果</th></tr></thead><tbody id="rt"></tbody></table><p id="rtn" style="margin-top:12px"></p><div id="pieb"><h3 id="pieh"></h3><div class="pie"><svg id="pie" viewBox="0 0 200 200" role="img"></svg><ul id="piel"></ul></div></div></section>
 <section id="lab"><h2>出力怎麼分</h2><p id="shn"></p>
 <div class="row" role="group" aria-label="出力怎麼算" style="margin-top:10px"><button type="button" id="pts1">照積點</button><button type="button" id="pts0">只算顧店時數</button></div>
@@ -109,5 +109,5 @@ body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;hei
 <button id="rp-send">送出回報</button>
 <div class="row"><button type="button" id="rp-share" hidden>分享到 LINE 等</button><button type="button" id="rp-copy">複製圖片</button><button type="button" id="rp-save">存成圖片</button></div>
 <p id="rp-msg" role="status"></p></form></dialog>
-<script type="module" src="shop-partner.js?v=9b39bd59"></script>
+<script type="module" src="shop-partner.js?v=5d4ee508"></script>
 <script type="module" src="shop-report.js?v=8bbdc946"></script></body></html>
