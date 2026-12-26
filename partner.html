@@ -68,6 +68,8 @@ body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;hei
 .fk{--c:var(--p2)}.fn{--c:var(--div)}.fs{--c:var(--p4)}.fl{--c:var(--lab)}.fp{--c:var(--p1)}.fb{--c:var(--bad)}.fb b,#acc .bad{color:var(--bad)}.f6 .bx span{flex-basis:100%}
 .one,.f4,.f5,.f6{margin-top:20px}.one::before,.one::after,:is(.f4,.f5,.f6) .bx::before,:is(.f4,.f5,.f6) .bx::after{content:"";position:absolute;left:50%;pointer-events:none}.one::before,:is(.f4,.f5,.f6) .bx::before{top:-18px;height:13px;border-left:2px solid var(--mut);transform:translateX(-1px)}.one::after,:is(.f4,.f5,.f6) .bx::after{top:-12px;width:6px;height:6px;border:solid var(--mut);border-width:0 2px 2px 0;transform:translateX(-4px) rotate(45deg)}
 #acc{margin-top:18px}#acc h3{margin:0}#acc td{padding-block:6px}#acc td:last-child{white-space:nowrap}#acc small{display:block;font-size:13px;color:var(--mut)}
+#out{padding-bottom:56px}#out>h2{border-top:1px solid var(--line);padding-top:32px}#out>p{max-width:46em}.zz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 48px;margin-top:16px;align-items:start}#out h3{font-size:18px;margin:0}#out table{margin-top:6px}#out td{padding-block:6px}#out td:last-child{white-space:nowrap}#out td small,.zf small{display:block;font-size:13px;color:var(--mut)}#out .bad{color:var(--bad)}.zz p{margin:10px 0 0;font-size:15px}.zf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;padding-block:5px;font-weight:500}.zf small{grid-column:1/-1;font-weight:400}.zf small:empty{display:none}.zf :is(input,select){height:40px;font-size:16px;border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:0 8px}.zf input{width:7em;text-align:right;appearance:textfield;-moz-appearance:textfield}.zf span:nth-child(2){font-size:14px;font-weight:400}#zi{margin-bottom:12px}#zi select{max-width:9em}#za{font-size:14px;margin-top:4px}#zg .ck{margin-top:0;font-weight:400;font-size:15px}#zg input{width:22px;height:22px;margin:0;accent-color:var(--ink)}#out>ul{padding-left:1.2em;margin:20px 0 0;color:var(--mut);font-size:15px;max-width:60em}
+@media(max-width:1100px){.zz{grid-template-columns:repeat(2,minmax(0,1fr))}.zz>:first-child{grid-column:1/-1}}@media(max-width:620px){.zz{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <header class="w"><h1>微光造物所 分潤試算</h1>
 <p>拉下面的滑桿，結果馬上跟著變。不領薪水，只分淨利；出力的人先分一塊，剩下照出資分。預設數字都是假設，請換成你們談好的數字。改完按「儲存」，其他人打開就會看到同一組數字。按「送出回報」時，截圖會傳給 ian。</p>
@@ -96,6 +98,11 @@ body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;hei
 <details class="gp"><summary><b>改名字</b><span id="gsn"></span></summary><div class="names" id="names"></div></details>
 </div>
 </main>
+<section id="out" class="w"><h2>最壞打算：撤資怎麼處理</h2><p>退的不是當初出的錢，是「店現在值多少 × 出資占比」。下面的數字先用假設的，可以改，不影響上面的每月分潤。</p>
+<div class="zz"><div><div id="zi"></div><details class="gp"><summary><b>其他假設</b><span>都是建議值，還沒談定</span></summary><div id="zmore"></div><p class="zt">哪些算設備？裝潢、招牌這些拿不回來的不要勾。</p><div id="zg"></div></details></div>
+<div><h3>有人退出，店繼續開</h3><table><tbody id="za1"></tbody></table><p id="za2"></p></div>
+<div><h3>直接收店</h3><table><tbody id="zb1"></tbody></table><p id="zb2"></p></div></div>
+<ul><li>建議順序：兩個月前書面通知，另外兩人優先買，都不買才找外人，而且要他們同意。</li><li>之前領過的分紅和顧店的錢都不用還。店名和熟客沒有另外算錢。</li><li>合夥商號用店的財產結算。店的錢不夠還時，三個人要負連帶責任，債主可以找任何一個人要全部；退出的人，對退出前的欠款也還有責任（民法第 681、690 條）。</li><li>有限公司不能直接從公司拿錢退股，通常是另外兩人出錢買他的份。欠款原則上只賠到出資額，但自己作保的借款要自己還。</li></ul></section>
 <footer><details class="w"><summary><h2>算法和要注意的事</h2></summary><ul>
 <li>淨利＝營業額－進貨－甜點損耗－店租－水電－雜支－收銀系統－小幫手－稅。先留預備金，剩下才分紅。設備折舊沒有算進去。</li>
 <li>時數平常只算顧店。勾了「也算其他業務」，進貨、記帳這些花的時間才會加進去。</li>
