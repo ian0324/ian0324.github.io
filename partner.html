@@ -34,7 +34,7 @@ section>p{color:var(--mut);font-size:15px;margin-top:4px}
 .bar{display:flex;gap:2px;height:8px;margin-block:4px}.bar i{border-radius:2px;min-width:2px}
 .p small{font-size:14px;line-height:1.45;color:var(--mut);display:block}#who:not(.more) .ex{display:none}
 .wt{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}.wt h2{font-size:23px}.wt .key{margin:0}#more{margin-left:auto;border:0;padding-inline:4px;font-size:14px;text-decoration:underline;color:var(--mut)}
-.f{display:grid;grid-template-columns:8.2em 1fr 6.2em;gap:10px;align-items:center;font-size:15px;padding-block:4px}.f em{font-style:normal;text-align:right}.tr{position:relative;height:18px}.tr i{position:absolute;inset-block:0;border-radius:3px;min-width:2px}.f.sum{font-weight:700;border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
+.f{display:grid;grid-template-columns:8.2em 1fr 6.2em;gap:10px;align-items:center;font-size:15px;padding-block:4px}.f em{font-style:normal;text-align:right}.f.sum{font-weight:700;border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
 table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}th{font-weight:500;color:var(--mut);font-size:14px}.on{background:var(--mist);font-weight:700}
 fieldset{border:0;padding:0;margin:0 0 32px}#ctl>:first-child{margin-bottom:12px}#quick button{padding-inline:12px}legend{font:700 23px/1.3 var(--kai);padding:0;margin-bottom:2px}fieldset>p{color:var(--mut);font-size:14px}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:0 32px;align-items:start}[hidden]{display:none!important}.g>:only-child{grid-column:1/-1}.s{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;padding-top:12px}.s label{font-weight:500}.s small{grid-column:1/-1;color:var(--mut);font-size:14px;line-height:1.45}
@@ -60,6 +60,7 @@ footer{background:var(--mist);padding-block:36px 48px}footer ul{padding-left:1.2
 @media(max-width:620px){#people{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.band .w{grid-template-columns:repeat(6,1fr);gap:4px 10px}.band .big{grid-column:span 2}.band .net{grid-column:span 3;display:flex;gap:8px;align-items:baseline}.band .net b{font-size:15px}.band .big b{font-size:clamp(15px,5vw,20px)}.band span{font-size:13px}.band .net span{white-space:nowrap}.f{grid-template-columns:7em 1fr 5.4em;gap:8px;font-size:14px}.names{grid-template-columns:1fr 1fr}table{font-size:14px}td,th{padding-inline:3px}}
 body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;height:30px;background:radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 12.5% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 16.7% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 20% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 25% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 33.3% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 40% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 3.4px,#0000 4px) 50% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 60% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 66.7% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 75% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 80% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 83.3% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 87.5% 2px/8px 8px no-repeat,repeating-linear-gradient(#e2bd7e 0 1px,#0000 1px 3px) 0 11px/100% 19px no-repeat,linear-gradient(#5b2219,#35130e)}
+#mt td{padding-block:6px}#mt td small{display:block;font-size:13px;line-height:1.3;color:var(--mut);font-weight:400}#mt .tot{font-weight:700}#mt .bad{color:var(--bad);font-weight:700}
 </style></head><body>
 <header class="w"><h1>微光造物所 分潤試算</h1>
 <p>拉下面的滑桿，結果馬上跟著變。不領薪水，只分淨利；出力的人先分一塊，剩下照出資分。預設數字都是假設，請換成你們談好的數字。改完按「儲存」，其他人打開就會看到同一組數字。按「送出回報」時，截圖會傳給 ian。</p>
@@ -69,14 +70,12 @@ body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;hei
 <main class="w">
 <div id="detail">
 <section id="who"><div class="wt"><h2>每人每月拿多少</h2><div class="key"><span><i style="background:var(--div)"></i>出資分紅</span><span><i style="background:var(--lab)"></i>勞務分紅</span></div><button type="button" id="more" aria-expanded="false">時薪和回本</button></div><div id="people"></div></section>
-<section><h2>店的錢怎麼流</h2><p>從營業額一路扣到可以分的錢。</p><div id="flow" style="margin-top:10px"></div></section>
-<section><h2>各項占比有沒有超過</h2><p>占營業額的百分比，跟一般咖啡廳的大概範圍比。範圍只供參考。</p><table><thead><tr><th>項目</th><th>現在</th><th>一般範圍</th><th>結果</th></tr></thead><tbody id="rt"></tbody></table><p id="rtn" style="margin-top:12px"></p></section>
+<section><h2>店的錢怎麼流</h2><p>從營業額扣到可以分的錢。結果是跟一般咖啡廳的大概範圍比，只供參考。</p><table id="mt"><thead><tr><th>項目</th><th>金額</th><th>占比</th><th>結果</th></tr></thead><tbody id="rt"></tbody></table><p id="rtn" style="margin-top:12px"></p></section>
 <section id="stage" hidden><h2>三個階段各分多少</h2><p>先存預備金，再回本，最後拿去擴大（每月，元）。</p><table><thead><tr id="sgh"></tr></thead><tbody id="sgb"></tbody></table><p id="sgn" style="margin-top:12px"></p></section>
 <section id="fix" hidden><h2>出資找補</h2><div id="fixb" style="margin-top:10px"></div><p id="fixn" style="margin-top:12px"></p></section>
 <section><h2>出力分多少，差多少</h2><p id="shn"></p><table><thead><tr id="shh"></tr></thead><tbody id="sh"></tbody></table></section>
 <section><h2>三個級距怎麼分</h2><p>每一段多賺的分紅，出力的人先分一塊，剩下照出資分（元）。</p><table><thead><tr><th>營業額</th><th>這段分紅</th><th>出力分</th><th>出資分</th></tr></thead><tbody id="tiers"></tbody></table></section>
 <section><h2>生意好壞差多少</h2><p>不同營業額下每人每月拿到的錢（元）。</p><table><thead><tr id="cmph"></tr></thead><tbody id="cmp"></tbody></table></section>
-<section><h2>開店資金與回本</h2><div id="fund" style="margin-top:10px"></div></section>
 <div class="row"><button id="copy">複製結果文字</button><span id="msg" role="status"></span></div>
 </div>
 <div>
