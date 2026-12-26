@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS menu(id TEXT PRIMARY KEY, n TEXT NOT NULL, c TEXT NOT
 CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY, day TEXT NOT NULL, no INTEGER NOT NULL, tmp TEXT NOT NULL DEFAULT '', t INTEGER NOT NULL, items TEXT NOT NULL, disc INTEGER NOT NULL, total INTEGER NOT NULL, way TEXT NOT NULL, got INTEGER NOT NULL, kind TEXT NOT NULL, note TEXT NOT NULL, void TEXT NOT NULL DEFAULT '', by TEXT NOT NULL, vby TEXT NOT NULL DEFAULT '', upd INTEGER NOT NULL, UNIQUE(day,no));
 CREATE INDEX IF NOT EXISTS orders_upd ON orders(day,upd);
 CREATE TABLE IF NOT EXISTS web(id TEXT PRIMARY KEY, day TEXT NOT NULL, no INTEGER NOT NULL, t INTEGER NOT NULL, name TEXT NOT NULL, tel TEXT NOT NULL, pick TEXT NOT NULL, items TEXT NOT NULL, total INTEGER NOT NULL, note TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'new', UNIQUE(day,no));
-CREATE TABLE IF NOT EXISTS book(id TEXT PRIMARY KEY, day TEXT NOT NULL, kind TEXT NOT NULL, cat TEXT NOT NULL, what TEXT NOT NULL, amt INTEGER NOT NULL, who TEXT NOT NULL, st TEXT NOT NULL, why TEXT NOT NULL, by TEXT NOT NULL, pic INTEGER NOT NULL, hist TEXT NOT NULL, upd INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS book(id TEXT PRIMARY KEY, day TEXT NOT NULL, kind TEXT NOT NULL, cat TEXT NOT NULL, what TEXT NOT NULL, amt INTEGER NOT NULL, who TEXT NOT NULL, st TEXT NOT NULL, why TEXT NOT NULL, by TEXT NOT NULL, pic INTEGER NOT NULL, hist TEXT NOT NULL, upd INTEGER NOT NULL, till TEXT NOT NULL DEFAULT '');
 CREATE INDEX IF NOT EXISTS book_day ON book(day);
 CREATE TABLE IF NOT EXISTS docs(k TEXT PRIMARY KEY, v TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS log(t INTEGER NOT NULL, user TEXT NOT NULL, act TEXT NOT NULL, ref TEXT NOT NULL);
@@ -69,7 +69,7 @@ TABLES = {
     'menu': ('id', 'n', 'c', 'p', 'off', 's'),
     'orders': ('id', 'day', 'no', 'tmp', 't', 'items', 'disc', 'total', 'way', 'got', 'kind', 'note', 'void', 'by', 'vby', 'upd'),
     'docs': ('k', 'v'),
-    'book': ('id', 'day', 'kind', 'cat', 'what', 'amt', 'who', 'st', 'why', 'by', 'pic', 'hist', 'upd'),
+    'book': ('id', 'day', 'kind', 'cat', 'what', 'amt', 'who', 'st', 'why', 'by', 'pic', 'hist', 'upd', 'till'),
 }
 
 app = Flask(__name__, static_folder=None)
@@ -133,6 +133,8 @@ def init():
     os.makedirs(RECEIPTS, mode=0o700, exist_ok=True)
     con = connect()
     con.executescript(SCHEMA)
+    if 'till' not in [r['name'] for r in con.execute('PRAGMA table_info(book)')]:  # 12-26 剛上線的那一版沒有這一欄
+        con.execute("ALTER TABLE book ADD COLUMN till TEXT NOT NULL DEFAULT ''")
     con.close()
     if not os.path.exists(SETUP_FILE):
         with open(SETUP_FILE, 'w', encoding='utf-8') as f:
@@ -575,6 +577,8 @@ def api_restore(b):
             continue
         need(isinstance(b.get(k), list), '備份檔不完整')
         for r in b[k]:
+            if k == 'book' and isinstance(r, dict):
+                r.setdefault('till', '')
             need(isinstance(r, dict) and all(type(r.get(c)) in (str, int) for c in cols), '備份檔內容不對')
             added += run(f"INSERT OR IGNORE INTO {k}({','.join(cols)}) VALUES({','.join('?' * len(cols))})", *(r[c] for c in cols)).rowcount
     log('還原備份', f'補上 {added} 筆')
@@ -584,6 +588,7 @@ def api_restore(b):
 # ---- 帳務：記帳的人登記、審核的人核可或退回、管錢的人付款 ----
 # kind：cost 每月支出、cap 開店支出、in 出資。who：誰的錢，'' 店裡、'0' 零用金、'1'～'3' 合夥人
 # st：new 等審核、post 零用金先付了等事後看、no 退回、ok 已核可、paid 已付（出資是已收到）、del 刪掉
+# till：哪一天從收銀抽屜拿現金付的，沒有就是空的
 PETTY = 1000  # 零用金一筆的上限，後台「管理」可以改
 
 
@@ -613,7 +618,8 @@ def step(hist, act):
 
 
 def book_out(r):
-    return {**r, 'hist': json.loads(r['hist'])}
+    t = twin(r) if r['st'] in ('new', 'post') else None
+    return {**r, 'hist': json.loads(r['hist']), 'dup': dict(t) if t else None}
 
 
 def book_costs(m):
@@ -662,8 +668,31 @@ def petty_max():
 
 
 def petty_out(day):
-    """當天從抽屜拿走的零用金。被退回的也算，因為錢已經拿出去了。"""
-    return one("SELECT COALESCE(SUM(amt),0) s FROM book WHERE who='0' AND st<>'del' AND day=?", day)['s']
+    """當天從抽屜拿走的錢：零用金和付現的貨款。零用金被退回的也算，因為錢已經拿出去了。"""
+    return one("SELECT COALESCE(SUM(amt),0) s FROM book WHERE st<>'del' AND (who='0' AND day=? OR till=?)", day, day)['s']
+
+
+def drawer(day):
+    c = get_doc('closing/' + day)
+    return {**c, 'day': day, 'out': petty_out(day), 'cash': one("SELECT COALESCE(SUM(total),0) s FROM orders WHERE void='' AND way='cash' AND day=?", day)['s']}
+
+
+def drift():
+    """最近 7 天現金對不起來，或有收現金卻沒點的日子（今天還沒點不算）。"""
+    out = []
+    for back in range(8):
+        x = drawer(day_of(now_ms() - back * 86400_000))
+        gap = None if x.get('count') is None else x['count'] - (x.get('float') or 0) - x['cash'] + x['out']
+        if gap or gap is None and back and x['cash']:
+            out.append({'day': x['day'], 'gap': gap})
+    return out
+
+
+def twin(r):
+    """很像同一張單記了兩次：同種類、同金額，日期差 3 天內（零用金常買一樣的東西，只看同一天）。"""
+    d = datetime.strptime(r['day'], '%Y-%m-%d')
+    a, b = ((d + timedelta(days=n)).strftime('%Y-%m-%d') for n in ((0, 0) if r['who'] == '0' else (-3, 3)))
+    return one("SELECT day,what FROM book WHERE id<>? AND kind=? AND amt=? AND day BETWEEN ? AND ? AND st NOT IN ('del','no') AND (kind<>'in' OR who=?)", r['id'], r['kind'], r['amt'], a, b, r['who'])
 
 
 def fixed_due():
@@ -726,7 +755,7 @@ def api_book(b):
             'duty': get_doc('duty'),
             'users': rows("SELECT id,name FROM users WHERE role='owner' AND off=0 ORDER BY name"),
             'fixed': [{**x, 'id': i} for i, x in get_doc('fixed').items()], 'due': fixed_due(), 'petty': petty_max(),
-            'drawer': {**get_doc('closing/' + day_of()), 'out': petty_out(day_of()), 'cash': one("SELECT COALESCE(SUM(total),0) s FROM orders WHERE void='' AND way='cash' AND day=?", day_of())['s']},
+            'drawer': drawer(day_of()), 'drift': drift(),
             'calc': month_calc(m), 'settle': settles(), 'split': split_rule(), 'hours': bool(get_doc('hours/' + m)), 'todo': book_todo(),
             # 結算後才補傳進來的訂單，要讓大家知道差多少
             'late': month_rev(m) - (get_doc('settle/' + m) or {'rev': month_rev(m)})['rev'],
@@ -757,9 +786,12 @@ def api_book(b):
         open_month(day[:7])
     if old and old['kind'] == 'cost':
         open_month(old['day'][:7])
+    if not b.get('again'):
+        t = twin({'id': b['id'], 'kind': kind, 'amt': amt, 'day': day, 'who': who})
+        need(not t, f"跟 {int(t['day'][5:7])}/{int(t['day'][8:])} 的「{t['what'] or '出資'}」金額一樣，是不是記過了？不是同一筆就再按一次送出" if t else '', 412)
     pic = save_receipt(b['id'], b['img']) if b.get('img') else old['pic'] if old else 0
     act = '記帳' if not old else f"改成 {day} {what} {amt} 元"
-    run("INSERT INTO book VALUES(?,?,?,?,?,?,?,?,'',?,?,?,?) ON CONFLICT(id) DO UPDATE SET day=excluded.day,kind=excluded.kind,cat=excluded.cat,what=excluded.what,amt=excluded.amt,who=excluded.who,st=excluded.st,why='',by=excluded.by,pic=excluded.pic,hist=excluded.hist,upd=excluded.upd",
+    run("INSERT INTO book(id,day,kind,cat,what,amt,who,st,why,by,pic,hist,upd) VALUES(?,?,?,?,?,?,?,?,'',?,?,?,?) ON CONFLICT(id) DO UPDATE SET day=excluded.day,kind=excluded.kind,cat=excluded.cat,what=excluded.what,amt=excluded.amt,who=excluded.who,st=excluded.st,why='',by=excluded.by,pic=excluded.pic,hist=excluded.hist,upd=excluded.upd",
         b['id'], day, kind, cat, what, amt, who, 'post' if who == '0' else 'new', g.me['name'], pic, step(old['hist'] if old else '[]', act), max(now_ms(), old['upd'] + 1 if old else 0))
     log('修改帳目' if old else '記帳', f'{day} {what} {amt} 元')
     if b.get('fixed') and kind == 'cost' and not old:
@@ -796,11 +828,13 @@ def api_bookmove(b):
         open_month(r['day'][:7])
     why = text(b.get('why', ''), 40, '退回原因', 1) if b['to'] == 'no' else ''
     if b['to'] == 'paid':
-        need(b.get('way') in ('現金', '轉帳'), '請選現金或轉帳')
+        need(b.get('way') in ('現金', '轉帳') or b.get('way') == '抽屜現金' and r['kind'] != 'in', '請選怎麼付的')
         act = f"{'已收到' if r['kind'] == 'in' else '已付'}（{b['way']}）"
     if b['to'] == 'unpaid' and r['kind'] == 'in':
         act = '改回還沒收到'
-    run('UPDATE book SET st=?,why=?,hist=?,upd=? WHERE id=?', st, why, step(r['hist'], act + ('：' + why if why else '')), max(now_ms(), r['upd'] + 1), r['id'])
+    # 從抽屜拿錢付的，那天關店點鈔要扣掉
+    till = day_of() if b['to'] == 'paid' and b['way'] == '抽屜現金' else ''
+    run('UPDATE book SET till=?,st=?,why=?,hist=?,upd=? WHERE id=?', till, st, why, step(r['hist'], act + ('：' + why if why else '')), max(now_ms(), r['upd'] + 1), r['id'])
     log('帳務' + act, f"{r['day']} {r['what'] or '出資'} {r['amt']} 元" + ('，' + why if why else ''))
 
 
