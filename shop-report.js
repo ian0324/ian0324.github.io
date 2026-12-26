@@ -1,7 +1,8 @@
-/* 截圖回報：截圖 → 圈起來 → 打字 → 存圖、複製或分享。圖只留在這台裝置，不會自動傳出去。圈圖的做法跟 shop3d/report.js 一樣 */
+/* 截圖回報：截圖 → 圈起來 → 打字 → 送出，也可以複製或存圖。只有按「送出回報」才會傳出去。做法和收件的地方跟 shop3d/report.js 一樣 */
 {
 const $=i=>document.getElementById(i),dlg=$('rp-sheet'),pad=$('rp-pad'),pg=pad.getContext('2d');
-let shot=null,lines=[],cur=null;
+const API='https://ian777.pythonanywhere.com/pos/api/report',PAGE='shop-partner';
+let shot=null,lines=[],cur=null,spots=[],view={},busy=false;
 const say=(t,bad)=>{$('rp-msg').textContent=t;$('rp-msg').className=bad==='ok'?'ok':bad?'bad':'';if(t)$('rp-msg').scrollIntoView({block:'nearest'})};
 
 /* 把現在看到的畫面重畫一次變成圖。不用外部服務，也不用瀏覽器的分享螢幕權限 */
@@ -37,12 +38,15 @@ function paint(){
 }
 $('rp').onclick=async()=>{
  if(dlg.open)return;$('rp').disabled=true;let ok=true;
+ const W=document.documentElement.clientWidth,H=innerHeight;view={w:W,h:H,y:Math.round(scrollY)};
+ // 先記下畫面上每一塊的位置，之後知道圈到的是哪裡
+ spots=[...document.querySelectorAll('.band,section,.gp,fieldset,.s')].map(e=>({r:e.getBoundingClientRect(),n:(e.matches('.band')?'最上面的金額':e.querySelector('h2,summary b,legend,label')?.textContent)||''})).filter(x=>x.n&&x.r.height&&x.r.bottom>0&&x.r.top<H);
  try{shot=await capture()}catch(_){shot=textShot();ok=false}
  pad.width=shot.width;pad.height=shot.height;lines=[];paint();
  if(!ok)setTimeout(()=>say('這個瀏覽器截不到畫面，先用文字結果代替。'));else say('');
  $('rp').disabled=false;dlg.showModal();dlg.scrollTop=0;
 };
-$('rp-close').onclick=()=>dlg.close();
+$('rp-close').onclick=()=>{if(!busy)dlg.close()};dlg.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
 const pos=e=>{const r=pad.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height].map(v=>+Math.max(0,Math.min(1,v)).toFixed(3))};
 pad.addEventListener('pointerdown',e=>{cur=[pos(e)];lines.push(cur);pad.setPointerCapture(e.pointerId);paint();e.preventDefault()});
 pad.addEventListener('pointermove',e=>{if(cur){cur.push(pos(e));paint()}});
@@ -59,12 +63,30 @@ function whole(){
 }
 const png=()=>new Promise((ok,no)=>whole().toBlob(b=>b?ok(b):no(new Error('png')),'image/png'));
 const NAME='partner-report.png';
-$('rp-save').onclick=async()=>{const u=URL.createObjectURL(await png()),a=document.createElement('a');a.href=u;a.download=NAME;a.click();setTimeout(()=>URL.revokeObjectURL(u),10000);say('圖片存好了，還沒送出。請到聊天室附上這張圖。','ok')};
+$('rp-save').onclick=async()=>{const u=URL.createObjectURL(await png()),a=document.createElement('a');a.href=u;a.download=NAME;a.click();setTimeout(()=>URL.revokeObjectURL(u),10000);say('圖片存好了。','ok')};
 if(!window.ClipboardItem||!navigator.clipboard?.write)$('rp-copy').hidden=true;
-$('rp-copy').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':png()})]);say('已複製，還沒送出。請到聊天室按 Ctrl+V（手機長按）貼上，再按傳送。','ok')}catch(_){say('這裡不能複製，請改按「存成圖片」。',true)}};
+$('rp-copy').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':png()})]);say('已複製。到聊天室按 Ctrl+V（手機長按）貼上就可以。','ok')}catch(_){say('這裡不能複製，請改按「存成圖片」。',true)}};
 // 手機才有的分享選單，可以直接選 LINE
 let can=false;try{can=!!navigator.canShare?.({files:[new File([''],NAME,{type:'image/png'})]})}catch(_){}
 $('rp-share').hidden=!can;
 $('rp-share').onclick=async()=>{try{await navigator.share({files:[new File([await png()],NAME,{type:'image/png'})]});say('')}catch(e){if(e.name!=='AbortError')say('分享不出去，請改按「存成圖片」。',true)}};
-dlg.querySelector('form').onsubmit=e=>e.preventDefault();
+const marks=()=>lines.slice(0,12).map(l=>{
+ const x=l.map(p=>p[0]),y=l.map(p=>p[1]),box=[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)],cx=(box[0]+box[2])/2*view.w,cy=(box[1]+box[3])/2*view.h;
+ const s=spots.filter(({r})=>cx>=r.left&&cx<=r.right&&cy>=r.top&&cy<=r.bottom).sort((a,b)=>a.r.width*a.r.height-b.r.width*b.r.height)[0];
+ return{box,on:s?s.n.slice(0,30):''}});
+/* 存成 jpg，太大就降品質 */
+function jpg(){const k=Math.min(1,1280/Math.max(pad.width,pad.height)),c=document.createElement('canvas');c.width=Math.round(pad.width*k);c.height=Math.round(pad.height*k);c.getContext('2d').drawImage(pad,0,0,c.width,c.height);let q=.85,u;do{u=c.toDataURL('image/jpeg',q);q-=.12}while(u.length>800000&&q>.3);return u.split(',')[1]}
+dlg.querySelector('form').onsubmit=async e=>{
+ e.preventDefault();if(busy)return;const note=$('rp-note').value.trim();
+ if(!note&&!lines.length)return say('先在圖上圈一下，或寫哪裡要改。',true);
+ busy=true;$('rp-send').disabled=$('rp-close').disabled=true;say('送出中');
+ let ok=false,why='送不出去，請檢查網路再按一次，或改用「複製圖片」。';const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),60000);
+ try{
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','X-Pos':'1'},body:JSON.stringify({note,who:$('rp-who').value.trim(),at:{page:PAGE,...view,marks:marks()},pics:[jpg()]}),signal:ac.signal,credentials:'omit'}),d=await r.json().catch(()=>({}));
+  ok=r.ok&&d.ok;if(!ok&&d.error)why=d.error;
+ }catch(_){}
+ clearTimeout(tm);busy=false;$('rp-send').disabled=$('rp-close').disabled=false;
+ if(!ok)return say(why,true);
+ $('rp-note').value='';lines=[];say('');dlg.close();$('rp').textContent='送出了，謝謝';setTimeout(()=>$('rp').textContent='回報',5000);
+};
 }
