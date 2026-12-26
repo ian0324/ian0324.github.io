@@ -1,6 +1,6 @@
 'use strict';
 /* 回報：截圖 → 紅筆圈 → 打字、附參考圖 → 送到伺服器 */
-const API = new URLSearchParams(location.search).get('api') && location.hostname === 'localhost' ? new URLSearchParams(location.search).get('api') : 'https://ian777.pythonanywhere.com/pos/api/report';
+const API = new URLSearchParams(location.search).get('api') && location.hostname === 'localhost' ? new URLSearchParams(location.search).get('api') : 'https://weiguangatelier.com/pos/api/report';
 const MAXPIC = 6, pad = $('pad'), pg = pad.getContext('2d'); let shot = null, lines = [], pics = [], cur = null, at = null, busy = false;
 const say = (t, bad) => { $('msg').textContent = t; $('msg').className = bad ? 'bad' : ''; };
 function paint() { pg.drawImage(shot, 0, 0); pg.strokeStyle = '#e3140c'; pg.lineCap = pg.lineJoin = 'round'; pg.lineWidth = Math.max(5, pad.width / 130); for (const l of lines) { pg.beginPath(); l.forEach(([x, y], i) => pg[i ? 'lineTo' : 'moveTo'](x * pad.width, y * pad.height)); if (l.length === 1) pg.lineTo(l[0][0] * pad.width + .1, l[0][1] * pad.height); pg.stroke(); } }

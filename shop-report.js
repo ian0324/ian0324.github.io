@@ -1,7 +1,7 @@
 /* 截圖回報：截圖 → 圈起來 → 打字 → 送出，也可以複製或存圖。只有按「送出回報」才會傳出去。做法和收件的地方跟 shop3d/report.js 一樣 */
 {
 const $=i=>document.getElementById(i),dlg=$('rp-sheet'),pad=$('rp-pad'),pg=pad.getContext('2d');
-const API='https://ian777.pythonanywhere.com/pos/api/report',PAGE='shop-partner';
+const API='https://weiguangatelier.com/pos/api/report',PAGE='shop-partner';
 let shot=null,lines=[],cur=null,spots=[],view={},busy=false;
 const say=(t,bad)=>{$('rp-msg').textContent=t;$('rp-msg').className=bad==='ok'?'ok':bad?'bad':'';if(t)$('rp-msg').scrollIntoView({block:'nearest'})};
 
