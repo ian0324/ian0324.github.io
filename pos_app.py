@@ -1,6 +1,7 @@
 """小店收銀台：登入、訂單、菜單、報表的伺服器端（Flask + SQLite，放 PythonAnywhere）。"""
 import base64
 import binascii
+import calendar
 import hashlib
 import hmac
 import json
@@ -28,6 +29,9 @@ REPORT_MAX = 150_000_000  # 回報的圖全部加起來最多佔這麼多
 REPORT_BODY = 6_000_000
 REPORT_DAY = 100  # 一天最多收幾筆，免得被人亂灌
 REPORT_KEY_FILE = os.path.join(DATA, 'report_key')  # 老闆在「回報」頁自己產生的鑰匙，只存雜湊
+# 帳務的收據照片：只有登入的老闆看得到，不能走 /photo/ 那條公開的路
+RECEIPTS = os.path.join(DATA, 'receipts')
+RECEIPT_MAX = 150_000_000
 
 TAIPEI = timezone(timedelta(hours=8))
 SESSION_DAYS = 30
@@ -39,7 +43,10 @@ ROUNDS = 200_000
 WEB = os.environ.get('POS_WEB') or 'https://ian0324.github.io'
 WAYS = ('cash', 'line', 'card', 'other')
 COSTS = ('cogs', 'rent', 'util', 'misc', 'help', 'tax')
-STATIC = ('app.js', 'pic.js', 'style.css', 'sw.js', 'manifest.json', 'icon.svg', 'icon-back.svg', 'help.html')
+# 分潤規則的預設值，跟 app.js 的 RULE 和合夥試算一樣：出力照時數 × 每小時 pv 元先拿，最多到可分紅的 lab%，剩下照出資 c 分
+RULE = {'lab': 70, 'pv': 205, 'res': 15, 'n1': 'ian', 'c1': 35, 'h1': 173, 'n2': 'B', 'c2': 35, 'h2': 173, 'n3': 'C', 'c3': 35, 'h3': 0}
+DUTY = {'book': '記帳', 'audit': '審核', 'cash': '管錢'}
+STATIC = ('app.js', 'book.js', 'pic.js', 'style.css', 'sw.js', 'manifest.json', 'icon.svg', 'icon-back.svg', 'help.html')
 CSP = (
     "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
     "font-src https://fonts.gstatic.com; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; "
@@ -53,6 +60,8 @@ CREATE TABLE IF NOT EXISTS menu(id TEXT PRIMARY KEY, n TEXT NOT NULL, c TEXT NOT
 CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY, day TEXT NOT NULL, no INTEGER NOT NULL, tmp TEXT NOT NULL DEFAULT '', t INTEGER NOT NULL, items TEXT NOT NULL, disc INTEGER NOT NULL, total INTEGER NOT NULL, way TEXT NOT NULL, got INTEGER NOT NULL, kind TEXT NOT NULL, note TEXT NOT NULL, void TEXT NOT NULL DEFAULT '', by TEXT NOT NULL, vby TEXT NOT NULL DEFAULT '', upd INTEGER NOT NULL, UNIQUE(day,no));
 CREATE INDEX IF NOT EXISTS orders_upd ON orders(day,upd);
 CREATE TABLE IF NOT EXISTS web(id TEXT PRIMARY KEY, day TEXT NOT NULL, no INTEGER NOT NULL, t INTEGER NOT NULL, name TEXT NOT NULL, tel TEXT NOT NULL, pick TEXT NOT NULL, items TEXT NOT NULL, total INTEGER NOT NULL, note TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'new', UNIQUE(day,no));
+CREATE TABLE IF NOT EXISTS book(id TEXT PRIMARY KEY, day TEXT NOT NULL, kind TEXT NOT NULL, cat TEXT NOT NULL, what TEXT NOT NULL, amt INTEGER NOT NULL, who TEXT NOT NULL, st TEXT NOT NULL, why TEXT NOT NULL, by TEXT NOT NULL, pic INTEGER NOT NULL, hist TEXT NOT NULL, upd INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS book_day ON book(day);
 CREATE TABLE IF NOT EXISTS docs(k TEXT PRIMARY KEY, v TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS log(t INTEGER NOT NULL, user TEXT NOT NULL, act TEXT NOT NULL, ref TEXT NOT NULL);
 """
@@ -60,6 +69,7 @@ TABLES = {
     'menu': ('id', 'n', 'c', 'p', 'off', 's'),
     'orders': ('id', 'day', 'no', 'tmp', 't', 'items', 'disc', 'total', 'way', 'got', 'kind', 'note', 'void', 'by', 'vby', 'upd'),
     'docs': ('k', 'v'),
+    'book': ('id', 'day', 'kind', 'cat', 'what', 'amt', 'who', 'st', 'why', 'by', 'pic', 'hist', 'upd'),
 }
 
 app = Flask(__name__, static_folder=None)
@@ -120,6 +130,7 @@ def connect():
 def init():
     os.makedirs(BACKUPS, mode=0o700, exist_ok=True)
     os.makedirs(PHOTOS, exist_ok=True)
+    os.makedirs(RECEIPTS, mode=0o700, exist_ok=True)
     con = connect()
     con.executescript(SCHEMA)
     con.close()
@@ -256,7 +267,8 @@ def client_ip():
 
 # ---- 登入前 ----
 def api_me(_):
-    return reply({'me': g.me, 'fresh': not g.me and not one('SELECT 1 FROM users LIMIT 1')})
+    # duty：有指派帳務工作的人，登入後先看「帳務」
+    return reply({'me': g.me and {**g.me, 'duty': [k for k, v in get_doc('duty').items() if v == g.me['id']]}, 'fresh': not g.me and not one('SELECT 1 FROM users LIMIT 1')})
 
 
 def api_setup(b):
@@ -371,10 +383,11 @@ def api_sync(_):
         'now': now,
         'orders': [order_out(r) for r in rows('SELECT * FROM orders WHERE day=? AND upd>?', day, since)],
         'menu': rows('SELECT * FROM menu ORDER BY s,id'),
-        'closing': get_doc('closing/' + day),
+        'closing': {**get_doc('closing/' + day), 'out': petty_out(day)},
         'photos': get_doc('photos'),
         'web': [web_out(r) for r in rows('SELECT * FROM web WHERE day=? ORDER BY no', day_of())],
         'webset': web_set(),
+        'todo': book_todo() if boss() else 0,
     })
 
 
@@ -415,6 +428,7 @@ def api_void(b):
     o = one('SELECT * FROM orders WHERE id=?', b['id'])
     need(o, '找不到這張訂單', 404)
     need(boss() or o['day'] == day_of(), '店員只能作廢今天的訂單', 403)
+    open_month(o['day'][:7])
     run('UPDATE orders SET void=?,vby=?,upd=? WHERE id=?', why, g.me['name'] if why else '', now_ms(), o['id'])
     log('作廢：' + why if why else '恢復', f"{o['day']} {o['no']} 號 {o['total']} 元")
     return reply({'order': order_out(one('SELECT * FROM orders WHERE id=?', o['id']))})
@@ -425,7 +439,7 @@ def money(b, keys):
 
 
 def api_closing(b):
-    patch_doc('closing/' + the_day(b.get('day')), money(b, ('float', 'count')))
+    patch_doc('closing/' + the_day(b.get('day')), {**money(b, ('float', 'count')), 'by': g.me['name']})
 
 
 def api_soldout(b):
@@ -477,7 +491,10 @@ def api_month(_):
         'now': now_ms(),
         'orders': [order_out(r) for r in rows('SELECT * FROM orders WHERE day>=? AND day<=?', m + '-01', m + '-31')],
         'costs': get_doc('month/' + m),
-        'split': get_doc('split'),
+        'split': split_rule(),
+        'hours': get_doc('hours/' + m),
+        'book': book_costs(m),
+        'settle': get_doc('settle/' + m),
     })
 
 
@@ -495,24 +512,28 @@ def api_menu(b):
 
 def api_costs(b):
     need(is_month(b.get('m')), '月份格式不對')
-    patch_doc('month/' + b['m'], money(b, COSTS))
+    open_month(b['m'])
+    patch = money(b, COSTS)
+    patch_doc('month/' + b['m'], patch)
+    log('改每月成本', b['m'] + ' ' + '、'.join(f'{k}={v}' for k, v in patch.items()))
 
 
 def api_split(b):
     patch = {}
     for k, v in b.items():
-        need(re.fullmatch(r'lab|res|[ncd][123]', k), '分潤欄位不對')
+        need(re.fullmatch(r'lab|res|pv|[nch][123]', k), '分潤欄位不對')
         if k[0] == 'n':
             patch[k] = text(v, 8, '名字', 1)
         else:
             need(type(v) in (int, float) and 0 <= v <= (100 if k in ('lab', 'res') else 10**6), '分潤數字不對')
             patch[k] = v
     patch_doc('split', patch)
+    log('改分潤規則', '、'.join(f'{k}={v}' for k, v in patch.items()))
 
 
 def api_users(b):
     if request.method == 'GET':
-        return reply({'users': rows('SELECT id,name,role,off FROM users ORDER BY role,name'), 'log': rows('SELECT * FROM log ORDER BY t DESC LIMIT 50')})
+        return reply({'users': rows('SELECT id,name,role,off FROM users ORDER BY role,name'), 'duty': get_doc('duty'), 'petty': petty_max(), 'log': rows('SELECT * FROM log ORDER BY t DESC LIMIT 50')})
     if not b.get('id'):
         name = text(b.get('name'), 20, '名字', 1)
         need(b.get('role') in ('owner', 'staff'), '身分不對')
@@ -530,6 +551,8 @@ def api_users(b):
     if 'off' in b:
         run('UPDATE users SET off=? WHERE id=?', 1 if b['off'] else 0, u['id'])
         log('停用帳號' if b['off'] else '啟用帳號', u['name'])
+        if b['off']:
+            patch_doc('duty', {k: None for k, v in get_doc('duty').items() if v == u['id']})
     run('DELETE FROM sessions WHERE user=?', u['id'])
 
 
@@ -548,12 +571,312 @@ def api_restore(b):
     need(b.get('app') == 'pos-shop' and b.get('v') == 1, '這不是收銀台的備份檔')
     added = 0
     for k, cols in TABLES.items():
+        if k == 'book' and k not in b:  # 還沒有帳務以前的備份檔
+            continue
         need(isinstance(b.get(k), list), '備份檔不完整')
         for r in b[k]:
             need(isinstance(r, dict) and all(type(r.get(c)) in (str, int) for c in cols), '備份檔內容不對')
             added += run(f"INSERT OR IGNORE INTO {k}({','.join(cols)}) VALUES({','.join('?' * len(cols))})", *(r[c] for c in cols)).rowcount
     log('還原備份', f'補上 {added} 筆')
     return reply({'added': added})
+
+
+# ---- 帳務：記帳的人登記、審核的人核可或退回、管錢的人付款 ----
+# kind：cost 每月支出、cap 開店支出、in 出資。who：誰的錢，'' 店裡、'0' 零用金、'1'～'3' 合夥人
+# st：new 等審核、post 零用金先付了等事後看、no 退回、ok 已核可、paid 已付（出資是已收到）、del 刪掉
+PETTY = 1000  # 零用金一筆的上限，後台「管理」可以改
+
+
+def duty_ok(k):
+    """這一步有指派人就只有那個人能做；還沒指派時，老闆都可以做。"""
+    who = get_doc('duty').get(k)
+    return who == g.me['id'] if who else True
+
+
+def duty(k):
+    if not duty_ok(k):
+        u = one('SELECT name FROM users WHERE id=?', get_doc('duty')[k])
+        raise Bad(403, f"「{DUTY[k]}」是 {u['name'] if u else '別人'} 負責的")
+
+
+def not_mine(by):
+    """有指派審核的人之後，自己經手的不能自己審核。"""
+    need(not get_doc('duty').get('audit') or by != g.me['name'], '自己記的不能自己審核', 403)
+
+
+def open_month(m):
+    need(not get_doc('settle/' + m), f'{m} 已經送出結算，不能再改。要改的話請審核的人先退回結算', 409)
+
+
+def step(hist, act):
+    return json.dumps(json.loads(hist) + [{'t': now_ms(), 'u': g.me['name'], 'a': act}], ensure_ascii=False)
+
+
+def book_out(r):
+    return {**r, 'hist': json.loads(r['hist'])}
+
+
+def book_costs(m):
+    """核可過的每月支出，照分類加總。"""
+    return {r['cat']: r['s'] for r in rows("SELECT cat,SUM(amt) s FROM book WHERE kind='cost' AND st IN ('post','ok','paid') AND day LIKE ? GROUP BY cat", m + '-%')}
+
+
+def month_rev(m):
+    return one("SELECT COALESCE(SUM(total),0) s FROM orders WHERE void='' AND day LIKE ?", m + '-%')['s']
+
+
+def split_rule():
+    s = get_doc('split')
+    # 以前存的是每週顧店幾天，換算成每月時數（一天 8 小時）
+    old = {f'h{i}': round(s[f'd{i}'] * 8 * 52 / 12) for i in (1, 2, 3) if f'd{i}' in s}
+    return {**RULE, **old, **s}
+
+
+def api_hours(b):
+    """這個月每個人實際顧店幾小時；沒填的用分潤規則裡的平常時數。"""
+    duty('book')
+    need(is_month(b.get('m')), '月份格式不對')
+    open_month(b['m'])
+    patch = {f'h{i}': whole(b.get(f'h{i}'), 744, '時數') for i in (1, 2, 3)}
+    patch_doc('hours/' + b['m'], patch)
+    log('填顧店時數', b['m'] + ' ' + '、'.join(f'{v} 小時' for v in patch.values()))
+
+
+def month_calc(m):
+    """只用真的記下來的數字算，不用預估值。逐筆記的優先，沒有才用報表手填的。"""
+    rev, book, hand, r = month_rev(m), book_costs(m), get_doc('month/' + m), {**split_rule(), **get_doc('hours/' + m)}
+    cost = [{'k': k, 'v': book.get(k, hand.get(k, 0)), 'src': 'book' if k in book else 'hand' if k in hand else ''} for k in COSTS]
+    net = rev - sum(c['v'] for c in cost)
+    keep = round(net * min(100, r['res']) / 100) if net > 0 else 0
+    pool = net - keep
+    cap, hours = sum(r['c%d' % i] for i in (1, 2, 3)), sum(r['h%d' % i] for i in (1, 2, 3))
+    lab = min(hours * r['pv'] / pool, r['lab'] / 100) if pool > 0 else 0  # 出力拿走可分紅的幾成
+    get = [round(pool * ((r['c%d' % i] / cap if cap else 0) * (1 - lab) + (r['h%d' % i] / hours if hours else 0) * lab)) for i in (1, 2, 3)]
+    if cap:
+        get[0] += pool - sum(get)  # 四捨五入差的一兩元
+    return {'rev': rev, 'cost': cost, 'net': net, 'keep': keep, 'share': [{'n': r['n%d' % i], 'v': get[i - 1], 'h': r['h%d' % i]} for i in (1, 2, 3)]}
+
+
+def petty_max():
+    return get_doc('bookset').get('petty', PETTY)
+
+
+def petty_out(day):
+    """當天從抽屜拿走的零用金。被退回的也算，因為錢已經拿出去了。"""
+    return one("SELECT COALESCE(SUM(amt),0) s FROM book WHERE who='0' AND st<>'del' AND day=?", day)['s']
+
+
+def fixed_due():
+    """每月固定支出裡，到了日子還沒送審的。從設定的下個月開始，最多往回看 3 個月；已經送出結算的月份不管。"""
+    out, today, lock = [], day_of(), settles()
+    y, mo = int(today[:4]), int(today[5:7])
+    for back in range(3):
+        n = y * 12 + mo - 1 - back
+        m = '%04d-%02d' % (n // 12, n % 12 + 1)
+        for fid, x in get_doc('fixed').items():
+            day = '%s-%02d' % (m, min(x['day'], calendar.monthrange(n // 12, n % 12 + 1)[1]))
+            rid = f'fix-{fid}-{m}'
+            if m >= x['from'] and day <= today and m not in lock and not one('SELECT 1 FROM book WHERE id=?', rid):
+                out.append({'id': rid, 'day': day, 'kind': 'cost', 'cat': x['cat'], 'what': x['what'], 'amt': x['amt'], 'who': ''})
+    return out
+
+
+def api_fixed(b):
+    duty('book')
+    fixed = get_doc('fixed')
+    need(is_id(b.get('id')) and b['id'] in fixed, '找不到這筆固定支出', 404)
+    patch_doc('fixed', {b['id']: None})
+    log('停用固定支出', fixed[b['id']]['what'])
+
+
+def settles():
+    return {r['k'][7:]: json.loads(r['v']) for r in rows("SELECT k,v FROM docs WHERE k LIKE 'settle/%'")}
+
+
+def book_todo():
+    """輪到我處理的有幾件，給選單上的紅點用。"""
+    n = {r['st']: r['c'] for r in rows('SELECT st,COUNT(*) c FROM book GROUP BY st')}
+    s = settles().values()
+    return ((n.get('no', 0) + len(fixed_due()) if duty_ok('book') else 0)
+            + (n.get('new', 0) + n.get('post', 0) + sum(x['st'] == 'wait' for x in s) if duty_ok('audit') else 0)
+            + (n.get('ok', 0) + sum(1 for x in s if x['st'] == 'done' for h in x['share'] if h['v'] and not h.get('paid')) if duty_ok('cash') else 0))
+
+
+def save_receipt(rid, img):
+    try:
+        raw = base64.b64decode(img, validate=True)
+    except (binascii.Error, TypeError, ValueError):
+        raise Bad(400, '照片格式不對')
+    need(raw[:3] == b'\xff\xd8\xff' and len(raw) < 1_500_000, '照片格式不對或太大')
+    used = sum(f.stat().st_size for f in os.scandir(RECEIPTS))
+    need(used + len(raw) <= RECEIPT_MAX, '收據照片的空間滿了，這筆請先不附照片', 507)
+    path = os.path.join(RECEIPTS, rid + '.jpg')
+    with open(path + '.tmp', 'wb') as f:
+        f.write(raw)
+    os.replace(path + '.tmp', path)
+    return now_ms()
+
+
+def api_book(b):
+    if request.method == 'GET':
+        m = request.args.get('m')
+        need(is_month(m), '月份格式不對')
+        return reply({
+            'items': [book_out(r) for r in rows("SELECT * FROM book WHERE st<>'del' AND (day LIKE ? OR kind<>'cost' OR st<>'paid') ORDER BY day DESC,upd DESC", m + '-%')],
+            'duty': get_doc('duty'),
+            'users': rows("SELECT id,name FROM users WHERE role='owner' AND off=0 ORDER BY name"),
+            'fixed': [{**x, 'id': i} for i, x in get_doc('fixed').items()], 'due': fixed_due(), 'petty': petty_max(),
+            'drawer': {**get_doc('closing/' + day_of()), 'out': petty_out(day_of()), 'cash': one("SELECT COALESCE(SUM(total),0) s FROM orders WHERE void='' AND way='cash' AND day=?", day_of())['s']},
+            'calc': month_calc(m), 'settle': settles(), 'split': split_rule(), 'hours': bool(get_doc('hours/' + m)), 'todo': book_todo(),
+            # 結算後才補傳進來的訂單，要讓大家知道差多少
+            'late': month_rev(m) - (get_doc('settle/' + m) or {'rev': month_rev(m)})['rev'],
+        })
+    duty('book')
+    need(is_id(b.get('id')), '編號格式不對')
+    old = one('SELECT * FROM book WHERE id=?', b['id'])
+    if old and 'upd' not in b:
+        return  # 網路不穩重送同一筆，不會變兩筆
+    if old:
+        need(old['st'] in ('new', 'post', 'no'), '審核過的不能再改，請審核的人先退回', 409)
+        need(b['upd'] == old['upd'], '這筆剛剛被別人改過，請看過最新的再改', 409)
+    day = b.get('day')
+    need(isinstance(day, str) and re.fullmatch(r'\d{4}-\d\d-\d\d', day, re.A), '日期格式不對')
+    try:
+        datetime.strptime(day, '%Y-%m-%d')
+    except ValueError:
+        raise Bad(400, '沒有這一天')
+    need('2020' < day <= day_of(), '日期不能填未來')
+    kind, cat, who = b.get('kind'), b.get('cat', ''), b.get('who', '')
+    need(kind in ('cost', 'cap', 'in'), '種類不對')
+    need(cat in COSTS if kind == 'cost' else cat == '', '分類不對')
+    need(who in ('1', '2', '3') or who in ('', '0') and kind != 'in', '請選是誰')
+    what = text(b.get('what', ''), 40, '項目', 0 if kind == 'in' else 1)
+    amt = whole(b.get('amt'), 10**8, '金額', 1)
+    need(who != '0' or amt <= petty_max(), f'零用金一筆最多 {petty_max()} 元，超過的請改選「店裡的錢」，審核後再付')
+    if kind == 'cost':
+        open_month(day[:7])
+    if old and old['kind'] == 'cost':
+        open_month(old['day'][:7])
+    pic = save_receipt(b['id'], b['img']) if b.get('img') else old['pic'] if old else 0
+    act = '記帳' if not old else f"改成 {day} {what} {amt} 元"
+    run("INSERT INTO book VALUES(?,?,?,?,?,?,?,?,'',?,?,?,?) ON CONFLICT(id) DO UPDATE SET day=excluded.day,kind=excluded.kind,cat=excluded.cat,what=excluded.what,amt=excluded.amt,who=excluded.who,st=excluded.st,why='',by=excluded.by,pic=excluded.pic,hist=excluded.hist,upd=excluded.upd",
+        b['id'], day, kind, cat, what, amt, who, 'post' if who == '0' else 'new', g.me['name'], pic, step(old['hist'] if old else '[]', act), max(now_ms(), old['upd'] + 1 if old else 0))
+    log('修改帳目' if old else '記帳', f'{day} {what} {amt} 元')
+    if b.get('fixed') and kind == 'cost' and not old:
+        y, mo = int(day[:4]), int(day[5:7])
+        patch_doc('fixed', {secrets.token_hex(4): {'cat': cat, 'what': what, 'amt': amt, 'day': int(day[8:]), 'from': '%04d-%02d' % (y + mo // 12, mo % 12 + 1)}})
+        log('新增固定支出', f'每月 {int(day[8:])} 日 {what} {amt} 元')
+
+
+MOVES = {  # 動作：（誰負責、原本要是什麼狀態、變成什麼、紀錄怎麼寫）
+    'ok': ('audit', ('new',), 'ok', '核可'),
+    'seen': ('audit', ('post',), 'paid', '看過了'),
+    'no': ('audit', ('new', 'post', 'ok'), 'no', '退回'),
+    'paid': ('cash', ('ok',), 'paid', '已付'),
+    'unpaid': ('cash', ('paid',), 'ok', '改回還沒付'),
+    'del': ('book', ('new', 'post', 'no'), 'del', '刪掉'),
+}
+
+
+def api_bookmove(b):
+    need(isinstance(b.get('to'), str) and b['to'] in MOVES, '動作不對')
+    who, before, st, act = MOVES[b['to']]
+    duty(who)
+    r = one('SELECT * FROM book WHERE id=?', b.get('id') if is_id(b.get('id')) else '')
+    need(r and r['st'] != 'del', '找不到這筆帳', 404)
+    # 看到的跟現在存的要一樣，免得核可到別人剛改過的金額
+    petty = r['who'] == '0'
+    if b['to'] == 'no' and petty:
+        before = ('post', 'paid')  # 零用金沒有「等付款」，看過之後還可以退回
+    need(not (b['to'] == 'unpaid' and petty), '零用金已經付出去了，有問題請審核的人退回')
+    need(b.get('upd') == r['upd'] and r['st'] in before, '這筆剛剛有人處理過，請看過最新的再按', 409)
+    if who == 'audit':
+        not_mine(r['by'])
+    if r['kind'] == 'cost' and who != 'cash':
+        open_month(r['day'][:7])
+    why = text(b.get('why', ''), 40, '退回原因', 1) if b['to'] == 'no' else ''
+    if b['to'] == 'paid':
+        need(b.get('way') in ('現金', '轉帳'), '請選現金或轉帳')
+        act = f"{'已收到' if r['kind'] == 'in' else '已付'}（{b['way']}）"
+    if b['to'] == 'unpaid' and r['kind'] == 'in':
+        act = '改回還沒收到'
+    run('UPDATE book SET st=?,why=?,hist=?,upd=? WHERE id=?', st, why, step(r['hist'], act + ('：' + why if why else '')), max(now_ms(), r['upd'] + 1), r['id'])
+    log('帳務' + act, f"{r['day']} {r['what'] or '出資'} {r['amt']} 元" + ('，' + why if why else ''))
+
+
+def api_settle(b):
+    """每月結算：記帳的人送出，數字當場鎖住；審核的人確認或退回；管錢的人付完做記號。"""
+    m, to = b.get('m'), b.get('to')
+    need(is_month(m), '月份格式不對')
+    k = 'settle/' + m
+    s = get_doc(k)
+    if to == 'send':
+        duty('book')
+        need(not s, '這個月已經送出結算了', 409)
+        need(m < day_of()[:7], '這個月還沒過完，下個月才能結算')
+        n = one("SELECT COUNT(*) c FROM book WHERE kind='cost' AND st IN ('new','post','no') AND day LIKE ?", m + '-%')['c']
+        need(not n, f'還有 {n} 筆支出沒審核完，先處理完才能結算', 409)
+        c = month_calc(m)
+        need(c['rev'] or c['net'], '這個月沒有營業額也沒有支出')
+        need(b.get('net') == c['net'], '數字剛剛變了，請看過最新的再送出', 409)
+        s, act = {**c, 'st': 'wait', 'by': g.me['name']}, '送出結算'
+    else:
+        need(s, '這個月還沒送出結算', 404)
+        if to == 'ok':
+            duty('audit')
+            not_mine(s['by'])
+            need(s['st'] == 'wait', '這個月已經確認過了', 409)
+            s['st'], act = 'done', '確認結算'
+        elif to == 'back':
+            duty('audit')
+            need(not any(h.get('paid') for h in s['share']), '已經有人拿到錢了，請管錢的人先改回還沒付', 409)
+            act = '退回結算：' + text(b.get('why', ''), 40, '退回原因', 1)
+        elif to in ('paid', 'unpaid'):
+            duty('cash')
+            need(s['st'] == 'done', '審核的人還沒確認', 409)
+            h = s['share'][whole(b.get('i'), 2, '人')]
+            need(bool(h.get('paid')) == (to == 'unpaid'), '剛剛有人處理過了', 409)
+            if to == 'paid':
+                h['paid'] = now_ms()
+            else:
+                del h['paid']
+            act = f"{h['n']} {h['v']} 元" + ('結清' if to == 'paid' else '改回還沒結清')
+        else:
+            raise Bad(400, '動作不對')
+    log(act, m)
+    # 退回後整份拿掉重算，過程留在 settlelog 裡
+    old = get_doc('settlelog').get(m, [])
+    patch_doc('settlelog', {m: old + [{'t': now_ms(), 'u': g.me['name'], 'a': act}]})
+    if to == 'back':
+        run('DELETE FROM docs WHERE k=?', k)
+    else:
+        s['hist'] = get_doc('settlelog')[m]
+        patch_doc(k, s)
+
+
+def api_duty(b):
+    want = {k: b.get(k, '') for k in DUTY}
+    names = {'': '還沒指派'}
+    for v in want.values():
+        if v:
+            u = one("SELECT name FROM users WHERE id=? AND role='owner' AND off=0", v if is_id(v) else '')
+            need(u, '只能指派有老闆權限、沒停用的帳號')
+            names[v] = u['name']
+    picked = [v for v in want.values() if v]
+    need(len(set(picked)) == len(picked), '三個工作要給三個不同的人')
+    if 'petty' in b:
+        patch_doc('bookset', {'petty': whole(b['petty'], 10**5, '零用金上限')})
+        log('零用金一筆上限', f"{b['petty']} 元")
+    patch_doc('duty', {k: v or None for k, v in want.items()})
+    log('指派帳務分工', '、'.join(f'{DUTY[k]}：{names[v]}' for k, v in want.items()))
+
+
+def api_receipt(_):
+    rid = request.args.get('id')
+    path = os.path.join(RECEIPTS, f'{rid}.jpg')
+    need(is_id(rid) and os.path.exists(path), '找不到收據', 404)
+    with open(path, 'rb') as f:
+        return Response(f.read(), mimetype='image/jpeg')
 
 
 # ---- 合夥試算的共用存檔（不用登入，知道網址就能看和改） ----
@@ -690,6 +1013,7 @@ OWNER = {
     ('POST', 'reportkey'): api_reportkey,
     ('GET', 'month'): api_month, ('POST', 'menu'): api_menu, ('POST', 'photo'): api_photo, ('POST', 'costs'): api_costs, ('POST', 'split'): api_split,
     ('GET', 'users'): api_users, ('POST', 'users'): api_users, ('GET', 'backup'): api_backup, ('POST', 'restore'): api_restore,
+    ('GET', 'book'): api_book, ('POST', 'book'): api_book, ('POST', 'bookmove'): api_bookmove, ('POST', 'settle'): api_settle, ('POST', 'duty'): api_duty, ('POST', 'fixed'): api_fixed, ('POST', 'hours'): api_hours, ('GET', 'receipt'): api_receipt,
 }
 
 
