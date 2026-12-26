@@ -90,13 +90,15 @@ $('jobs').innerHTML=N.map(i=>`<div class="job" id="j${i}"><input id="n${i}" maxl
 const nar=matchMedia('(max-width:860px)'),place=()=>nar.matches?$('quick').after($('who')):$('detail').prepend($('who'));nar.addEventListener('change',place);place();
 $('pf').closest('.g').insertAdjacentHTML('beforebegin','<div class="row" role="group" aria-label="分紅方式" style="margin-top:10px"><button type="button" id="mpt">每點固定金額</button><button type="button" id="mflat">固定比例</button><button type="button" id="mtier">分三級</button></div>');
 $('res').closest('.g').insertAdjacentHTML('beforebegin','<div class="row" role="group" aria-label="預備金怎麼留" style="margin-top:10px"><button type="button" id="rx0">照淨利的比例</button><button type="button" id="rx1">固定金額</button></div>');
+// 每月成本放在「店的錢怎麼流」裡，圓餅圖上面
+$('pieb').before($('rent').closest('details'));
 $('names').innerHTML=[['I','找來經營的'],['B','想開店、會顧店'],['C','只出錢']].map(([k,l])=>`<label>${l}<input id="nm${k}" maxlength="8"></label>`).join('');
 
 // 圓餅圖：一整圈是營業額；虧錢時成本比營業額多，改成一整圈是成本
 function pie(r){
- const c=r.cost,loss=r.net<0,all=[['進貨（含損耗）',c.cogs+c.waste],['小幫手',c.help],['店租',c.rent],['水電、雜支、收銀、稅',c.util+c.misc+c.pos+c.tax],['留預備金',r.res],['三個人分',Math.max(0,r.pool)]].map((x,i)=>[...x,i+1]).filter(x=>x[1]>=.5),sum=all.reduce((a,x)=>a+x[1],0),of=v=>+(v/sum*100).toFixed(1)+'%',xy=a=>`${+(100+96*Math.sin(a*2*Math.PI)).toFixed(2)} ${+(100-96*Math.cos(a*2*Math.PI)).toFixed(2)}`;
- $('pieb').hidden=!sum;$('pieh').textContent=loss?'錢花到哪裡（成本比營業額多）':'營業額分到哪裡';
- let a=0;$('pie').innerHTML=all.map(([l,v,i])=>{const b=a+v/sum,d=all.length===1?'M100 4a96 96 0 1 1-.01 0Z':`M100 100L${xy(a)}A96 96 0 ${b-a>.5?1:0} 1 ${xy(b)}Z`;a=b;return `<path d="${d}" style="fill:var(--p${i})"><title>${l} ${yen(v)}，${of(v)}</title></path>`}).join('');
+ const c=r.cost,loss=r.net<0,all=[['進貨（含損耗）',c.cogs+c.waste],['小幫手',c.help],['店租',c.rent],['水電、雜支、收銀、稅',c.util+c.misc+c.pos+c.tax],['留預備金',r.res],['三個人分',Math.max(0,r.pool)]].map((x,i)=>[...x,i+1]),vis=all.filter(x=>x[1]>=.5),sum=all.reduce((a,x)=>a+x[1],0),of=v=>+(div(v,sum)*100).toFixed(1)+'%',xy=a=>`${+(100+96*Math.sin(a*2*Math.PI)).toFixed(2)} ${+(100-96*Math.cos(a*2*Math.PI)).toFixed(2)}`;
+ $('pieh').textContent=loss?'錢花到哪裡（成本比營業額多）':'營業額分到哪裡';
+ let a=0;$('pie').innerHTML=vis.map(([l,v,i])=>{const b=a+v/sum,d=vis.length===1?'M100 4a96 96 0 1 1-.01 0Z':`M100 100L${xy(a)}A96 96 0 ${b-a>.5?1:0} 1 ${xy(b)}Z`;a=b;return `<path d="${d}" style="fill:var(--p${i})"><title>${l} ${yen(v)}，${of(v)}</title></path>`}).join('');
  $('pie').setAttribute('aria-label',all.map(x=>`${x[0]} ${of(x[1])}`).join('、'));
  $('piel').innerHTML=all.map(([l,v,i])=>`<li><i style="background:var(--p${i})"></i><span>${l}</span><b>${of(v)}</b></li>`).join('');
 }
@@ -130,7 +132,7 @@ function draw(){
  if(r.drain>.5)W.push(`店的現金每月少 ${yen(r.drain)}，${S.work?`${wan(S.work)}週轉金大約撐 ${Math.floor(S.work*1e4/r.drain)} 個月。`:'而且沒有準備週轉金。'}`);
  if(!r.cap)W.push('三個人都沒出資，分紅和虧損沒辦法照比例算。');
  else if(r.cap<r.need)W.push(`出資總共 ${wan(r.cap/1e4)}，開店需要 ${wan(r.need/1e4)}，還差 ${wan((r.need-r.cap)/1e4)}。`);
- $('warn').hidden=!W.length;$('warnin').innerHTML=W.map(x=>`<p>${esc(x)}</p>`).join('');
+ $('warn').innerHTML=W.length?`<p>${W.map(esc).join('')}</p>`:'<p class="ok">目前沒有要特別注意的。</p>';
  const mx=Math.max(1,...Object.values(r.P).map(p=>Math.abs(p.d)+p.adv));
  $('people').innerHTML=['I','B','C'].map(p=>{const q=r.P[p],seg=[['出資分紅',Math.max(0,q.dc),'div'],['勞務分紅',q.dl,'lab'],['保底預支',q.adv,'cost'],['分攤虧損',Math.max(0,-q.d),'bad']].filter(x=>x[1]>=.5);
   const tx=seg.filter(x=>x[2]!=='bad').map(x=>`${x[0]} ${nf(x[1])}`);if(q.d<-.5)tx.push(`分攤虧損 −${nf(-q.d)}`);
@@ -139,10 +141,11 @@ function draw(){
   return `<div class="p${neg(q.t)}"><div><h3>${n(p)} <span>${pc(q.share)}</span></h3><b>${neg(q.t)?'賠 ':''}${yen(q.t).replace('-','−')}</b></div><div class="bar">${seg.map(x=>`<i title="${x[0]} ${yen(x[1])}" style="width:${x[1]/mx*100}%;background:var(--${x[2]})"></i>`).join('')}</div><small>${tx.join('＋').replace(/＋(分攤)/g,'，$1')||'沒有收入'}</small>${rate?`<small class="ex">${rate}</small>`:''}${back?`<small class="ex">${back}</small>`:''}</div>`}).join('');
  const RT=S.rev?ratio(r,S):[],wk=['I','B','C'].filter(p=>S['h'+p]),work=(S.hI+S.hB+S.hC)*S.hw,mn=v=>String(v).replace('-','−');
  const td=(l,v,p='',w='',c='')=>`<tr class="${c}"><td>${l}</td><td>${mn(nf(v))}</td><td>${p===''?'':mn(p)+'%'}</td><td>${w}</td></tr>`,rg=x=>x.b?`<span${x.bad?' class="bad"':''}>${x.w}</span><small>一般 ${x.a}～${x.b}%</small>`:'';
+ const none=(a,b)=>`<span>—</span><small>一般 ${a}～${b}%</small>`; // 列數和高度固定，拉橫桿時下面才不會跳
  const mid=RT.slice(0,-1),win=RT.at(-1),of=v=>S.rev?+(v/S.rev*100).toFixed(1):'';
- $('rt').innerHTML=td('營業額',S.rev,of(S.rev),'','tot')+(RT.length?mid.map(x=>td(x.l,-x.v,x.p,rg(x))).join(''):RG.map(([l,k])=>td(l,-k.reduce((a,j)=>a+r.cost[j],0))).join(''))
-  +td(r.net<0?'每月虧損':'淨利',r.net,win?win.p:'',win?rg(win):'','on'+neg(r.net))
-  +(r.net>0?td('留預備金',-r.res,of(r.res))+td('可分紅',r.pool,of(r.pool),'','on'):'');
+ $('rt').innerHTML=td('營業額',S.rev,of(S.rev),'','tot')+(RT.length?mid.map(x=>td(x.l,-x.v,x.p,rg(x))).join(''):RG.map(([l,k,a,b])=>td(l,-k.reduce((x,j)=>x+r.cost[j],0),'',none(a,b))).join('')+td('稅',0))
+  +td(r.net<0?'每月虧損':'淨利',r.net,win?win.p:'',win?rg(win):none(10,20),'on'+neg(r.net))
+  +td('留預備金',-r.res,of(r.res))+td('可分紅',Math.max(0,r.pool),of(Math.max(0,r.pool)),'','on');
  $('rtn').innerHTML=(Number.isFinite(r.even)?`每月營業額要做到 <b>${yen(r.even)}</b> 才不會虧`:'進貨、損耗和稅已經超過營業額，賣越多虧越多')+(S.rent?`，做到 <b>${yen(S.rent/.15)}</b> 店租才會在 15% 以內。`:'。')+(work&&S.rev?`<br>${wk.map(n).join('、')}顧店沒有算薪水。照時薪 ${nf(S.hw)} 元算，每月一共 ${yen(work)}，淨利會${r.net-work<0?'變成虧':'剩'} <b>${yen(Math.abs(r.net-work))}</b>。`:'');
  const dy=div(S.rev,S.od),hy=div(dy,S.oh);h('tk',S.rev?`每天要做 ${yen(dy)}，每小時 ${yen(hy)}，大約 ${+div(hy,S.tk).toFixed(1)} 位客人`:'');
  $('tiers').innerHTML=r.tier.filter(x=>x.b>x.a).map(x=>`<tr class="${S.rev>x.a&&S.rev<=x.b?'on':''}"><td>${x.b===Infinity?`超過 ${wan(x.a/1e4)}`:x.a?`${+(x.a/1e4).toFixed(1)}～${wan(x.b/1e4)}`:`${wan(x.b/1e4)}以下`}</td><td>${nf(x.v)}</td><td>${nf(x.lab)}（${x.p}%）</td><td>${nf(x.v-x.lab)}</td></tr>`).join('');
@@ -182,8 +185,10 @@ const shared=$('save')&&(()=>{
 })();
 function set(o,t=''){if(!t||t!==tag){H.push({...S});if(H.length>60)H.shift()}tag=t;S=clean({...S,...o});save();draw()}
 function save(){shared?.mark();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}window.claude?.hot?.snapshot?.(()=>({S,H}))}
+// 拉橫桿時，上面的內容變高變矮也讓橫桿留在手指底下
+const still=(e,f)=>{const y=e.getBoundingClientRect().top;f();const d=e.getBoundingClientRect().top-y;if(Math.abs(d)>=1)scrollBy({top:d,behavior:'instant'})};
 for(const f of F){const id=f[0];
- $(id).addEventListener('input',e=>set({[id]:+e.target.value},id));$(id).addEventListener('change',()=>tag='');
+ $(id).addEventListener('input',e=>still(e.target,()=>set({[id]:+e.target.value},id)));$(id).addEventListener('change',()=>tag='');
  $(id+'-n').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>=0&&v<1e9)set({[id]:/^(cogs|waste|tax|res|p[0-3f])$/.test(id)?Math.min(v,100):id==='oh'?Math.min(v,24):id==='od'?Math.min(v,31):v},id)});
  $(id+'-n').addEventListener('blur',()=>{tag='';setTimeout(draw)});}
 for(const k of 'BCI'){$('nm'+k).addEventListener('input',e=>set({[k]:e.target.value.trim()||D[k]},'nm'+k));$('nm'+k).addEventListener('blur',()=>{tag='';setTimeout(draw)})}
