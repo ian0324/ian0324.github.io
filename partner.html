@@ -48,8 +48,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 #rp-sheet{width:min(1000px,100vw);max-width:100vw;max-height:100dvh;margin:auto;padding:16px max(16px,env(safe-area-inset-left)) 24px;border:0;border-radius:6px;background:var(--bg);color:var(--ink);overscroll-behavior:contain}#rp-sheet::backdrop{background:#000a}
 #rp-sheet form{display:grid;gap:12px}#rp-sheet .row{margin:0}#rp-sheet h2{flex:1;font-size:23px}#rp-sheet label{font-weight:500}#rp-sheet p{font-size:15px;color:var(--mut)}#rp-sheet #rp-msg{color:var(--ink);min-height:1.5em}#rp-sheet #rp-msg.bad{color:var(--bad)}
 #rp-pad{max-width:100%;max-height:62vh;justify-self:center;border:1px solid var(--line);cursor:crosshair;touch-action:none}
-#rp-sheet textarea{font:inherit;color:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
-#rp-sheet p b{color:var(--ink)}#rp-sheet #rp-msg.ok{font-weight:700;padding:10px 12px;background:var(--mist);border-radius:4px}#rp-copy{background:#b3261e;border-color:#b3261e;color:#fff;font-weight:700}
+#rp-sheet textarea,#rp-who{font:inherit;color:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+#rp-sheet #rp-msg.ok{font-weight:700;padding:10px 12px;background:var(--mist);border-radius:4px}#rp-send{background:#b3261e;border-color:#b3261e;color:#fff;font-weight:700;min-height:52px}#rp-sheet button:disabled{opacity:.5}
 .names{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.names label{font-size:14px;color:var(--mut)}.names input{width:100%;height:44px;font-size:16px;color:var(--ink);border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:0 10px}
 footer{background:var(--mist);padding-block:36px 48px}footer ul{padding-left:1.2em;margin:12px 0 0;max-width:46em}footer li{margin-bottom:8px}a{color:inherit}
 @media(min-width:1500px){main{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:56px}#detail{columns:2;column-gap:48px}#detail>*{break-inside:avoid}#detail>#who{column-span:all;margin-bottom:40px}#detail>section+section{margin-top:0;margin-bottom:40px}}
@@ -59,7 +59,7 @@ footer{background:var(--mist);padding-block:36px 48px}footer ul{padding-left:1.2
 body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;height:30px;background:radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 12.5% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 16.7% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 20% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 25% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 33.3% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 40% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 3.4px,#0000 4px) 50% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 60% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 66.7% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 75% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 80% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 83.3% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 87.5% 2px/8px 8px no-repeat,repeating-linear-gradient(#e2bd7e 0 1px,#0000 1px 3px) 0 11px/100% 19px no-repeat,linear-gradient(#5b2219,#35130e)}
 </style></head><body>
 <header class="w"><h1>微光造物所 分潤試算</h1>
-<p>拉下面的滑桿，結果馬上跟著變。不領薪水，只分淨利；出力的人先分一塊，剩下照出資分。預設數字都是假設，請換成你們談好的數字。改完按「儲存」，其他人打開就會看到同一組數字。</p>
+<p>拉下面的滑桿，結果馬上跟著變。不領薪水，只分淨利；出力的人先分一塊，剩下照出資分。預設數字都是假設，請換成你們談好的數字。改完按「儲存」，其他人打開就會看到同一組數字。按「送出回報」時，截圖會傳給 ian。</p>
 <div class="row"><a class="jump" href="#detail">看完整明細</a></div></header>
 <div class="band"><div class="w" id="top"></div></div>
 <div id="warn" role="status" hidden><div class="w" id="warnin"></div></div>
@@ -97,8 +97,10 @@ body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;hei
 <div class="row"><h2 id="rp-t">在圖上圈出要改的地方</h2><button type="button" id="rp-close">關閉</button></div>
 <canvas id="rp-pad" aria-label="目前畫面的截圖，用手指或滑鼠畫紅圈"></canvas>
 <div class="row"><button type="button" id="rp-undo">復原一筆</button><button type="button" id="rp-clear">全部擦掉</button></div>
-<label for="rp-note">哪裡要改（會寫在圖片下面）</label><textarea id="rp-note" rows="3" maxlength="500" placeholder="例如：這個數字看不懂，想多一個說明"></textarea>
-<p><b>這裡不會自動送出。</b>複製後貼到聊天室，對方才看得到。圖裡會有畫面上的數字和名字。</p>
-<div class="row"><button type="button" id="rp-copy">複製圖片，去貼上</button><button type="button" id="rp-share" hidden>分享到 LINE 等</button><button type="button" id="rp-save">存成圖片</button></div>
+<label for="rp-note">哪裡要改</label><textarea id="rp-note" rows="3" maxlength="500" placeholder="例如：這個數字看不懂，想多一個說明"></textarea>
+<label for="rp-who">你是誰（可以不填）</label><input id="rp-who" type="text" maxlength="20" autocomplete="off">
+<p>截圖會包含畫面上的數字和名字，按「送出回報」後會傳給 ian。</p>
+<button id="rp-send">送出回報</button>
+<div class="row"><button type="button" id="rp-share" hidden>分享到 LINE 等</button><button type="button" id="rp-copy">複製圖片</button><button type="button" id="rp-save">存成圖片</button></div>
 <p id="rp-msg" role="status"></p></form></dialog>
 <script type="module" src="partner.js"></script></body></html>
