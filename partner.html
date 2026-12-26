@@ -44,8 +44,6 @@ input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;ba
 input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--div) var(--v),var(--line) var(--v))}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--ink);border:4px solid var(--bg);box-shadow:0 0 0 1px var(--ink)}
 input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--ink);border:4px solid var(--bg);box-shadow:0 0 0 1px var(--ink)}
-.wh{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px}.wh label{font-weight:400;flex:none}.wh select{flex:1;height:44px;font-size:16px;border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:0 8px}#adv0{margin:36px 0 16px}#adv0 p{color:var(--mut);font-size:14px;margin-top:6px}#adv0 .row{margin-top:10px}
-#sgb td:first-child{white-space:nowrap}#sgb td,#sgh th{padding-inline:4px}
 #rp{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));z-index:6;background:#b3261e;border-color:#b3261e;color:#fff;font-weight:700;min-height:48px;padding-inline:20px}footer{padding-bottom:96px!important}
 #rp-sheet{width:min(1000px,100vw);max-width:100vw;max-height:100dvh;margin:auto;padding:16px max(16px,env(safe-area-inset-left)) 24px;border:0;border-radius:6px;background:var(--bg);color:var(--ink);overscroll-behavior:contain}#rp-sheet::backdrop{background:#000a}
 #rp-sheet form{display:grid;gap:12px}#rp-sheet .row{margin:0}#rp-sheet h2{flex:1;font-size:23px}#rp-sheet label{font-weight:500}#rp-sheet p{font-size:15px;color:var(--mut)}#rp-sheet #rp-msg{color:var(--ink);min-height:1.5em}#rp-sheet #rp-msg.bad{color:var(--bad)}
@@ -72,8 +70,6 @@ body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;hei
 <div id="detail">
 <section id="who"><div class="wt"><h2>每人每月拿多少</h2><div class="key"><span><i style="background:var(--div)"></i>出資分紅</span><span><i style="background:var(--lab)"></i>勞務分紅</span></div><button type="button" id="more" aria-expanded="false">時薪和回本</button></div><div id="people"></div></section>
 <section><h2>店的錢怎麼流</h2><p>從營業額扣到可以分的錢。結果是跟一般咖啡廳的大概範圍比，只供參考。</p><table id="mt"><thead><tr><th>項目</th><th>金額</th><th>占比</th><th>結果</th></tr></thead><tbody id="rt"></tbody></table><p id="rtn" style="margin-top:12px"></p></section>
-<section id="stage" hidden><h2>三個階段各分多少</h2><p>先存預備金，再回本，最後拿去擴大（每月，元）。</p><table><thead><tr id="sgh"></tr></thead><tbody id="sgb"></tbody></table><p id="sgn" style="margin-top:12px"></p></section>
-<section id="fix" hidden><h2>出資找補</h2><div id="fixb" style="margin-top:10px"></div><p id="fixn" style="margin-top:12px"></p></section>
 <section id="lab"><h2>出力怎麼分</h2><p id="shn"></p>
 <div class="row" role="group" aria-label="出力怎麼算" style="margin-top:10px"><button type="button" id="pts1">照積點</button><button type="button" id="pts0">照天數</button></div>
 <table><thead><tr><th>這個月</th><th id="hnI"></th><th id="hnB"></th><th id="hnC"></th></tr></thead><tbody>
@@ -100,7 +96,6 @@ body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;hei
 <li>選「分三級」時是分段算：每多做一段營業額，那一段多賺的分紅才用那一級的勞務股，不會一過線就全部重算。</li>
 <li>顧店的人沒有固定收入，生意差的月份可能一毛都沒有。保底預支是先借，不是多領：分紅夠的時候總額不變，不夠時店先墊，之後扣回。</li>
 <li>虧錢時不分紅，這裡假設虧損照出資比例分攤。民法第 677 條：以勞務出資的合夥人，除非契約另外寫，不分擔損失。但對外欠債時，依第 681 條，店的財產不夠還，合夥人要負連帶責任。</li>
-<li>進階規則的順序：淨利先留稅，剩下的留預備金或再投資，再分給三個人，最後加減代墊、飲料帳和獎金。打開三個階段後，會改用階段的比例，不會跟原本的預備金重複扣。代墊要先算進成本，飲料帳要先算進營業額，獎金會自動算成店的成本。</li>
 <li>開公司的話，分紅要照出資比例，也不能每月發。出力的那一份能不能當成公司的費用，要問會計師。</li>
 <li>稅只用營業額的百分比粗抓，實際看店怎麼登記、開不開發票。押金退租會拿回來，但回本月數保守算，仍把它算進去。簽約前請找記帳士確認。</li>
 </ul></details></footer>
