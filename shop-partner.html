@@ -4,7 +4,7 @@
 <title>開店合夥分潤試算</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbf9f4,#1c1816);--ink:light-dark(#251f1c,#eee7dc);--mut:light-dark(#645c56,#b3a99d);--line:light-dark(#d3ccc1,#443c37);--mist:light-dark(#e9e5dd,#2a2521);--band:#5d5767;--bandink:#fff;--focus:light-dark(#2f6fc0,#8fb8ee);--div:light-dark(#55803a,#6f9a4e);--lab:light-dark(#6a5a9c,#8f7fc4);--cost:light-dark(#a59c90,#6d645c);--bad:light-dark(#a01818,#ff9f90);--kai:"LXGW WenKai TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",serif}
+:root{color-scheme:light dark;--bg:light-dark(#fbf9f4,#1c1816);--ink:light-dark(#251f1c,#eee7dc);--mut:light-dark(#645c56,#b3a99d);--line:light-dark(#d3ccc1,#443c37);--mist:light-dark(#e9e5dd,#2a2521);--band:#5d5767;--bandink:#fff;--focus:light-dark(#2f6fc0,#8fb8ee);--div:light-dark(#55803a,#6f9a4e);--lab:light-dark(#6a5a9c,#8f7fc4);--cost:light-dark(#a59c90,#6d645c);--bad:light-dark(#a01818,#ff9f90);--p1:light-dark(#257de0,#338ced);--p2:light-dark(#f47230,#e76624);--p3:light-dark(#00b894,#00a888);--p4:light-dark(#f2a600,#d28e05);--p5:light-dark(#ee7fac,#e24d8b);--p6:light-dark(#008a17,#0aac23);--kai:"LXGW WenKai TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
@@ -58,6 +58,7 @@ footer{background:var(--mist);padding-block:36px 48px}footer ul{padding-left:1.2
 @media(max-width:520px){.band .w{grid-template-columns:repeat(6,1fr);gap:4px 10px}.band .big{grid-column:span 2}.band .net{grid-column:span 3;display:flex;gap:8px;align-items:baseline}.band .net b{font-size:15px}.band .big b{font-size:clamp(15px,5vw,20px)}.band span{font-size:13px}.band .net span{white-space:nowrap}.f{grid-template-columns:7em 1fr 5.4em;gap:8px;font-size:14px}.names{grid-template-columns:1fr 1fr}table{font-size:14px}td,th{padding-inline:3px}}
 body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;height:30px;background:radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 12.5% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 16.7% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 20% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 25% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 33.3% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 40% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 3.4px,#0000 4px) 50% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 60% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 66.7% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 75% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 80% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 83.3% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 87.5% 2px/8px 8px no-repeat,repeating-linear-gradient(#e2bd7e 0 1px,#0000 1px 3px) 0 11px/100% 19px no-repeat,linear-gradient(#5b2219,#35130e)}
 #mt td{padding-block:6px}#mt td small{display:block;font-size:13px;line-height:1.3;color:var(--mut);font-weight:400}#mt .tot{font-weight:700}#mt .bad{color:var(--bad);font-weight:700}
+.p.neg b,#mt .neg td{color:var(--bad)}.band .neg{color:#ffc2b8}#pieb{margin-top:24px}.pie{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:12px}.pie svg{flex:none;width:200px;height:200px}.pie path{stroke:var(--bg);stroke-width:2;stroke-linejoin:round}.pie path:hover{opacity:.8}.pie ul{flex:1 1 200px;list-style:none;margin:0;padding:0;font-size:15px}.pie li{display:flex;align-items:center;gap:8px;padding-block:4px}.pie li i{flex:none;width:12px;height:12px;border-radius:3px}.pie li b{margin-left:auto}
 .job{display:grid;grid-template-columns:minmax(0,1fr) auto auto 44px;gap:8px;align-items:center;margin-top:8px;font-size:14px}.job span{white-space:nowrap}#lab input,.job select{height:44px;font-size:16px;color:var(--ink);border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:0 8px}#lab input[type=number]{width:4.4em;text-align:right;appearance:textfield;-moz-appearance:textfield}.job>input{width:100%}.job select{max-width:7em}.job button{padding:0;font-size:20px;border:0}#lab p b{color:var(--ink)}
 </style></head><body>
 <header class="w"><h1>開店合夥分潤試算</h1>
@@ -68,11 +69,11 @@ body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;hei
 <main class="w">
 <div id="detail">
 <section id="who"><div class="wt"><h2>每人每月拿多少</h2><div class="key"><span><i style="background:var(--div)"></i>出資分紅</span><span><i style="background:var(--lab)"></i>勞務分紅</span></div><button type="button" id="more" aria-expanded="false">時薪和回本</button></div><div id="people"></div></section>
-<section><h2>店的錢怎麼流</h2><p>從營業額扣到可以分的錢。結果是跟一般咖啡廳的大概範圍比，只供參考。</p><table id="mt"><thead><tr><th>項目</th><th>金額</th><th>占比</th><th>結果</th></tr></thead><tbody id="rt"></tbody></table><p id="rtn" style="margin-top:12px"></p></section>
+<section><h2>店的錢怎麼流</h2><p>從營業額扣到可以分的錢。結果是跟一般咖啡廳的大概範圍比，只供參考。</p><table id="mt"><thead><tr><th>項目</th><th>金額</th><th>占比</th><th>結果</th></tr></thead><tbody id="rt"></tbody></table><p id="rtn" style="margin-top:12px"></p><div id="pieb"><h3 id="pieh"></h3><div class="pie"><svg id="pie" viewBox="0 0 200 200" role="img"></svg><ul id="piel"></ul></div></div></section>
 <section id="lab"><h2>出力怎麼分</h2><p id="shn"></p>
-<div class="row" role="group" aria-label="出力怎麼算" style="margin-top:10px"><button type="button" id="pts1">照積點</button><button type="button" id="pts0">照天數</button></div>
+<div class="row" role="group" aria-label="出力怎麼算" style="margin-top:10px"><button type="button" id="pts1">照積點</button><button type="button" id="pts0">只算顧店時數</button></div>
 <table><thead><tr><th>這個月</th><th id="hnI"></th><th id="hnB"></th><th id="hnC"></th></tr></thead><tbody>
-<tr><td>顧店時數</td><td><input type="number" inputmode="decimal" id="hrI" min="0" aria-label="顧店時數"></td><td><input type="number" inputmode="decimal" id="hrB" min="0" aria-label="顧店時數"></td><td>—</td></tr>
+<tr><td>顧店時數</td><td><input type="number" inputmode="decimal" id="hrI" min="0" aria-label="顧店時數"></td><td><input type="number" inputmode="decimal" id="hrB" min="0" aria-label="顧店時數"></td><td><input type="number" inputmode="decimal" id="hrC" min="0" aria-label="顧店時數"></td></tr>
 <tr class="pto"><td>其他業務的點數</td><td id="jpI"></td><td id="jpB"></td><td id="jpC"></td></tr>
 <tr class="pto"><td>總點數</td><td id="tpI"></td><td id="tpB"></td><td id="tpC"></td></tr>
 <tr><td>占出力的</td><td id="spI"></td><td id="spB"></td><td id="spC"></td></tr>
@@ -80,7 +81,6 @@ body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;hei
 </tbody></table><p id="shw"></p>
 <div class="pto"><h3 style="margin-top:18px">其他業務</h3><p>大約花幾小時就給幾點，跟顧店 1 小時 1 點一樣。預設點數是估的，請照實際改。</p><div id="jobs"></div><button type="button" id="addj" style="margin-top:10px">＋ 新增業務</button></div></section>
 <section><h2>三個級距怎麼分</h2><p>每一段多賺的分紅，出力的人先分一塊，剩下照出資分（元）。</p><table><thead><tr><th>營業額</th><th>這段分紅</th><th>出力分</th><th>出資分</th></tr></thead><tbody id="tiers"></tbody></table></section>
-<section><h2>生意好壞差多少</h2><p>不同營業額下每人每月拿到的錢（元）。</p><table><thead><tr id="cmph"></tr></thead><tbody id="cmp"></tbody></table></section>
 <div class="row"><button id="copy">複製結果文字</button><span id="msg" role="status"></span></div>
 </div>
 <div>
@@ -109,5 +109,5 @@ body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;hei
 <button id="rp-send">送出回報</button>
 <div class="row"><button type="button" id="rp-share" hidden>分享到 LINE 等</button><button type="button" id="rp-copy">複製圖片</button><button type="button" id="rp-save">存成圖片</button></div>
 <p id="rp-msg" role="status"></p></form></dialog>
-<script type="module" src="shop-partner.js?v=c785b296"></script>
+<script type="module" src="shop-partner.js?v=cb7e59c4"></script>
 <script type="module" src="shop-report.js?v=8bbdc946"></script></body></html>
