@@ -20,12 +20,12 @@
   nav a{color:var(--sub);text-decoration:none;margin-left:20px;font-size:.95rem}
   nav a:hover{color:var(--accent)}
   header{padding:72px 0 64px;border-bottom:1px solid var(--line)}
-  h1{font-size:clamp(2.2rem,7vw,3.6rem);line-height:1.25;margin-bottom:16px}
+  h1{font-size:clamp(2rem,5.2vw,3.2rem);line-height:1.3;margin-bottom:16px;white-space:pre-line}
   header p{font-size:1.15rem;color:var(--sub);max-width:32em}
   .hero{display:flex;align-items:center;gap:32px}
   .hero>div{flex:1;min-width:0}
   .me{width:min(260px,32%);height:auto;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
-  @media (max-width:640px){.hero{flex-direction:column-reverse;align-items:flex-start;gap:16px}.me{width:160px}}
+  @media (max-width:640px){.hero{flex-direction:column-reverse;align-items:flex-start;gap:16px}.me{width:160px}h1{font-size:min(8vw,3rem)}}
   .btn{display:inline-block;margin-top:28px;padding:10px 24px;border-radius:6px;
     background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:700}
   section{padding:56px 0;border-bottom:1px solid var(--line)}
@@ -66,8 +66,9 @@
 // 要改內容只改這一段；留空的區塊不會顯示
 const me = {
   name: "Ian",
-  tagline: "以前在台鐵工作，現在是住在台東的 Ian。喜歡動腦也喜歡動手：打德州撲克、做木工、用 AI 做小工具解決生活中的麻煩。這裡放我做過的東西，歡迎直接試用、免費下載。",
-  about: "撲克方面用手牌紀錄複盤，找出可以改進的打法；平常也做木工。遇到重複的工作，我喜歡做小工具解決。",
+  slogan: "AI 幫我做事，\n我用命去體驗人生。",
+  tagline: "我是 Ian，以前在台鐵工作，現在住在台東。這裡放我和 AI 一起做出來的東西，歡迎直接試用、免費下載。",
+  about: "AI 會做的就交給 AI：畫 3D 圖、寫程式、整理手牌紀錄。它做不到的我自己來：把木頭鋸成成品、坐上牌桌、跟朋友談合夥開店。過程中卡關、失敗，都會老實記錄。",
   works: [
     { title: "撲克學習", desc: "手牌複盤與策略筆記　點我看新手總綱 →", link: "poker.html", img: "poker-cover.jpg" },
     { title: "木工", desc: "從圖紙到 3D 模擬再到成品　點我看一步一步 →", link: "wood.html", img: "wood-cover.jpg" },
@@ -93,7 +94,7 @@ const add = (parent, tag, text) => {
 
 document.title = me.name + "｜個人介紹";
 $("brand").textContent = me.name;
-$("hello").textContent = "你好，我是 " + me.name;
+$("hello").textContent = me.slogan;
 $("tagline").textContent = me.tagline;
 $("aboutText").textContent = me.about;
 me.works.forEach(w => {
