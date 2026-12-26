@@ -109,7 +109,10 @@ $('ctl').firstElementChild.after($('quick'));
 // 其他業務的清單先做好 9 列，沒用到的藏起來
 $('jobs').innerHTML=N.map(i=>`<div class="job" id="j${i}"><input id="n${i}" maxlength="8" aria-label="業務名稱" placeholder="業務名稱"><span><input type="number" inputmode="decimal" id="q${i}" min="0" max="999" aria-label="大約幾小時"> 小時</span><select id="w${i}" aria-label="誰負責">${WHO.map((_,k)=>`<option value="${k}"></option>`).join('')}</select><button type="button" id="x${i}" aria-label="刪除這一項">×</button></div>`).join('');
 // 窄螢幕：每人拿多少緊跟在營業額下面，不用滑到最底
-const nar=matchMedia('(max-width:860px)'),place=()=>{if(nar.matches){$('quick').after($('who'));$('copy').parentNode.before($('fc'))}else{$('detail').prepend($('who'));$('names').closest('details').after($('fc'))}};nar.addEventListener('change',place);place();
+const nar=matchMedia('(max-width:860px)'),wide=matchMedia('(min-width:1500px)'),place=()=>{const cp=$('copy').parentNode,nm=$('names').closest('details');
+ // 寬螢幕三欄：流程圖在中間、出力怎麼分在右欄；兩欄時反過來，左欄才不會太長
+ if(nar.matches)$('quick').after($('who'));else $('detail').prepend($('who'));
+ if(wide.matches){cp.before($('fc'));nm.after($('lab'))}else{cp.before($('lab'));nar.matches?cp.before($('fc')):nm.after($('fc'))}};nar.addEventListener('change',place);wide.addEventListener('change',place);place();
 $('res').closest('.g').insertAdjacentHTML('beforebegin','<div class="row" role="group" aria-label="預備金怎麼留" style="margin-top:10px"><button type="button" id="rx0">照淨利的比例</button><button type="button" id="rx1">固定金額</button></div>');
 // 每月成本放在「店的錢怎麼流」裡，圓餅圖上面
 $('pieb').before($('rent').closest('details'));
@@ -257,7 +260,7 @@ const say=(t,bad)=>{$('rp-msg').textContent=t;$('rp-msg').className=bad==='ok'?'
 async function capture(){
  const W=document.documentElement.clientWidth,H=innerHeight,b=document.body.cloneNode(true);
  const from=document.body.querySelectorAll('input,select'),to=b.querySelectorAll('input,select');
- from.forEach((e,i)=>{if(e.tagName==='SELECT')[...to[i].options].forEach((o,j)=>o.toggleAttribute('selected',j===e.selectedIndex));else to[i].setAttribute('value',e.value)});
+ from.forEach((e,i)=>{if(e.tagName==='SELECT')[...to[i].options].forEach((o,j)=>o.toggleAttribute('selected',j===e.selectedIndex));else{to[i].setAttribute('value',e.value);if(e.type==='checkbox')to[i].toggleAttribute('checked',e.checked)}});
  b.querySelectorAll('script,#rp-sheet,#rp').forEach(e=>e.remove());
  // 置頂的那一條在圖裡不會自己黏住，照現在的位置推下來
  const band=document.querySelector('.band'),main=$('warn').hidden?document.querySelector('main'):$('warn');
