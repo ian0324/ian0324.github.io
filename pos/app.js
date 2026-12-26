@@ -10,8 +10,8 @@ const LS={get(k,d){try{return JSON.parse(localStorage.getItem(PRE+k))??d}catch{r
 const WAY={cash:'現金',line:'LINE Pay',card:'刷卡',other:'其他'};
 // 沒填時用的預估值，跟合夥分潤試算網頁的假設一樣
 const COST=[['cogs','進貨（含損耗）',r=>r*.385],['rent','店租',()=>20000],['util','水電瓦斯網路',()=>12000],['misc','雜支',()=>20000],['help','小幫手',()=>14213],['tax','稅',r=>r*.03]];
-const RULE={lab:70,res:15,n1:'ian',c1:35,d1:5,n2:'B',c2:35,d2:5,n3:'C',c3:35,d3:0};
-const RL=[['lab','出力先分（%）'],['res','預備金（%）'],...[1,2,3].flatMap(i=>[['n'+i,`第 ${i} 人名字`],['c'+i,'出資（萬）'],['d'+i,'每週顧店天數']])];
+const RULE={lab:70,pv:205,res:15,n1:'ian',c1:35,h1:173,n2:'B',c2:35,h2:173,n3:'C',c3:35,h3:0};
+const RL=[['pv','出力每小時（元）'],['lab','出力最多拿（%）'],['res','預備金（%）'],...[1,2,3].flatMap(i=>[['n'+i,`第 ${i} 人名字`],['c'+i,'出資（萬）'],['h'+i,'平常每月顧店時數']])];
 let me=LS.get('me',null),menu=LS.get('menu',[]),menuOk=false,cart=LS.get('cart',{lines:[],way:'cash',kind:'內用'}),got='',disc='',note='',last=null,voiding='',day=ymd(),mon=day.slice(0,7),seenDay=day;
 let box=LS.get('box',[]),srv={},since={},docs={},stale='',lost=null,authed=false,photos={},webs=[],webset={};
 // 放在別的網站時（window.POS_API 有值），連回後台的 API，用 token 登入
@@ -65,8 +65,9 @@ function setMenu(l){menu=l.map(m=>({...m,off:!!m.off}));menuOk=true;
 let turn=0;
 async function pull(){if(!authed)return;const id=++turn,v=view();
  try{const days=new Set([ymd()]);if(v==='today')days.add(day);
-  for(const d of days){const r=await call(`sync?day=${d}&since=${since[d]||0}`);since[d]=r.now;r.orders.forEach(keepSrv);if(!pending('menu').length||id===turn)setMenu(r.menu);if(!pending('closing').length)docs['closings/'+d]=r.closing;if(!pending('photo').length)photos=r.photos||{};webs=r.web||[];webset=r.webset||{};ring()}
-  if(v==='report'&&boss()){const m=mon,r=await call('month?m='+m);r.orders.forEach(keepSrv);if(!pending('costs').length)docs['months/'+m]=r.costs;if(!pending('split').length)docs.split=r.split}
+  for(const d of days){const r=await call(`sync?day=${d}&since=${since[d]||0}`);since[d]=r.now;r.orders.forEach(keepSrv);if(!pending('menu').length||id===turn)setMenu(r.menu);if(!pending('closing').length)docs['closings/'+d]=r.closing;if(!pending('photo').length)photos=r.photos||{};webs=r.web||[];webset=r.webset||{};todoN(r.todo);ring()}
+  if(v==='report'&&boss()){const m=mon,r=await call('month?m='+m);r.orders.forEach(keepSrv);if(!pending('costs').length)docs['months/'+m]=r.costs;docs['book/'+m]=r.book;docs['settle/'+m]=r.settle;if(!pending('split').length)docs.split=r.split;docs['hours/'+m]=r.hours}
+  if(v==='book'&&boss())await (await books()).load();
   if(!box.length)stale='';say();draw();if(box.length)flush()}
  catch(e){if(temp(e)&&e.status!==401){stale='網路不穩，畫面可能不是最新的。';say()}else if(e.status!==401){lost=e.message;say();setTimeout(()=>{lost=null;say()},8000)}}}
 
@@ -125,6 +126,10 @@ $('wlist').onclick=async e=>{const b=e.target.closest('[data-w]');if(!b)return;c
 $('wsw').onclick=async()=>{const on=webset.on?0:1;try{await call('webset',{on});webset={...webset,on};draw()}catch(x){wtell(x.status?x.message:'連不上網路，沒有改成功')}};
 $('wf').onsubmit=e=>{e.preventDefault();act(()=>call('webset',{tables:num($('wf1').value)}),'桌數已儲存')};
 
+/* ---- 帳務（只有後台有，用到才載入） ---- */
+let bk;const todoN=n=>{const e=$('bn');if(e){e.hidden=!n;e.textContent=n||''}};
+const books=()=>bk??=import('./book.js').then(m=>m.default({$,H,esc,nf,num,ymd,hm,call,COST,shrink,me:()=>me,month:()=>mon,setMonth:m=>{mon=m},refresh:todoN})).catch(e=>{bk=null;throw e});
+
 /* ---- 今日與報表 ---- */
 const rows=(l,mx)=>l.map(([k,v,t])=>`<div class="b"><span>${k}</span><i style="width:${v/(mx||1)*100}%"></i><em>${t}</em></div>`).join('')||'<p class="mut">還沒有資料。</p>';
 const pays=l=>{const r=Object.keys(WAY).map(k=>[WAY[k],tot(l.filter(o=>o.way===k))]).filter(x=>x[1]);return rows(r.map(([k,v])=>[k,v,nf(v)]),Math.max(...r.map(x=>x[1]),1))};
@@ -133,18 +138,19 @@ function drawDay(){const l=orders(day.slice(0,7)).filter(o=>o.day===day),[,m,d]=
  $('dbig').innerHTML=bigs(l);$('dpay').innerHTML=pays(live(l));
  H('olist',l.map(o=>`<div class="o ${o.void?'x':''}"><b class="t">${no(o)}</b><div><span class="t">${o.items.map(i=>esc(i.n)+(i.q>1?' ×'+i.q:'')).join('、')}</span><small>${o.no&&o.upd-o.t>2000&&!o.void?`原本叫 暫 ${esc(o.tmp)}　`:''}${hm(o.t)}　${esc(o.kind)}　${esc(WAY[o.way]||'其他')}${o.disc?`　折 ${nf(o.disc)}`:''}${o.note?'　'+esc(o.note):''}${o.void?`　已作廢：${esc(o.void)}${o.vby?`（${esc(o.vby)}）`:''}`:''}${o.by?`　${esc(o.by)}`:''}</small></div><div><b class="t">${nf(o.total)}</b></div><div class="row">${voiding===o.id?`<span class="mut">作廢原因</span>${['打錯單','客人取消','退錢'].map(r=>`<button data-why="${r}" data-id="${esc(o.id)}">${r}</button>`).join('')}<button data-void="">不作廢</button>`:o.void?`<button data-back="${esc(o.id)}">恢復</button>`:`<button data-void="${esc(o.id)}">作廢</button>`}</div></div>`).join('')||'<div class="empty">這天還沒有訂單。</div>');
  const c=docs['closings/'+day]||{};for(const [i,k] of [['cfloat','float'],['ccount','count']])if(document.activeElement!==$(i))$(i).value=c[k]??'';
- const exp=(c.float||0)+tot(live(l).filter(o=>o.way==='cash'));$('cexp').textContent=nf(exp)+' 元';$('cdiff').textContent=c.count==null?'還沒點':c.count===exp?'剛好':(c.count>exp?'多 ':'少 ')+nf(Math.abs(c.count-exp))+' 元'}
+ const exp=(c.float||0)+tot(live(l).filter(o=>o.way==='cash'))-(c.out||0);$('cout').textContent='−'+nf(c.out||0)+' 元';$('coutl').hidden=$('cout').hidden=!c.out;$('cexp').textContent=nf(exp)+' 元';$('cdiff').textContent=c.count==null?'還沒點':c.count===exp?'剛好':(c.count>exp?'多 ':'少 ')+nf(Math.abs(c.count-exp))+' 元'}
 function drawMon(){const a=orders(mon),l=live(a),[y,m]=mon.split('-');$('mt').textContent=`${y} 年 ${+m} 月`;if(document.activeElement!==$('mon'))$('mon').value=mon;
  const by={},it={};for(const o of l){(by[o.day]??=[]).push(o);for(const i of o.items){const x=it[i.n]??={q:0,s:0};x.q+=i.q;x.s+=i.q*i.p}}
  const ds=Object.keys(by).sort(),mx=Math.max(1,...ds.map(d=>tot(by[d]))),top=Object.entries(it).sort((p,q)=>q[1].q-p[1].q).slice(0,10),rev=tot(l);
  $('mbig').innerHTML=bigs(a,['平均每天',nf(ds.length?rev/ds.length:0)+' 元']);
  $('mdays').innerHTML=rows(ds.map(d=>[`<button data-day="${esc(d)}">${+d.slice(8)} 日　${by[d].length} 筆</button>`,tot(by[d]),nf(tot(by[d]))]),mx);
  $('mtop').innerHTML=rows(top.map(([n,x])=>[esc(n),x.q,x.q+' 份']),top[0]?.[1].q);$('mpay').innerHTML=pays(l);
- const c=docs['months/'+mon]||{},s={...RULE,...docs.split};let cost=0;
- for(const [k,,f] of COST){const e=$('c-'+k);if(document.activeElement!==e)e.value=c[k]??'';e.placeholder=nf(f(rev));cost+=c[k]??f(rev)}
+ const bc=docs['book/'+mon]||{},c={...docs['months/'+mon],...bc},st=docs['settle/'+mon],s={...RULE,...docs.split},hh=docs['hours/'+mon]||{};let cost=0;
+ for(const [k,,f] of COST){const e=$('c-'+k);if(document.activeElement!==e)e.value=c[k]??'';e.placeholder=nf(f(rev));e.disabled=k in bc||!!st?.st;e.title=k in bc?'帳務裡核可的合計':'';cost+=c[k]??f(rev)}
  for(const [k] of RL)if(document.activeElement!==$('r-'+k))$('r-'+k).value=s[k];
- const net=rev-cost,pool=net>0?net*(1-Math.min(100,s.res)/100):net,cap=s.c1+s.c2+s.c3,dd=s.d1+s.d2+s.d3,L=pool>0&&dd?Math.min(100,s.lab)/100:0;
- $('split').innerHTML=l.length?`<div class="pp"><span>淨利（營業額扣掉成本）</span><b>${nf(net)}</b></div>`+[1,2,3].map(i=>{const v=pool*((cap?s['c'+i]/cap:0)*(1-L)+(dd?s['d'+i]/dd:0)*L);return `<div class="pp"><span>${esc(s['n'+i])}${pool<0?' 要分攤':''}</span><b>${nf(v)} 元</b></div>`}).join('')+(mon===ymd().slice(0,7)?'<p class="mut" style="margin-top:8px">這個月還沒過完，成本是用整個月算，月底看才準。</p>':''):'<p class="mut">這個月有訂單後就會算出來。</p>'}
+ const net=rev-cost,pool=net>0?net*(1-Math.min(100,s.res)/100):net,cap=s.c1+s.c2+s.c3,hr=i=>hh['h'+i]??s['h'+i],dd=hr(1)+hr(2)+hr(3),L=pool>0?Math.min(dd*s.pv/pool,s.lab/100):0;
+ $('cbook').hidden=!Object.keys(bc).length;if(st?.st){$('split').innerHTML=`<p class="mut">這個月已經送出結算，以<a href="#book">帳務</a>的數字為準。</p><div class="pp"><span>淨利</span><b>${nf(st.net)}</b></div>`+st.share.map(h=>`<div class="pp"><span>${esc(h.n)}${h.v<0?' 要分攤':''}</span><b>${nf(h.v)} 元</b></div>`).join('');return}
+ $('split').innerHTML=l.length?`<div class="pp"><span>淨利（營業額扣掉成本）</span><b>${nf(net)}</b></div>`+[1,2,3].map(i=>{const v=pool*((cap?s['c'+i]/cap:0)*(1-L)+(dd?hr(i)/dd:0)*L);return `<div class="pp"><span>${esc(s['n'+i])}${pool<0?' 要分攤':''}</span><b>${nf(v)} 元</b></div>`}).join('')+(mon===ymd().slice(0,7)?'<p class="mut" style="margin-top:8px">這個月還沒過完，成本是用整個月算，月底看才準。</p>':''):'<p class="mut">這個月有訂單後就會算出來。</p>'}
 function drawMenu(){$('cats').innerHTML=cats().map(c=>`<option value="${esc(c)}">`).join('');const L=$('mlist');
  // 一列一列更新，打字或按按鈕時不會被換掉
  for(const e of [...L.children])if(!e.dataset.id||!menu.some(m=>m.id===e.dataset.id))e.remove();
@@ -153,9 +159,9 @@ function drawMenu(){$('cats').innerHTML=cats().map(c=>`<option value="${esc(c)}"
   if(L.children[i]!==e)L.insertBefore(e,L.children[i]||null);
   for(const x of e.querySelectorAll('input[data-k]'))if(x!==document.activeElement&&x.value!==String(m[x.dataset.k]??''))x.value=m[x.dataset.k]??'';
   const o=e.querySelector('[data-off]'),d=e.querySelector('[data-del]'),ot=m.off?'賣完了':'販售中',dt=m.id===voiding?'確定刪除':'刪除';o.setAttribute('aria-pressed',!!m.off);if(o.textContent!==ot)o.textContent=ot;if(d.textContent!==dt)d.textContent=dt;d.hidden=!boss();const u=e.querySelector('.up'),ut=photos[m.id]?'換照片':'加照片';u.hidden=!boss();if(u.firstChild.textContent!==ut)u.firstChild.textContent=ut;for(const x of e.querySelectorAll('input'))x.disabled=!boss()});$('add').hidden=!boss()}
-const V=['order','web','today','report','menu','admin'],BACK=['report','menu','admin'];
+const V=['order','web','today','report','book','menu','admin'],BACK=['report','book','menu','admin'];
 // 收銀台（GitHub）只有點餐、線上、今日；報表、菜單、管理在後台。測試版兩邊都能看，切過去就換成後台的樣子
-const view=()=>{const v=location.hash.slice(1);return V.includes(v)&&(boss()||!['report','admin'].includes(v))&&(!API||TRY||!BACK.includes(v))?v:API?'order':'today'};
+const view=()=>{const v=location.hash.slice(1);return V.includes(v)&&(boss()||!['report','book','admin'].includes(v))&&(!API||TRY||!BACK.includes(v))?v:API?'order':me?.duty?.length&&boss()?'book':'today'};
 let NAME=API?'微光造物所 收銀台':'微光造物所 後台';
 function skin(){if(!TRY)return;const b=BACK.includes(view());NAME=b?'微光造物所 後台':'微光造物所 收銀台';document.body.classList.toggle('back',b);$('brand').textContent=NAME;$('logo').src=b?'icon-back.svg':'icon.svg';for(const e of document.querySelectorAll('[data-try]'))e.hidden=e.dataset.try!==(b?'back':'front')}
 function draw(){if(!me||!$('login').hidden)return;skin();const v=view();for(const x of V){$(x).hidden=x!==v;const a=document.querySelector(`nav a[href="#${x}"]:not([data-go])`);if(a)x===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
@@ -180,11 +186,12 @@ const tell=m=>{$('am').textContent=m;setTimeout(()=>{if($('am').textContent===m)
 const act=async(f,m)=>{try{const r=await f();tell(typeof m==='function'?m(r):m);drawAdmin();return true}catch(e){tell(e.status?e.message:'連不上網路，沒有改成功')}};
 let reset='';
 async function drawAdmin(){if(!$('wf').contains(document.activeElement)&&webset.tables)$('wf1').value=webset.tables;$('qrl').href='https://ian0324.github.io/pos/qr.html?n='+(webset.tables||8);
- try{const r=await call('users');
+ try{const r=await call('users');if(!$('du').contains(document.activeElement))for(const [i,k] of [['du1','book'],['du2','audit'],['du3','cash']]){$(i).innerHTML='<option value="">還沒指派</option>'+r.users.filter(u=>u.role==='owner'&&!u.off).map(u=>`<option value="${esc(u.id)}">${esc(u.name)}</option>`).join('');$(i).value=r.duty?.[k]||'';$('du4').value=r.petty??''}
  $('users').innerHTML=r.users.map(u=>`<div class="u" data-id="${esc(u.id)}"><span>${esc(u.name)}</span><span class="mut">${u.role==='owner'?'老闆':'店員'}${u.off?'，已停用':''}</span>${u.id===me.id?'':`<button data-reset>重設密碼</button><button data-toggle="${u.off?0:1}">${u.off?'啟用':'停用'}</button>`}${reset===u.id?'<form class="row" style="flex:1 1 100%"><input type="password" aria-label="新密碼" placeholder="新密碼（至少 5 個字）" minlength="5" required autocomplete="new-password" style="flex:1"><button>存</button></form>':''}</div>`).join('');
  $('log').innerHTML=r.log.map(l=>`<div class="u"><span style="font-weight:400">${esc(l.act)}　${esc(l.ref)}</span><span class="mut">${esc(l.user)}　${ymd(l.t).slice(5).replace('-','/')} ${hm(l.t)}</span></div>`).join('')||'<p class="mut">還沒有紀錄。</p>'}catch(e){tell(e.status?e.message:'連不上網路')}}
 $('users').onclick=e=>{const b=e.target.closest('button'),id=b?.closest('.u').dataset.id;if(!b)return;if('reset' in b.dataset){reset=reset===id?'':id;drawAdmin()}else if('toggle' in b.dataset)act(()=>call('users',{id,off:b.dataset.toggle==='1'}),'已更新')};
 $('users').onsubmit=e=>{e.preventDefault();const id=e.target.closest('.u').dataset.id,pw=e.target.querySelector('input').value;reset='';act(()=>call('users',{id,pw}),'密碼已重設')};
+$('du').onsubmit=e=>{e.preventDefault();document.activeElement.blur();act(()=>call('duty',{book:$('du1').value,audit:$('du2').value,cash:$('du3').value,petty:num($('du4').value)??0}),'分工已儲存')};
 $('nu').onsubmit=async e=>{e.preventDefault();if(await act(()=>call('users',{name:$('nn').value,pw:$('np').value,role:$('nr').value}),'已新增帳號'))e.target.reset()};
 $('cp').onsubmit=async e=>{e.preventDefault();if(await act(()=>call('password',{old:$('co').value,pw:$('cn').value}),'密碼已更改'))e.target.reset()};
 $('rb').onclick=()=>$('rs').click();
@@ -208,7 +215,7 @@ $('day').onchange=e=>{if(e.target.value){day=e.target.value;e.target.blur();go()
 $('add').onsubmit=e=>{e.preventDefault();const p=num($('ap').value),n=$('an').value.trim();if(!n||p===null)return;const id=uid(),m={n,c:$('ac').value.trim()||'其他',p,off:false,s:Date.now()};menu=[...menu,{id,...m}];send('menu',{id,n:m.n,c:m.c,p:m.p});if(newPhoto){photos={...photos,[id]:newPhoto};send('photo',{id,img:newPhoto.split(',')[1]});setPhoto('')}$('an').value=$('ap').value='';$('an').focus();draw()};
 const edit=(id,patch)=>{menu=menu.map(m=>m.id===id?{...m,...patch}:m);if('off' in patch)send('soldout',{id,off:patch.off});else{const {n,c,p}=menu.find(m=>m.id===id);send('menu',{id,n,c:c||'其他',p})}};
 // 照片先在這台縮成 800 px 再上傳
-async function shrink(f){const im=await createImageBitmap(f),k=Math.min(1,(TRY?400:800)/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}
+async function shrink(f,most=TRY?400:800){const im=await createImageBitmap(f),k=Math.min(1,most/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}
 let newPhoto='';
 const setPhoto=u=>{newPhoto=u;$('aph').value='';$('apl').firstChild.innerHTML=u?`<img src="${u}" alt="">換一張`:'拍照或選照片'};
 $('aph').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{setPhoto(await shrink(f))}catch{setPhoto('');$('apl').firstChild.textContent='這張讀不到，換一張'}};
