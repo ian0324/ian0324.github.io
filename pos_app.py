@@ -564,7 +564,7 @@ def api_partner(b):
         limit(('partner:' + client_ip(), 60), ('partner', 200))
         d = get_doc('partner')
         s = b.get('v')
-        need(isinstance(s, dict) and 0 < len(s) <= 80, '資料格式不對')
+        need(isinstance(s, dict) and 0 < len(s) <= 200, '資料格式不對')
         for k, v in s.items():
             need(re.fullmatch(r'[A-Za-z]\w{0,9}', k, re.A), '資料格式不對')
             need(type(v) in (int, float) and 0 <= v < 1e9 or isinstance(v, str) and len(v) <= 8, '數字太大或名字太長')
