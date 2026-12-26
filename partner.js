@@ -167,7 +167,7 @@ function draw(){
   if(S['u'+p]>=.5)tx.push(`扣飲料帳 −${nf(S['u'+p])}`);
   const back=q.inv&&S.stg!==3?(q.dc>0?`出資 ${wan(q.inv/1e4)}，${S.stg?'一直照這個階段分，':''}光靠出資分紅 ${months(q.inv/q.dc)}拿回`:`出資 ${wan(q.inv/1e4)}，目前沒有分紅可以回本`):'';
   const H1=p==='C'?0:S['d'+p]*S.hr*52/12,rate=H1?`出力分紅換算時薪約 ${yen(q.dl/H1)}`:'';
-  return `<div class="p"><div><h3>${n(p)}（分紅 ${pc(q.share)}）</h3><b>${yen(q.t)}</b></div><div class="bar">${seg.map(x=>`<i title="${x[0]} ${yen(x[1])}" style="width:${x[1]/mx*100}%;background:var(--${x[2]})"></i>`).join('')}</div><small>${tx.join('＋').replace(/＋(分攤|扣)/g,'，$1')||'沒有收入'}</small>${rate?`<small>${rate}</small>`:''}${back?`<small>${back}</small>`:''}</div>`}).join('');
+  return `<div class="p"><div><h3>${n(p)} <span>${pc(q.share)}</span></h3><b>${yen(q.t)}</b></div><div class="bar">${seg.map(x=>`<i title="${x[0]} ${yen(x[1])}" style="width:${x[1]/mx*100}%;background:var(--${x[2]})"></i>`).join('')}</div><small>${tx.join('＋').replace(/＋(分攤|扣)/g,'，$1')||'沒有收入'}</small>${rate?`<small class="ex">${rate}</small>`:''}${back?`<small class="ex">${back}</small>`:''}</div>`}).join('');
  const C=[['進貨',r.cost.cogs],['甜點損耗',r.cost.waste],['店租',r.cost.rent],['水電瓦斯網路',r.cost.util],['雜支',r.cost.misc],['收銀系統',r.cost.pos],['小幫手',r.cost.help],['稅',r.cost.tax],...(r.cost.act?[['活動成本和獎金',r.cost.act]]:[])];
  const RT=r.turn?ratio(r,S):[],work=(S.dI+S.dB)*S.hr*52/12*S.hw,mn=v=>String(v).replace('-','−');
  $('rt').innerHTML=RT.map(x=>`<tr><td>${x.l}</td><td>${mn(x.p)}%</td><td>${x.b?`${x.a}～${x.b}%`:'—'}</td><td${x.bad?' style="color:var(--bad);font-weight:700"':''}>${x.w||'—'}</td></tr>`).join('');
@@ -228,6 +228,7 @@ for(const f of F){const id=f[0];
  $(id+'-n').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>=0&&v<1e9)set({[id]:/^(cogs|waste|tax|res|p[0-3f]|pf2|itx|r1|v2|v3|eb)$/.test(id)?Math.min(v,100):/^d[IB]$/.test(id)?Math.min(v,7):/^(hr|oh)$/.test(id)?Math.min(v,24):id==='od'?Math.min(v,31):v},id)});
  $(id+'-n').addEventListener('blur',()=>{tag='';setTimeout(draw)});}
 for(const k of 'BCI'){$('nm'+k).addEventListener('input',e=>set({[k]:e.target.value.trim()||D[k]},'nm'+k));$('nm'+k).addEventListener('blur',()=>{tag='';setTimeout(draw)})}
+$('more').onclick=()=>{const on=$('who').classList.toggle('more');$('more').setAttribute('aria-expanded',on);$('more').textContent=on?'收起':'時薪和回本'};
 $('mflat').onclick=()=>set({flat:1});$('mtier').onclick=()=>set({flat:0});
 $('pay0').onclick=()=>set({pay:0});$('pay1').onclick=()=>set(['I','B','C'].every(p=>S['y'+p]===D['y'+p])?{pay:1,yI:S.sI,yB:S.sB,yC:S.sC}:{pay:1});
 for(const i of [0,1])$('pts'+i).onclick=()=>set({pts:i});for(const i of [0,1,2,3])$('stg'+i).onclick=()=>set({stg:i});
