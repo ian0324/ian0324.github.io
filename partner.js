@@ -4,23 +4,21 @@ const G=[
 ['每天要做多少生意','只用來換算每天要賣多少，不影響分紅。',[['od','每月營業天數',1,31,1,'天',30],['oh','每天營業幾小時',1,16,.5,'小時',8],['tk','每位客人平均消費',10,500,5,'元',100]]],
 ['誰出多少錢','不出錢就拉到 0。',[
 ['sB','{B} 出資',0,200,5,'萬',35],['sC','{C} 出資',0,200,5,'萬',35],['sI','{I} 出資',0,200,5,'萬',35]]],
-['分紅規則','分紅先切一塊給出力的人，剩下照出資分。',[['pv','每點多少錢',0,1000,5,'元',205],['pf','出力的先分（勞務股）',0,100,1,'%',70],
-['t1','第一級：營業額超過',0,600000,1000,'元',100000],['p1','第一級勞務股',0,100,1,'%',20],
-['t2','第二級：營業額超過',0,600000,1000,'元',150000],['p2','第二級勞務股',0,100,1,'%',40],
-['t3','第三級：營業額超過',0,600000,1000,'元',200000],['p3','第三級勞務股',0,100,1,'%',60],
-['p0','還沒到第一級的勞務股',0,100,1,'%',0],['adv','每月保底預支',0,60000,1000,'元',0]]],
+['分紅規則','分紅先切一塊給出力的人，剩下照出資分。',[['pv','每點多少錢',0,1000,5,'元',205],['pf','出力最多拿（上限）',0,100,1,'%',70],
+['adv','每月保底預支',0,60000,1000,'元',0]]],
 ['每月成本','',[
 ['rent','店租',0,150000,1000,'元',20000],['cogs','進貨成本',0,80,1,'%',35],['waste','甜點損耗（占進貨）',0,50,1,'%',10],
 ['util','水電瓦斯網路',0,60000,500,'元',12000],['misc','雜支',0,100000,1000,'元',20000,'耗材、刷卡手續費、行銷、維修、勞健保'],
 ['pos','收銀系統月費',0,8000,50,'元',2000,'免費到約 2,500 元都有；平板、出單機算在生財設備'],['hw','小幫手時薪',0,400,5,'元',205],['hh','小幫手每週時數',0,80,1,'小時',16],['tax','稅（占營業額）',0,10,.5,'%',3]]],
 ['預備金','每月先留在店裡、不分的錢。',[['res','每月留（占淨利）',0,50,1,'%',15],['rf','每月固定留',0,100000,500,'元',10000]]],
-['開店資金','店一開始要準備的錢。',[
-['eq','生財設備',0,200,1,'萬',45,'冰箱、爐具、桌椅、收銀平板、出單機、錢箱等'],['dep','押金',0,6,1,'個月',2],['stock','首批進貨',0,60,1,'萬',10],
-['open','招牌、開幕、登記',0,60,1,'萬',5],['work','週轉金',0,200,1,'萬',30]]]];
+['開店資金','店一開始要準備的錢，可以一項一項加，例如把生財設備拆成冰箱、爐具、桌椅。',[
+['dep','押金',0,6,1,'個月',2],['work','週轉金',0,200,1,'萬',30]]]];
 // 其他業務：最多 9 項，名字、點數、誰負責都能改。名字是空的就是沒有這一項
 const N=[1,2,3,4,5,6,7,8,9],WHO=['','I','B','C'],JOB=[['進貨',20,1],['記帳',10,2],['行銷、回訊息',20,2],['設備維修',5,1]];
-const F=G.flatMap(g=>g[2]),D={v:11,pm:1,flat:1,rx:0,hI:173,hB:173,hC:0,B:'B',C:'C',I:'我',pts:1};
-for(const i of N)[D['n'+i],D['q'+i],D['w'+i]]=JOB[i-1]||['',10,0];F.forEach(f=>D[f[0]]=f[6]);
+// 開店資金的細項：最多 30 項，名字和金額（元）都能改。名字是空的就是沒有這一項
+const K=[...Array(30)].map((_,i)=>i+1),CAP=[['生財設備',450000],['首批進貨',100000],['招牌、開幕、登記',50000]];
+const F=G.flatMap(g=>g[2]),D={v:12,rx:0,hI:173,hB:173,hC:0,B:'B',C:'C',I:'我',pts:1};
+for(const i of N)[D['n'+i],D['q'+i],D['w'+i]]=JOB[i-1]||['',10,0];for(const i of K)[D['k'+i],D['c'+i]]=CAP[i-1]||['',0];F.forEach(f=>D[f[0]]=f[6]);
 const $=i=>document.getElementById(i),KEY='partner-calc-v1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const neg=v=>v<=-.5?' neg':'';
@@ -36,15 +34,16 @@ const clean=o=>{const r={...D};
  if(o&&!(o.v>=5)){o={...o,v:5};if(o.tax===5)o.tax=3}
  if(o&&!(o.v>=6)){o={...o,v:6};if(o.rent===30000)o.rent=20000}
  if(o&&!(o.v>=7)){o={...o,v:7,pts:1};['q','b','m','x'].forEach((k,i)=>{if(o['g'+k]>=0)o['q'+(i+1)]=o['g'+k];if(o['w'+k]>=0)o['w'+(i+1)]=o['w'+k]})}
- // pm：1 每點固定金額（pf 當上限），0 照比例（flat）或分三級
- if(o&&!(o.v>=8))o={...o,v:8,pm:o.flat===0?0:1};
+ // 現在只留每點固定金額，舊存檔選的固定比例、分三級（pm、flat、t*、p*）不會讀進來
  // 第 9 版拿掉進階規則：D 裡沒有的欄位（留稅、階段、代墊、活動等）不會讀進來，也就不會算到
  // 每點 100 元是剛上線時的範例，沒動過就換成新預設；其他存過的數字都不動
  if(o?.v>=8&&!(o.v>=10)&&o.pv===100)o={...o,pv:205};
  // 顧店改成直接填每月時數，舊的「每週幾天 × 每天幾小時」換算過來
  if(o&&!(o.v>=11))for(const p of 'IB')if(o['d'+p]>=0)o={...o,['h'+p]:Math.round(o['d'+p]*(o.hr>=0?o.hr:8)*520/12)/10};
- o={...o,v:11};
- for(const k in D){if(/^n\d$/.test(k)&&o?.[k]===''){r[k]='';continue}const v=o?.[k];if(typeof D[k]==='number'?Number.isFinite(v)&&v>=0:typeof v==='string'&&(v.trim()||/^n\d$/.test(k)))r[k]=typeof v==='string'?v.slice(0,8):v}return r};
+ // 開店資金改成細項，舊的三條拉桿（萬）換成前三項（元）
+ if(o&&!(o.v>=12))['eq','stock','open'].forEach((k,i)=>{if(o[k]>=0)o={...o,['c'+(i+1)]:Math.round(o[k]*1e4)}});
+ o={...o,v:12};
+ for(const k in D){if(/^[nk]\d+$/.test(k)&&o?.[k]===''){r[k]='';continue}const v=o?.[k];if(typeof D[k]==='number'?Number.isFinite(v)&&v>=0:typeof v==='string'&&(v.trim()||/^[nk]\d+$/.test(k)))r[k]=typeof v==='string'?v.slice(0,8):v}return r};
 const nm=t=>t.replace(/\{(\w)\}/g,(m,k)=>S[k]);
 
 function calc(s){
@@ -56,12 +55,9 @@ function calc(s){
  const pt={I:s.hI,B:s.hB,C:s.hC};
  if(s.pts)for(const i of N)if(s['n'+i]&&WHO[s['w'+i]])pt[WHO[s['w'+i]]]+=s['q'+i];
  const days=pt.I+pt.B+pt.C;
- // 分段算：每一段營業額多賺的分紅，用那一級的勞務股。級距由小到大排
- const poolAt=v=>Math.max(0,s.rx?v*m-fixed-s.rf:(v*m-fixed)*(1-s.res/100)),T=[0,...[s.t1,s.t2,s.t3].sort((a,b)=>a-b)],q=s.pm||s.flat?[s.pf,s.pf,s.pf,s.pf]:[s.p0,s.p1,s.p2,s.p3];
- const tier=T.map((a,i)=>{const b=T[i+1]??Infinity,v=poolAt(Math.min(s.rev,b))-(i?poolAt(Math.min(s.rev,a)):0);return{a,b,p:q[i],v,lab:days?v*q[i]/100:0}});
  // 每點固定金額：點數 × 每點，最多到上限；沒有可分紅就是 0，不欠發。只算顧店時數時，1 小時 1 點
  const qty=days,want=qty*s.pv,top=Math.max(0,pool)*s.pf/100;
- const L=pool>0?(s.pm?Math.min(want,top):tier.reduce((a,x)=>a+x.lab,0))/pool:0;
+ const L=pool>0?Math.min(want,top)/pool:0;
  const c={B:div(s.sB,cap),C:div(s.sC,cap),I:div(s.sI,cap)},w={B:div(pt.B,days),C:div(pt.C,days),I:div(pt.I,days)};
  const P={};
  for(const p of ['I','B','C']){
@@ -71,9 +67,9 @@ function calc(s){
   const g=s.adv*s['h'+p]/173,adv=Math.max(0,g-Math.max(0,d));
   P[p]={share,cap:c[p],d,dc,dl,adv,t:d+adv,inv:s['s'+p]*1e4};
  }
- const need=(s.eq+s.stock+s.open+s.work)*1e4+s.dep*s.rent;
+ const need=K.reduce((a,i)=>a+(s['k'+i]?s['c'+i]:0),0)+s.work*1e4+s.dep*s.rent;
  const adv=P.I.adv+P.B.adv,capPool=pool>0?pool*(1-L):0;
- return{tier,qty,want,top,unit:cap&&pool>0?div(Math.min(want,top),qty):0,adv,drain:adv-Math.min(net,res),cost,net,res,pt,w,fixed,pool,cap:cap*1e4,P,even:m>0?fixed/m:Infinity,need,back:capPool>0?need/capPool:Infinity,capPool};
+ return{qty,want,top,unit:cap&&pool>0?div(Math.min(want,top),qty):0,adv,drain:adv-Math.min(net,res),cost,net,res,pt,w,fixed,pool,cap:cap*1e4,P,even:m>0?fixed/m:Infinity,need,back:capPool>0?need/capPool:Infinity,capPool};
 }
 // 一般咖啡廳各項占營業額的粗略範圍（%），只供對照
 const RG=[['進貨（含損耗）',['cogs','waste'],25,35],['小幫手',['help'],25,30],['店租',['rent'],10,15],['水電瓦斯網路',['util'],5,8],['雜支和收銀系統',['misc','pos'],5,10]];
@@ -88,10 +84,10 @@ $('ctl').firstElementChild.after($('quick'));
 $('jobs').innerHTML=N.map(i=>`<div class="job" id="j${i}"><input id="n${i}" maxlength="8" aria-label="業務名稱" placeholder="業務名稱"><span><input type="number" inputmode="decimal" id="q${i}" min="0" max="999" aria-label="點數"> 點</span><select id="w${i}" aria-label="誰負責">${WHO.map((_,k)=>`<option value="${k}"></option>`).join('')}</select><button type="button" id="x${i}" aria-label="刪除這一項">×</button></div>`).join('');
 // 窄螢幕：每人拿多少緊跟在營業額下面，不用滑到最底
 const nar=matchMedia('(max-width:860px)'),place=()=>nar.matches?$('quick').after($('who')):$('detail').prepend($('who'));nar.addEventListener('change',place);place();
-$('pf').closest('.g').insertAdjacentHTML('beforebegin','<div class="row" role="group" aria-label="分紅方式" style="margin-top:10px"><button type="button" id="mpt">每點固定金額</button><button type="button" id="mflat">固定比例</button><button type="button" id="mtier">分三級</button></div>');
 $('res').closest('.g').insertAdjacentHTML('beforebegin','<div class="row" role="group" aria-label="預備金怎麼留" style="margin-top:10px"><button type="button" id="rx0">照淨利的比例</button><button type="button" id="rx1">固定金額</button></div>');
 // 每月成本放在「店的錢怎麼流」裡，圓餅圖上面
 $('pieb').before($('rent').closest('details'));
+$('dep').closest('.g').insertAdjacentHTML('beforebegin','<div id="caps">'+K.map(i=>`<div class="job cap" id="i${i}"><input id="k${i}" maxlength="8" aria-label="項目名稱" placeholder="項目名稱"><span><input type="number" inputmode="decimal" id="c${i}" min="0" step="any" aria-label="金額"> 元</span><button type="button" id="d${i}" aria-label="刪除這一項">×</button></div>`).join('')+'</div><button type="button" id="addc" style="margin-top:10px">＋ 新增項目</button>');
 $('names').innerHTML=[['I','找來經營的'],['B','想開店、會顧店'],['C','只出錢']].map(([k,l])=>`<label>${l}<input id="nm${k}" maxlength="8"></label>`).join('');
 
 // 圓餅圖：一整圈是營業額；虧錢時成本比營業額多，改成一整圈是成本
@@ -103,29 +99,23 @@ function pie(r){
  $('piel').innerHTML=all.map(([l,v,i])=>`<li><i style="background:var(--p${i})"></i><span>${l}</span><b>${of(v)}</b></li>`).join('');
 }
 function draw(){
- const r=calc(S),fl=S.pm||S.flat,hit=r.want>r.top,u1=v=>+v.toFixed(1),n=k=>esc(S[k]);
+ const r=calc(S),hit=r.want>r.top,u1=v=>+v.toFixed(1),n=k=>esc(S[k]);
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=nm(e.dataset.t));
  for(const f of F){const id=f[0],e=$(id),q=$(id+'-n');e.value=S[id];e.style.setProperty('--v',Math.min(100,(S[id]-f[2])/(f[3]-f[2])*100)+'%');
   e.setAttribute('aria-valuetext',S[id]+' '+f[5]);if(document.activeElement!==q)q.value=+S[id].toFixed(2)}
  for(const k of 'BCI')if(document.activeElement!==$('nm'+k))$('nm'+k).value=S[k];
  $('undo').disabled=!H.length;
- const h=(id,t)=>$(id+'-h').textContent=t,sh=(p,x)=>pc(x/100*r.w[p]),by=S.pts?'照積點分':'照顧店時數分',each=x=>['I','B','C'].filter(p=>p!=='C'||r.w.C).map(p=>`${S[p]} ${sh(p,x)}`).join('、');
+ const h=(id,t)=>$(id+'-h').textContent=t;
  for(const p of 'BCI')h('s'+p,r.cap?`占店的出資 ${pc(r.P[p].cap)}`:'');
  h('rev',S.rev>r.even?`比不虧的營業額多 ${yen(S.rev-r.even)}`:Number.isFinite(r.even)?`離不虧還差 ${yen(r.even-S.rev)}`:'');h('hh',`每月約 ${yen(r.cost.help)}`);h('hw',S.hh&&S.hw<205?'低於 2027 年最低時薪 205 元':'2027 年最低時薪是 205 元');h('cogs',`約 ${yen(r.cost.cogs)}`);h('waste',`賣不完、壞掉的甜點，約 ${yen(r.cost.waste)}。10% 是假設`);h('tax',`約 ${yen(r.cost.tax)}`);h('res',`每月留 ${yen(r.res)} 在店裡`);h('dep',`約 ${yen(S.dep*S.rent)}`);
- $('mpt').setAttribute('aria-pressed',!!S.pm);$('mflat').setAttribute('aria-pressed',!S.pm&&!!S.flat);$('mtier').setAttribute('aria-pressed',!fl);
- for(const i of ['t1','t2','t3','p0','p1','p2','p3'])$(i).closest('.s').hidden=!!fl;
- $('pf').closest('.s').hidden=!fl;$('pv').closest('.s').hidden=!S.pm;$('tiers').closest('section').hidden=!!fl;
  h('pv',r.pool>0?`${nf(r.qty)} 點，一共 ${yen(r.want)}${hit?`，超過上限，每點實際 ${u1(r.unit)} 元`:''}`:'這個月沒有可分紅，所以是 0');
- h('pf',S.pm?`最多 ${yen(r.top)}，沒拿完的都照出資分`:`${each(S.pf)}，${by}；剩下 ${pc(1-S.pf/100)} 照出資分`);
- for(const i of [0,1,2,3])h('p'+i,`${each(S['p'+i])}，${by}`);
- for(const i of [1,2,3])h('t'+i,S.rev>S['t'+i]?`已超過 ${yen(S.rev-S['t'+i])}`:S.rev===S['t'+i]?'剛好做到':`還差 ${yen(S['t'+i]-S.rev)}`);
+ h('pf',`最多 ${yen(r.top)}，沒拿完的都照出資分`);
  h('adv',S.adv?`分紅不到這個數，店先墊差額，之後從分紅扣回（每月顧滿 173 小時的金額）`:'0 就是沒有保底');
  for(const i of [0,1])$('pts'+i).setAttribute('aria-pressed',S.pts===i);
- if(S.pm)document.querySelector('label[for=pf]').textContent='出力最多拿（上限）';
- document.querySelector('label[for=pv]').closest('details').querySelector('p').textContent=S.pm?`每點以請外人顧店的時薪為準（2027 年最低時薪 205 元）。還賺不到那麼多時，出力分 ${S.pf}%、出資分 ${+(100-S.pf).toFixed(1)}%；發滿之後，多賺的照出資分。`:S.flat?'出力的先分固定比例，剩下照出資分。每點多少錢不會算進去。':'營業額越高，出力的分越多，剩下照出資分。每點多少錢不會算進去。';
+ document.querySelector('label[for=pv]').closest('details').querySelector('p').textContent=`每點以請外人顧店的時薪為準（2027 年最低時薪 205 元）。還賺不到那麼多時，出力分 ${S.pf}%、出資分 ${+(100-S.pf).toFixed(1)}%；發滿之後，多賺的照出資分。`;
  for(const i of [0,1])$('rx'+i).setAttribute('aria-pressed',S.rx===i);$('res').closest('.s').hidden=!!S.rx;$('rf').closest('.s').hidden=!S.rx;h('rf',r.net>0?`這個月留 ${yen(r.res)}${r.res<S.rf?'，淨利不夠，全部留下來':''}`:'這個月沒有賺錢，不留');
  $('top').innerHTML=['I','B','C'].map(p=>`<div class="big${neg(r.P[p].t)}"><span>${n(p)} 每月${neg(r.P[p].t)?'賠':'拿'}</span><b>${yen(r.P[p].t).replace('-','−')}</b></div>`).join('')+`<div class="net${neg(r.net)}"><span>${r.net<0?'店每月虧損':'店每月淨利'}</span><b>${yen(r.net).replace('-','−')}</b></div><div class="net"><span>回本</span><b>${months(r.back)}</b></div>`;
- const gs=['',`每天 ${yen(div(S.rev,S.od))}`,`共 ${wan(r.cap/1e4)}`,S.pm?`每點 ${nf(S.pv)} 元，上限 ${S.pf}%`:S.flat?`出力先分 ${S.pf}%`:'分三級',`共 ${yen(Object.values(r.cost).reduce((a,b)=>a+b,0))}`,S.rx?`固定 ${yen(S.rf)}`:`淨利的 ${S.res}%`,`共 ${wan(r.need/1e4)}`];gs.forEach((t,i)=>{if(i)$('gs'+i).textContent=t});$('gsn').textContent=`${S.I}、${S.B}、${S.C}`;
+ const gs=['',`每天 ${yen(div(S.rev,S.od))}`,`共 ${wan(r.cap/1e4)}`,`每點 ${nf(S.pv)} 元，上限 ${S.pf}%`,`共 ${yen(Object.values(r.cost).reduce((a,b)=>a+b,0))}`,S.rx?`固定 ${yen(S.rf)}`:`淨利的 ${S.res}%`,`共 ${wan(r.need/1e4)}`];gs.forEach((t,i)=>{if(i)$('gs'+i).textContent=t});$('gsn').textContent=`${S.I}、${S.B}、${S.C}`;
  const W=[];
  if(r.net<0)W.push(`這樣每月虧 ${yen(-r.net)}，沒有分紅。`);
  if(r.adv>=.5)W.push(`分紅不到保底，店每月要先墊 ${yen(r.adv)}，之後要從分紅扣回。`);
@@ -149,18 +139,19 @@ function draw(){
   +td('留預備金',-r.res,of(r.res))+td('可分紅',Math.max(0,r.pool),of(Math.max(0,r.pool)),'','on');
  $('rtn').innerHTML=(Number.isFinite(r.even)?`每月營業額要做到 <b>${yen(r.even)}</b> 才不會虧`:'進貨、損耗和稅已經超過營業額，賣越多虧越多')+(S.rent?`，做到 <b>${yen(S.rent/.15)}</b> 店租才會在 15% 以內。`:'。')+(work&&S.rev?`<br>${wk.map(n).join('、')}顧店沒有算薪水。照時薪 ${nf(S.hw)} 元算，每月一共 ${yen(work)}，淨利會${r.net-work<0?'變成虧':'剩'} <b>${yen(Math.abs(r.net-work))}</b>。`:'');
  const dy=div(S.rev,S.od),hy=div(dy,S.oh);h('tk',S.rev?`每天要做 ${yen(dy)}，每小時 ${yen(hy)}，大約 ${+div(hy,S.tk).toFixed(1)} 位客人`:'');
- $('tiers').innerHTML=r.tier.filter(x=>x.b>x.a).map(x=>`<tr class="${S.rev>x.a&&S.rev<=x.b?'on':''}"><td>${x.b===Infinity?`超過 ${wan(x.a/1e4)}`:x.a?`${+(x.a/1e4).toFixed(1)}～${wan(x.b/1e4)}`:`${wan(x.b/1e4)}以下`}</td><td>${nf(x.v)}</td><td>${nf(x.lab)}（${x.p}%）</td><td>${nf(x.v-x.lab)}</td></tr>`).join('');
  // 出力怎麼分：時數、其他業務、點數、換成多少錢
  const PP=['I','B','C'],lab=PP.reduce((a,p)=>a+r.P[p].dl,0),tot=PP.reduce((a,p)=>a+r.pt[p],0);
- $('shn').innerHTML=`${S.pts?'顧店 1 小時 1 點，再加負責的業務。':'只看顧店，其他業務不算。'}`+(S.pm?`現在用<b>每點固定金額</b>：${nf(r.qty)} 點 × ${nf(S.pv)} 元＝${nf(r.want)} 元，`+(r.pool>0?hit?`超過上限 ${nf(r.top)} 元（可分紅的 ${S.pf}%），所以<b>每點實際 ${u1(r.unit)} 元</b>。`:`沒有超過上限 ${nf(r.top)} 元（可分紅的 ${S.pf}%），全額發。`:'但這個月沒有可分紅，所以是 0，也不會欠到下個月。'):`現在用<b>${S.flat?'固定比例':'分三級'}</b>：出力的人一共先分 ${nf(lab)} 元${S.flat?`（可分紅的 ${S.pf}%）`:''}。`)+'要換算法，到「分紅規則」改。';
+ $('shn').innerHTML=`${S.pts?'顧店 1 小時 1 點，再加負責的業務。':'只看顧店，其他業務不算。'}`+`${nf(r.qty)} 點 × ${nf(S.pv)} 元＝${nf(r.want)} 元，`+(r.pool>0?hit?`超過上限 ${nf(r.top)} 元（可分紅的 ${S.pf}%），所以<b>每點實際 ${u1(r.unit)} 元</b>。`:`沒有超過上限 ${nf(r.top)} 元（可分紅的 ${S.pf}%），全額發。`:'但這個月沒有可分紅，所以是 0，也不會欠到下個月。')+'每點多少錢和上限，到「分紅規則」改。';
  PP.forEach(p=>$('hn'+p).textContent=S[p]);
  for(const p of PP){const e=$('hr'+p);if(document.activeElement!==e)e.value=S['h'+p]}
  for(const p of PP){$('jp'+p).textContent=nf(r.pt[p]-S['h'+p]);$('tp'+p).textContent=nf(r.pt[p]);$('sp'+p).textContent=pc(r.w[p]);$('mp'+p).textContent=nf(r.P[p].dl)}
  for(const e of document.querySelectorAll('.pto'))e.hidden=!S.pts;
  for(const i of N){$('j'+i).hidden=!S['n'+i];const a=$('n'+i),q=$('q'+i),w=$('w'+i);if(document.activeElement!==a)a.value=S['n'+i].trim();if(document.activeElement!==q)q.value=S['q'+i];[...w.options].forEach((o,k)=>o.textContent=k?S[WHO[k]]:'還沒定');w.value=S['w'+i]}
+ for(const i of K){$('i'+i).hidden=!S['k'+i];const a=$('k'+i),c=$('c'+i);if(document.activeElement!==a)a.value=S['k'+i].trim();if(document.activeElement!==c)c.value=S['c'+i]}
+ $('addc').hidden=K.every(i=>S['k'+i]);
  $('addj').hidden=N.every(i=>S['n'+i]);$('shw').textContent=tot?'':'還沒有人有點數，所以全部照出資分。';
  pie(r);
- last=`開店合夥分潤試算（不領薪水，${S.pm?`每點 ${nf(S.pv)} 元，上限 ${S.pf}%${hit&&r.pool>0?`，實際每點 ${u1(r.unit)} 元`:''}`:S.flat?`出力先分 ${S.pf}%`:'分三級'}${S.pts?'，照積點':''}）\n每月營業額 ${yen(S.rev)}，淨利 ${yen(r.net)}，可分紅 ${yen(Math.max(0,r.pool))}\n`+['I','B','C'].map(p=>{const q=r.P[p];return `${S[p]}：每月 ${yen(q.t)}（${q.d<0?`分攤虧損 ${nf(-q.d)}`:`出資分紅 ${nf(q.dc)}、勞務分紅 ${nf(q.dl)}`}${q.adv>=.5?`、保底預支 ${nf(q.adv)}`:''}）`}).join('\n')+`\n占營業額：${RT.map(x=>`${x.l} ${mn(x.p)}%${x.bad?`（${x.w}）`:''}`).join('、')}\n開店資金需要 ${wan(r.need/1e4)}，出資 ${wan(r.cap/1e4)}，回本 ${months(r.back)}\n損益平衡：每月營業額 ${Number.isFinite(r.even)?yen(r.even):'算不出來'}`;
+ last=`開店合夥分潤試算（不領薪水，每點 ${nf(S.pv)} 元，上限 ${S.pf}%${hit&&r.pool>0?`，實際每點 ${u1(r.unit)} 元`:''}${S.pts?'，照積點':''}）\n每月營業額 ${yen(S.rev)}，淨利 ${yen(r.net)}，可分紅 ${yen(Math.max(0,r.pool))}\n`+['I','B','C'].map(p=>{const q=r.P[p];return `${S[p]}：每月 ${yen(q.t)}（${q.d<0?`分攤虧損 ${nf(-q.d)}`:`出資分紅 ${nf(q.dc)}、勞務分紅 ${nf(q.dl)}`}${q.adv>=.5?`、保底預支 ${nf(q.adv)}`:''}）`}).join('\n')+`\n占營業額：${RT.map(x=>`${x.l} ${mn(x.p)}%${x.bad?`（${x.w}）`:''}`).join('、')}\n開店資金需要 ${wan(r.need/1e4)}，出資 ${wan(r.cap/1e4)}，回本 ${months(r.back)}\n損益平衡：每月營業額 ${Number.isFinite(r.even)?yen(r.even):'算不出來'}`;
 }
 let tag='';
 // 共用存檔：頁面上有「儲存」按鈕才啟用（公開模板沒有）。base 是這份數字從第幾版改來的
@@ -194,7 +185,6 @@ for(const f of F){const id=f[0];
  $(id+'-n').addEventListener('blur',()=>{tag='';setTimeout(draw)});}
 for(const k of 'BCI'){$('nm'+k).addEventListener('input',e=>set({[k]:e.target.value.trim()||D[k]},'nm'+k));$('nm'+k).addEventListener('blur',()=>{tag='';setTimeout(draw)})}
 $('more').onclick=()=>{const on=$('who').classList.toggle('more');$('more').setAttribute('aria-expanded',on);$('more').textContent=on?'收起':'時薪和回本'};
-$('mpt').onclick=()=>set({pm:1});$('mflat').onclick=()=>set({pm:0,flat:1});$('mtier').onclick=()=>set({pm:0,flat:0});
 for(const i of [0,1])$('pts'+i).onclick=()=>set({pts:i});
 for(const p of 'IBC'){$('hr'+p).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>=0)set({['h'+p]:Math.min(744,v)},'hr'+p)});$('hr'+p).addEventListener('blur',()=>{tag='';setTimeout(draw)})}
 for(const i of [0,1])$('rx'+i).onclick=()=>set({rx:i});
@@ -205,6 +195,13 @@ for(const i of N){
  $('w'+i).addEventListener('change',e=>set({['w'+i]:+e.target.value}));
  $('x'+i).onclick=()=>set({['n'+i]:'',['q'+i]:10,['w'+i]:0});
 }
+for(const i of K){
+ $('k'+i).addEventListener('input',e=>set({['k'+i]:e.target.value.trim()||' '},'k'+i));
+ $('c'+i).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>=0&&v<1e9)set({['c'+i]:v},'c'+i)});
+ for(const k of 'kc')$(k+i).addEventListener('blur',()=>{tag='';setTimeout(draw)});
+ $('d'+i).onclick=()=>set({['k'+i]:'',['c'+i]:0});
+}
+$('addc').onclick=()=>{const i=K.find(i=>!S['k'+i]);if(!i)return;set({['k'+i]:'新項目',['c'+i]:0});$('k'+i).focus();$('k'+i).select()};
 $('addj').onclick=()=>{const i=N.find(i=>!S['n'+i]);if(!i)return;set({['n'+i]:'新業務',['q'+i]:10,['w'+i]:0});$('n'+i).focus();$('n'+i).select()};
 $('reset').onclick=()=>set({...D});$('undo').onclick=()=>{if(H.length){S=H.pop();tag='';save();draw()}};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(last);$('msg').textContent='已複製，可以貼到 LINE'}catch{$('msg').textContent='這裡不能複製，請改用截圖'}setTimeout(()=>$('msg').textContent='',4000)};
