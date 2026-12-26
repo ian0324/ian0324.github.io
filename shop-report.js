@@ -2,7 +2,7 @@
 {
 const $=i=>document.getElementById(i),dlg=$('rp-sheet'),pad=$('rp-pad'),pg=pad.getContext('2d');
 let shot=null,lines=[],cur=null;
-const say=(t,bad)=>{$('rp-msg').textContent=t;$('rp-msg').className=bad?'bad':''};
+const say=(t,bad)=>{$('rp-msg').textContent=t;$('rp-msg').className=bad==='ok'?'ok':bad?'bad':'';if(t)$('rp-msg').scrollIntoView({block:'nearest'})};
 
 /* 把現在看到的畫面重畫一次變成圖。不用外部服務，也不用瀏覽器的分享螢幕權限 */
 async function capture(){
@@ -39,7 +39,7 @@ $('rp').onclick=async()=>{
  if(dlg.open)return;$('rp').disabled=true;let ok=true;
  try{shot=await capture()}catch(_){shot=textShot();ok=false}
  pad.width=shot.width;pad.height=shot.height;lines=[];paint();
- say(ok?'':'這個瀏覽器截不到畫面，先用文字結果代替。');
+ if(!ok)setTimeout(()=>say('這個瀏覽器截不到畫面，先用文字結果代替。'));else say('');
  $('rp').disabled=false;dlg.showModal();dlg.scrollTop=0;
 };
 $('rp-close').onclick=()=>dlg.close();
@@ -59,9 +59,9 @@ function whole(){
 }
 const png=()=>new Promise((ok,no)=>whole().toBlob(b=>b?ok(b):no(new Error('png')),'image/png'));
 const NAME='partner-report.png';
-$('rp-save').onclick=async()=>{const u=URL.createObjectURL(await png()),a=document.createElement('a');a.href=u;a.download=NAME;a.click();setTimeout(()=>URL.revokeObjectURL(u),10000);say('圖片存好了，再傳給對方就可以。')};
+$('rp-save').onclick=async()=>{const u=URL.createObjectURL(await png()),a=document.createElement('a');a.href=u;a.download=NAME;a.click();setTimeout(()=>URL.revokeObjectURL(u),10000);say('圖片存好了，還沒送出。請到聊天室附上這張圖。','ok')};
 if(!window.ClipboardItem||!navigator.clipboard?.write)$('rp-copy').hidden=true;
-$('rp-copy').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':png()})]);say('已複製，到聊天室貼上就可以。')}catch(_){say('這裡不能複製，請改按「存成圖片」。',true)}};
+$('rp-copy').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':png()})]);say('已複製，還沒送出。請到聊天室按 Ctrl+V（手機長按）貼上，再按傳送。','ok')}catch(_){say('這裡不能複製，請改按「存成圖片」。',true)}};
 // 手機才有的分享選單，可以直接選 LINE
 let can=false;try{can=!!navigator.canShare?.({files:[new File([''],NAME,{type:'image/png'})]})}catch(_){}
 $('rp-share').hidden=!can;
