@@ -10,9 +10,9 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
 h1,h2,h3,p{margin:0}h1{font:700 clamp(32px,5vw,50px)/1.15 var(--kai)}h2{font:700 27px/1.2 var(--kai)}h3{font-size:17px}
-.w{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+.w{max-width:1760px;margin:auto;padding-inline:max(16px,3vw)}
 header{padding-block:28px 20px}header p{color:var(--mut);margin-top:8px;max-width:46em}
-button,input{font:inherit;color:inherit}
+button,input,select{font:inherit;color:inherit}
 button{min-height:44px;padding:6px 16px;border:1px solid var(--line);border-radius:4px;background:var(--bg);cursor:pointer}
 button:hover{border-color:var(--ink)}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .jump{display:none;align-items:center;min-height:44px;padding-inline:8px}html{scroll-padding-top:110px}
@@ -42,8 +42,17 @@ input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;ba
 input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--div) var(--v),var(--line) var(--v))}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--ink);border:4px solid var(--bg);box-shadow:0 0 0 1px var(--ink)}
 input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--ink);border:4px solid var(--bg);box-shadow:0 0 0 1px var(--ink)}
+.wh{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px}.wh label{font-weight:400;flex:none}.wh select{flex:1;height:44px;font-size:16px;border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:0 8px}#adv0{margin:36px 0 16px}#adv0 p{color:var(--mut);font-size:14px;margin-top:6px}#adv0 .row{margin-top:10px}
+#sgb td:first-child{white-space:nowrap}#sgb td,#sgh th{padding-inline:4px}
+#rp{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));z-index:6;background:#b3261e;border-color:#b3261e;color:#fff;font-weight:700;min-height:48px;padding-inline:20px}footer{padding-bottom:96px!important}
+#rp-sheet{width:min(1000px,100vw);max-width:100vw;max-height:100dvh;margin:auto;padding:16px max(16px,env(safe-area-inset-left)) 24px;border:0;border-radius:6px;background:var(--bg);color:var(--ink);overscroll-behavior:contain}#rp-sheet::backdrop{background:#000a}
+#rp-sheet form{display:grid;gap:12px}#rp-sheet .row{margin:0}#rp-sheet h2{flex:1;font-size:23px}#rp-sheet label{font-weight:500}#rp-sheet p{font-size:15px;color:var(--mut)}#rp-sheet #rp-msg{color:var(--ink);min-height:1.5em}#rp-sheet #rp-msg.bad{color:var(--bad)}
+#rp-pad{max-width:100%;max-height:62vh;justify-self:center;border:1px solid var(--line);cursor:crosshair;touch-action:none}
+#rp-sheet textarea{font:inherit;color:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+#rp-share{background:#b3261e;border-color:#b3261e;color:#fff;font-weight:700}
 .names{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.names label{font-size:14px;color:var(--mut)}.names input{width:100%;height:44px;font-size:16px;color:var(--ink);border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:0 10px}
 footer{background:var(--mist);padding-block:36px 48px}footer ul{padding-left:1.2em;margin:12px 0 0;max-width:46em}footer li{margin-bottom:8px}a{color:inherit}
+@media(min-width:1500px){main{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:56px}#detail{columns:2;column-gap:48px}#detail>*{break-inside:avoid}#detail>#who{column-span:all;margin-bottom:40px}#detail>section+section{margin-top:0;margin-bottom:40px}}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr);gap:40px}main>:last-child{order:-1}.jump{display:inline-flex!important}.band .w{gap:10px;padding-block:10px}}
 @media(max-width:620px){.g{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.band .w{grid-template-columns:repeat(6,1fr);gap:4px 10px}.band .big{grid-column:span 2}.band .net{grid-column:span 3;display:flex;gap:8px;align-items:baseline}.band .net b{font-size:15px}.band .big b{font-size:clamp(15px,5vw,20px)}.band span{font-size:13px}.band .net span{white-space:nowrap}.f{grid-template-columns:7em 1fr 5.4em;gap:8px;font-size:14px}.names{grid-template-columns:1fr 1fr}table{font-size:14px}td,th{padding-inline:3px}}
@@ -59,6 +68,8 @@ body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;hei
 <section id="who"><h2>每人每月拿多少</h2><div class="key"><span><i style="background:var(--div)"></i>出資分紅</span><span><i style="background:var(--lab)"></i>勞務分紅</span></div><div id="people"></div></section>
 <section><h2>店的錢怎麼流</h2><p>從營業額一路扣到可以分的錢。</p><div id="flow" style="margin-top:10px"></div></section>
 <section><h2>各項占比有沒有超過</h2><p>占營業額的百分比，跟一般咖啡廳的大概範圍比。範圍只供參考。</p><table><thead><tr><th>項目</th><th>現在</th><th>一般範圍</th><th>結果</th></tr></thead><tbody id="rt"></tbody></table><p id="rtn" style="margin-top:12px"></p></section>
+<section id="stage" hidden><h2>三個階段各分多少</h2><p>先存預備金，再回本，最後拿去擴大（每月，元）。</p><table><thead><tr id="sgh"></tr></thead><tbody id="sgb"></tbody></table><p id="sgn" style="margin-top:12px"></p></section>
+<section id="fix" hidden><h2>出資找補</h2><div id="fixb" style="margin-top:10px"></div><p id="fixn" style="margin-top:12px"></p></section>
 <section><h2>出力分多少，差多少</h2><p id="shn"></p><table><thead><tr id="shh"></tr></thead><tbody id="sh"></tbody></table></section>
 <section><h2>三個級距怎麼分</h2><p>每一段多賺的分紅，出力的人先分一塊，剩下照出資分（元）。</p><table><thead><tr><th>營業額</th><th>這段分紅</th><th>出力分</th><th>出資分</th></tr></thead><tbody id="tiers"></tbody></table></section>
 <section><h2>生意好壞差多少</h2><p>不同營業額下每人每月拿到的錢（元）。</p><table><thead><tr id="cmph"></tr></thead><tbody id="cmp"></tbody></table></section>
@@ -68,15 +79,26 @@ body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;hei
 <div>
 <form id="ctl"></form>
 <div id="quick"><div class="row" style="margin:12px 0 32px"><button type="button" id="save">儲存</button><button type="button" id="undo">復原</button><button type="button" id="reset">全部恢復預設</button><span id="svm" role="status"></span></div></div>
-<details class="gp"><summary><b>改名字</b><span id="gs7"></span></summary><div class="names" id="names"></div></details>
+<details class="gp"><summary><b>改名字</b><span id="gsn"></span></summary><div class="names" id="names"></div></details>
 </div>
 </main>
 <footer><details class="w"><summary><h2>算法和要注意的事</h2></summary><ul>
 <li>淨利＝營業額－進貨－甜點損耗－店租－水電－雜支－收銀系統－小幫手－稅。先留預備金，剩下才分紅。設備折舊沒有算進去。</li>
-<li>勞務股先從分紅切一塊給顧店的兩人，照天數分；其餘照出資比例分。回本月數只算出資分到的分紅，不算勞務分紅。</li>
+<li>勞務股先從分紅切一塊給顧店的兩人，照天數分（進階規則可以改成照點數）；其餘照出資比例分。回本月數只算出資分到的分紅，不算勞務分紅。</li>
 <li>選「分三級」時是分段算：每多做一段營業額，那一段多賺的分紅才用那一級的勞務股，不會一過線就全部重算。</li>
 <li>顧店的人沒有固定收入，生意差的月份可能一毛都沒有。保底預支是先借，不是多領：分紅夠的時候總額不變，不夠時店先墊，之後扣回。</li>
 <li>虧錢時不分紅，這裡假設虧損照出資比例分攤。民法第 677 條：以勞務出資的合夥人，除非契約另外寫，不分擔損失。但對外欠債時，依第 681 條，店的財產不夠還，合夥人要負連帶責任。</li>
+<li>進階規則的順序：淨利先留稅，剩下的留預備金或再投資，再分給三個人，最後加減代墊、飲料帳和獎金。打開三個階段後，會改用階段的比例，不會跟原本的預備金重複扣。代墊要先算進成本，飲料帳要先算進營業額，獎金會自動算成店的成本。</li>
+<li>開公司的話，分紅要照出資比例，也不能每月發。出力的那一份能不能當成公司的費用，要問會計師。</li>
 <li>稅只用營業額的百分比粗抓，實際看店怎麼登記、開不開發票。押金退租會拿回來，但回本月數保守算，仍把它算進去。簽約前請找記帳士確認。</li>
 </ul></details></footer>
+<button id="rp" type="button">回報</button>
+<dialog id="rp-sheet" aria-labelledby="rp-t"><form>
+<div class="row"><h2 id="rp-t">在圖上圈出要改的地方</h2><button type="button" id="rp-close">關閉</button></div>
+<canvas id="rp-pad" aria-label="目前畫面的截圖，用手指或滑鼠畫紅圈"></canvas>
+<div class="row"><button type="button" id="rp-undo">復原一筆</button><button type="button" id="rp-clear">全部擦掉</button></div>
+<label for="rp-note">哪裡要改</label><textarea id="rp-note" rows="3" maxlength="500" placeholder="例如：這個數字看不懂，想多一個說明"></textarea>
+<div class="row"><button type="button" id="rp-share" hidden>分享到 LINE 等</button><button type="button" id="rp-copy">複製圖片</button><button type="button" id="rp-save">存成圖片</button></div>
+<p>圖裡會有畫面上的數字和名字，只存在這台裝置，要自己傳給別人。</p>
+<p id="rp-msg" role="status"></p></form></dialog>
 <script type="module" src="partner.js"></script></body></html>
