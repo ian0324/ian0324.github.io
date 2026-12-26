@@ -19,12 +19,13 @@ button:hover{border-color:var(--ink)}button[aria-pressed=true]{background:var(--
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
 table td:first-child{overflow-wrap:anywhere}
 .band{background:var(--band);color:var(--bandink);position:sticky;top:0;z-index:5}
-.band .w{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:16px;padding-block:14px;align-items:end}
-.band span{display:block;font-size:14px}.band b{display:block;font-size:clamp(17px,2.4vw,26px);line-height:1.2;white-space:nowrap}.band .big b{font-size:clamp(24px,4.6vw,46px)}
+.band .w{display:grid;grid-template-columns:repeat(3,1.2fr) 1fr 1fr;gap:16px;padding-block:14px;align-items:end}
+.band span{display:block;font-size:14px}.band b{display:block;font-size:clamp(17px,2.4vw,26px);line-height:1.2;white-space:nowrap}.band .big b{font-size:clamp(19px,3vw,36px)}.band .big span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #warn{background:var(--mist);border-bottom:1px solid var(--line)}#warn p{padding-block:12px;font-weight:500}#warn[hidden]{display:none}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:48px;padding-block:32px 56px;align-items:start}
 #save{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700;padding-inline:20px!important}#save:disabled{opacity:.45;cursor:default}#svm{flex-basis:100%;color:var(--mut);font-size:14px}
-section+section{margin-top:40px}
+section+section{margin-top:40px}#ctl #who{margin:0 0 28px}
+.gp{border-top:1px solid var(--line)}.gp:last-child{border-bottom:1px solid var(--line)}.gp[open]{padding-bottom:24px}summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}.gp summary{display:flex;align-items:center;gap:12px;min-height:56px}.gp summary b{font:700 20px/1.3 var(--kai);white-space:nowrap}.gp summary span{margin-left:auto;text-align:right;color:var(--mut);font-size:15px;overflow-wrap:anywhere}.gp>p{color:var(--mut);font-size:14px}summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}footer summary{display:flex;align-items:center;gap:16px;min-height:44px}
 section>p{color:var(--mut);font-size:15px;margin-top:4px}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-top:8px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
 .p{padding-block:14px;border-bottom:1px solid var(--line)}.p>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.p b{font-size:22px}
@@ -44,7 +45,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 footer{background:var(--mist);padding-block:36px 48px}footer ul{padding-left:1.2em;margin:12px 0 0;max-width:46em}footer li{margin-bottom:8px}a{color:inherit}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr);gap:40px}main>:last-child{order:-1}.jump{display:inline-flex!important}.band .w{gap:10px;padding-block:10px}}
 @media(max-width:620px){.g{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:520px){.band .w{grid-template-columns:repeat(3,1fr);gap:4px 10px}.band .big{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline}.band span{font-size:13px}.f{grid-template-columns:7em 1fr 5.4em;gap:8px;font-size:14px}.names{grid-template-columns:1fr 1fr}table{font-size:14px}td,th{padding-inline:3px}}
+@media(max-width:520px){.band .w{grid-template-columns:repeat(6,1fr);gap:4px 10px}.band .big{grid-column:span 2}.band .net{grid-column:span 3;display:flex;gap:8px;align-items:baseline}.band .net b{font-size:15px}.band .big b{font-size:clamp(15px,5vw,20px)}.band span{font-size:13px}.band .net span{white-space:nowrap}.f{grid-template-columns:7em 1fr 5.4em;gap:8px;font-size:14px}.names{grid-template-columns:1fr 1fr}table{font-size:14px}td,th{padding-inline:3px}}
 body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;height:30px;background:radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 12.5% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 16.7% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 20% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 25% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 33.3% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 40% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 3.4px,#0000 4px) 50% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 60% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 66.7% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 75% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 80% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 83.3% 2px/8px 8px no-repeat,radial-gradient(circle,#efe6cf 2.4px,#0000 3px) 87.5% 2px/8px 8px no-repeat,repeating-linear-gradient(#e2bd7e 0 1px,#0000 1px 3px) 0 11px/100% 19px no-repeat,linear-gradient(#5b2219,#35130e)}
 </style></head><body>
 <header class="w"><h1>開店合夥分潤試算</h1>
@@ -54,7 +55,7 @@ body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;hei
 <div id="warn" role="status" hidden><div class="w" id="warnin"></div></div>
 <main class="w">
 <div id="detail">
-<section><h2>每人每月拿多少</h2><div class="key"><span><i style="background:var(--div)"></i>出資分紅</span><span><i style="background:var(--lab)"></i>勞務分紅</span></div><div id="people"></div></section>
+<section id="who"><h2>每人每月拿多少</h2><div class="key"><span><i style="background:var(--div)"></i>出資分紅</span><span><i style="background:var(--lab)"></i>勞務分紅</span></div><div id="people"></div></section>
 <section><h2>店的錢怎麼流</h2><p>從營業額一路扣到可以分的錢。</p><div id="flow" style="margin-top:10px"></div></section>
 <section><h2>各項占比有沒有超過</h2><p>占營業額的百分比，跟一般咖啡廳的大概範圍比。範圍只供參考。</p><table><thead><tr><th>項目</th><th>現在</th><th>一般範圍</th><th>結果</th></tr></thead><tbody id="rt"></tbody></table><p id="rtn" style="margin-top:12px"></p></section>
 <section><h2>出力分多少，差多少</h2><p id="shn"></p><table><thead><tr id="shh"></tr></thead><tbody id="sh"></tbody></table></section>
@@ -66,15 +67,15 @@ body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;hei
 <div>
 <form id="ctl"></form>
 <div id="quick"><div class="row" style="margin:12px 0 32px"><button type="button" id="undo">復原</button><button type="button" id="reset">全部恢復預設</button></div></div>
-<fieldset><legend>改名字</legend><div class="names" id="names"></div></fieldset>
+<details class="gp"><summary><b>改名字</b><span id="gs7"></span></summary><div class="names" id="names"></div></details>
 </div>
 </main>
-<footer><div class="w"><h2>算法和要注意的事</h2><ul>
+<footer><details class="w"><summary><h2>算法和要注意的事</h2></summary><ul>
 <li>淨利＝營業額－進貨－甜點損耗－店租－水電－雜支－收銀系統－小幫手－稅。先留預備金，剩下才分紅。設備折舊沒有算進去。</li>
 <li>勞務股先從分紅切一塊給顧店的兩人，照天數分；其餘照出資比例分。回本月數只算出資分到的分紅，不算勞務分紅。</li>
 <li>選「分三級」時是分段算：每多做一段營業額，那一段多賺的分紅才用那一級的勞務股，不會一過線就全部重算。</li>
 <li>顧店的人沒有固定收入，生意差的月份可能一毛都沒有。保底預支是先借，不是多領：分紅夠的時候總額不變，不夠時店先墊，之後扣回。</li>
 <li>虧錢時不分紅，這裡假設虧損照出資比例分攤。民法第 677 條：以勞務出資的合夥人，除非契約另外寫，不分擔損失。但對外欠債時，依第 681 條，店的財產不夠還，合夥人要負連帶責任。</li>
 <li>稅只用營業額的百分比粗抓，實際看店怎麼登記、開不開發票。押金退租會拿回來，但回本月數保守算，仍把它算進去。簽約前請找記帳士確認。</li>
-</ul></div></footer>
-<script type="module" src="shop-partner.js?v=f7b4e45f"></script></body></html>
+</ul></details></footer>
+<script type="module" src="shop-partner.js?v=0d393432"></script></body></html>

@@ -63,8 +63,11 @@ const ratio=(r,s)=>{const f=v=>+(v/s.rev*100).toFixed(1),row=(l,v,a,b,net)=>{con
  return[...RG.map(([l,k,a,b])=>row(l,k.reduce((x,i)=>x+r.cost[i],0),a,b)),{l:'稅',p:f(r.cost.tax)},row('淨利',r.net,10,20,1)]};
 const months=n=>!Number.isFinite(n)?'無法回本':n>600?'超過 50 年':Math.ceil(n)+' 個月';
 
-$('ctl').innerHTML=G.map((g,i)=>`<fieldset><legend>${g[0]}</legend><p data-t="${g[1]}"></p><div class="g">${g[2].map(([id,l,a,b,st,u,,h])=>`<div class="s"><label for="${id}" data-t="${l}"></label><span><input type="number" inputmode="decimal" id="${id}-n" min="0" step="any">${u}</span><input type="range" id="${id}" min="${a}" max="${b}" step="${st}"><small id="${id}-h">${h||''}</small></div>`).join('')}</div></fieldset>`).join('');
+// 營業額一直開著，其他設定收起來，標題旁邊直接寫現在的數字
+$('ctl').innerHTML=G.map((g,i)=>`${i?`<details class="gp"><summary><b>${g[0]}</b><span id="gs${i}"></span></summary>`:`<fieldset><legend>${g[0]}</legend>`}<p data-t="${g[1]}"></p><div class="g">${g[2].map(([id,l,a,b,st,u,,h])=>`<div class="s"><label for="${id}" data-t="${l}"></label><span><input type="number" inputmode="decimal" id="${id}-n" min="0" step="any">${u}</span><input type="range" id="${id}" min="${a}" max="${b}" step="${st}"><small id="${id}-h">${h||''}</small></div>`).join('')}</div>${i?'</details>':'</fieldset>'}`).join('');
 $('ctl').firstElementChild.after($('quick'));
+// 窄螢幕：每人拿多少緊跟在營業額下面，不用滑到最底
+const nar=matchMedia('(max-width:860px)'),place=()=>nar.matches?$('quick').after($('who')):$('detail').prepend($('who'));nar.addEventListener('change',place);place();
 $('pf').closest('.g').insertAdjacentHTML('beforebegin','<div class="row" role="group" aria-label="分紅方式" style="margin-top:10px"><button type="button" id="mflat">不分級距</button><button type="button" id="mtier">分三級</button></div>');
 $('names').innerHTML=[['I','找來經營的'],['B','想開店、會顧店'],['C','只出錢']].map(([k,l])=>`<label>${l}<input id="nm${k}" maxlength="8"></label>`).join('');
 
@@ -85,7 +88,8 @@ function draw(){
  for(const i of [0,1,2,3])h('p'+i,`${S.I} ${sh('I',S['p'+i])}、${S.B} ${sh('B',S['p'+i])}，照天數分`);
  for(const i of [1,2,3])h('t'+i,S.rev>S['t'+i]?`已超過 ${yen(S.rev-S['t'+i])}`:S.rev===S['t'+i]?'剛好做到':`還差 ${yen(S['t'+i]-S.rev)}`);
  h('adv',S.adv?`分紅不到這個數，店先墊差額，之後從分紅扣回（做滿 5 天的金額）`:'0 就是沒有保底');
- $('top').innerHTML=`<div class="big"><span>${n('I')} 每月總收入</span><b>${yen(r.P.I.t)}</b></div><div><span>${r.net<0?'店每月虧損':'店每月淨利'}</span><b>${yen(Math.abs(r.net))}</b></div><div><span>可分紅</span><b>${yen(Math.max(0,r.pool))}</b></div><div><span>回本</span><b>${months(r.back)}</b></div>`;
+ $('top').innerHTML=['I','B','C'].map(p=>`<div class="big"><span>${n(p)} 每月拿</span><b>${yen(r.P[p].t).replace('-','−')}</b></div>`).join('')+`<div class="net"><span>${r.net<0?'店每月虧損':'店每月淨利'}</span><b>${yen(Math.abs(r.net))}</b></div><div class="net"><span>回本</span><b>${months(r.back)}</b></div>`;
+ const gs=['',`每天 ${yen(div(S.rev,S.od))}`,`共 ${wan(r.cap/1e4)}`,`${S.I} ${S.dI} 天、${S.B} ${S.dB} 天`,S.flat?`出力先分 ${S.pf}%`:'分三級',`共 ${yen(Object.values(r.cost).reduce((a,b)=>a+b,0))}`,`共 ${wan(r.need/1e4)}`,`${S.I}、${S.B}、${S.C}`];gs.forEach((t,i)=>{if(i)$('gs'+i).textContent=t});
  const W=[];
  if(r.net<0)W.push(`這樣每月虧 ${yen(-r.net)}，沒有分紅。`);
  if(r.adv>=.5)W.push(`分紅不到保底，店每月要先墊 ${yen(r.adv)}，之後要從分紅扣回。`);
