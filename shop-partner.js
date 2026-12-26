@@ -121,15 +121,17 @@ const ratio=(r,s)=>{const f=v=>+(v/s.rev*100).toFixed(1),row=(l,v,a,b,net)=>{con
 const months=n=>!Number.isFinite(n)?'無法回本':n>600?'超過 50 年':Math.ceil(n)+' 個月';
 
 // 營業額一直開著，其他設定收起來，標題旁邊直接寫現在的數字
-$('ctl').innerHTML=G.map((g,i)=>`${i?`<details class="gp"><summary><b>${g[0]}</b><span id="gs${i}"></span></summary>`:`<fieldset><legend>${g[0]}</legend>`}<p data-t="${g[1]}"></p><div class="g">${g[2].map(([id,l,a,b,st,u,,h])=>`<div class="s"><label for="${id}" data-t="${l}"></label><span><input type="number" inputmode="decimal" id="${id}-n" min="0" step="any">${u}</span><input type="range" id="${id}" min="${a}" max="${b}" step="${st}"><small id="${id}-h">${h||''}</small></div>`).join('')}</div>${i?'</details>':'</fieldset>'}`).join('');
+$('ctl').innerHTML=G.map((g,i)=>`${i?`<details class="gp${i===4?'':' gc'}"><summary><b>${g[0]}</b><span id="gs${i}"></span></summary>`:`<fieldset><legend>${g[0]}</legend>`}<p data-t="${g[1]}"></p><div class="g">${g[2].map(([id,l,a,b,st,u,,h])=>`<div class="s"><label for="${id}" data-t="${l}"></label><span><input type="number" inputmode="decimal" id="${id}-n" min="0" step="any">${u}</span><input type="range" id="${id}" min="${a}" max="${b}" step="${st}"><small id="${id}-h">${h||''}</small></div>`).join('')}</div>${i?'</details>':'</fieldset>'}`).join('');
 $('ctl').firstElementChild.after($('quick'));
 // 其他業務的清單先做好 9 列，沒用到的藏起來
 $('jobs').innerHTML=N.map(i=>`<div class="job" id="j${i}"><input id="n${i}" maxlength="8" aria-label="業務名稱" placeholder="業務名稱"><span><input type="number" inputmode="decimal" id="q${i}" min="0" max="999" aria-label="大約幾小時"> 小時</span><select id="w${i}" aria-label="誰負責">${WHO.map((_,k)=>`<option value="${k}"></option>`).join('')}</select><button type="button" id="x${i}" aria-label="刪除這一項">×</button></div>`).join('');
 // 窄螢幕：每人拿多少緊跟在營業額下面，不用滑到最底
-const nar=matchMedia('(max-width:860px)'),wide=matchMedia('(min-width:1500px)'),place=()=>{const cp=$('copy').parentNode,nm=$('names').closest('details');
- // 寬螢幕三欄：流程圖在中間、出力怎麼分在右欄；兩欄時反過來，左欄才不會太長
+const mid=$('mid'),nar=matchMedia('(max-width:860px)'),wide=matchMedia('(min-width:1500px)'),place=()=>{const cp=$('copy').parentNode,nm=$('names').closest('details');
+ // 寬螢幕三欄：各項設定和出力怎麼分在中間，營業額和流程圖在右欄；兩欄時設定留在營業額下面
+ const gs=[...document.querySelectorAll('.gc')];
  if(nar.matches)$('quick').after($('who'));else $('detail').prepend($('who'));
- if(wide.matches){cp.before($('fc'));nm.after($('lab'))}else{cp.before($('lab'));nar.matches?cp.before($('fc')):nm.after($('fc'))}};nar.addEventListener('change',place);wide.addEventListener('change',place);place();
+ if(wide.matches){mid.append(...gs,nm,$('lab'));$('flow').after(mid);$('ctl').after($('fc'),cp)}
+ else{$('ctl').append(...gs);$('ctl').after(nm);$('detail').append($('lab'),$('fc'),cp);if(!nar.matches)nm.after($('fc'));mid.remove()}};nar.addEventListener('change',place);wide.addEventListener('change',place);place();
 $('res').closest('.g').insertAdjacentHTML('beforebegin','<div class="row" role="group" aria-label="預備金怎麼留" style="margin-top:10px"><button type="button" id="rx0">照淨利的比例</button><button type="button" id="rx1">固定金額</button></div>');
 // 每月成本放在「店的錢怎麼流」裡，圓餅圖上面
 $('pieb').before($('rent').closest('details'));
