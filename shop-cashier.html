@@ -85,7 +85,7 @@ img{max-width:100%;height:auto;display:block;border-radius:4px}
 <li><b>記帳的人</b>登記買了什麼、多少錢，拍下收據。</li>
 <li><b>審核的人</b>按核可，或寫原因退回。</li>
 <li><b>管錢的人</b>付款，再做記號。</li>
-<li><b>每月結算：</b>記帳的人送出後，那個月就鎖住。審核確認，再照<a href="shop.html">合夥規則</a>分錢。</li>
+<li><b>每月結算：</b>顧店時數從上班月曆自動加總，記帳的人送出後，那個月就鎖住。審核確認，再照<a href="shop.html">合夥規則</a>分錢。</li>
 </ol>
 <div class="two big2">
 <figure class="shot"><a href="ps-book.jpg"><img src="ps-book.jpg" width="1280" height="1025" loading="lazy" alt="帳務頁：兩筆支出因為沒有附收據被退回，要修改"></a><figcaption>被退回的，看得到原因</figcaption></figure>
@@ -113,6 +113,7 @@ img{max-width:100%;height:auto;display:block;border-radius:4px}
 <li>點完鈔可以記「把錢收走」：抽屜留多少找零金、收走多少、誰拿的，隔天的找零錢自動帶好。</li>
 <li>記帳的每個選項下面都有一行說明，寫什麼時候用。</li>
 <li>2,000 元以下的貨款，店裡的人可以自己從抽屜付，拍收據當場記，審核的人之後再看。</li>
+<li>多了「上班月曆」：看得到誰哪天上班，自己點日子填時數，結算會自動帶進去。</li>
 <li>店員可以自己改密碼。</li>
 </ul>
 <p>這一批還在測試，試用沒問題才會換到店裡。想先玩，<a href="shop-demo/">測試店</a>裡已經是新的。</p>
@@ -167,7 +168,7 @@ img{max-width:100%;height:auto;display:block;border-radius:4px}
 <div class="back fend">隔天的開店找零錢，會自動帶昨天留在抽屜的</div></div>
 <h3 id="flow-month">五、月底結帳</h3>
 <div class="flow fx">
-<div class="fr"><div class="fm"><div class="node c-me"><span class="who b-me">記帳的人</span> <span class="t">下個月開始後，按「送出結算」</span><small>營業額扣掉支出，就是淨利。送出後那個月會鎖住。</small></div><div class="arrow">↓</div></div><ul class=fc><li><b>還有支出沒審完</b><span>不能送，先處理完。</span></li><li><b>房租這種固定支出還沒記</b><span>按送出，或按「這個月沒有」。</span></li><li><b>有一類完全沒有支出</b><span>會再問一次是不是漏記。</span></li></ul></div>
+<div class="fr"><div class="fm"><div class="node c-me"><span class="who b-me">記帳的人</span> <span class="t">下個月開始後，按「送出結算」</span><small>營業額扣掉支出，就是淨利。每個人的時數從上班月曆自動加總。送出後那個月會鎖住。</small></div><div class="arrow">↓</div></div><ul class=fc><li><b>有人忘了填上班時數</b><span>送出前補上，記帳的人也可以幫忙填。</span></li><li><b>還有支出沒審完</b><span>不能送，先處理完。</span></li><li><b>房租這種固定支出還沒記</b><span>按送出，或按「這個月沒有」。</span></li><li><b>有一類完全沒有支出</b><span>會再問一次是不是漏記。</span></li></ul></div>
 <div class="fr"><div class="fm"><div class="node c-boss"><span class="who b-boss">審核的人</span> <span class="t">看過數字，按「確認結算」</span></div><div class="arrow">↓</div></div><ul class=fc><li><b>數字不對</b><span>寫原因退回，改好再回到上一步重送。</span></li><li><b>送出後才補傳進來的單</b><span>會顯示差多少。要算進去，就退回重算。</span></li></ul></div>
 <div class="fr"><div class="fm"><div class="node c-ai"><span class="who b-ai">管錢的人</span> <span class="t">照結算的金額分錢，付一個做一個記號</span><small>先留預備金，再照<a href="shop.html">合夥規則</a>分</small></div></div><ul class=fc><li><b>這個月虧錢</b><span>會顯示每個人要分攤多少。</span></li><li><b>收據晚拿到</b><span>日期填今天，算進這個月的帳。</span></li></ul></div>
 </div>

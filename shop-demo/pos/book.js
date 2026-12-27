@@ -1,4 +1,4 @@
-export default function book({$,H,esc,nf,num,ymd,hm,call,COST,shrink,me,month,setMonth,setDay,refresh}){
+export default function book({$,H,esc,nf,num,ymd,hm,call,COST,shrink,me,month,setMonth,setDay,setWork,refresh}){
 const D={book:'記帳',audit:'審核',cash:'管錢'},CAT=Object.fromEntries(COST),KIND={cost:'每月支出',cap:'開店支出',in:'出資'};
 const KH={cost:'每個月開店要花的，像食材、房租、水電。會從當月賺的錢扣掉，剩下的才分紅。',cap:'開店時一次買齊的，像咖啡機、冷氣、桌椅、裝潢。只記下開店總共花多少，不會扣到每個月的分紅。',in:'合夥人把錢拿進店裡。這是進帳，不是花費。'},
  CH={cogs:'做餐點和飲料的材料，像鮮奶、茶葉、水果。',rent:'店面的租金。',util:'水費、電費、瓦斯費、網路費。',misc:'其他零碎的，像垃圾袋、清潔用品、修東西。',help:'付給小幫手的薪水。',tax:'要繳的稅。'},
@@ -76,7 +76,7 @@ function settle(){const m=month(),s=d.settle[m],c=s||d.calc,over=m<ymd().slice(0
  return `<section><h3>${ym(m)}結算 <span class="bs ${s?.st==='done'?'paid':s?'new':''}">${s?s.st==='done'?'已確認':'等確認':'還沒送出'}</span></h3>
 ${!s&&d.ready?.[m]?`<p class="bwhy">上次被退回：${esc(d.ready[m])}</p>`:''}${fx.length&&over?`<p class="bwhy">固定支出還沒處理：${fx.map(x=>esc(x.what)).join('、')}。到「要處理」按送出，或按「這個月沒有」。</p>`:''}${d.gap?`<p class="mut">這個月關店點鈔合計${d.gap>0?'多':'少'}了 ${nf(Math.abs(d.gap))} 元，沒有算進淨利。</p>`:''}${d.late?`<p class="bwhy">送出結算後，營業額又${d.late>0?'多':'少'}了 ${nf(Math.abs(d.late))} 元（可能是斷線補傳的訂單）。要算進去的話，請審核的人退回重算。</p>`:''}
 <div class="bl"><span>營業額</span><span>${nf(c.rev)}</span></div>${rows}<div class="pp"><span>淨利</span><b>${nf(c.net)} 元</b></div>${c.keep?`<div class="bl"><span>留在店裡的預備金</span><span>${nf(c.keep)}</span></div>`:''}
-${miss.length&&!s?`<p class="bwhy">這個月還沒有記：${miss.join('、')}。沒記的先當 0 元。</p>`:''}${hand.length&&!s?`<p class="mut">${hand.join('、')}是在報表手填的總額，沒有逐筆紀錄。</p>`:''}${pend?`<p class="bwhy">還有 ${pend} 筆支出沒審核完，處理完才能送出。</p>`:''}${c.share[0].h==null?'':`<h4>這個月顧店時數</h4>${!s&&can('book')?`<form class="bh" id="bh">${c.share.map((h,i)=>`<label>${esc(h.n)}<input type="number" min="0" max="744" required inputmode="numeric" name="h${i+1}" value="${h.h}"></label>`).join('')}<button>儲存時數</button></form>`:`<p>${c.share.map(h=>`${esc(h.n)} ${nf(h.h)} 小時`).join('、')}</p>`}${d.hours||s?'':'<p class="mut">現在是平常的時數，請改成這個月實際的。</p>'}`}</section>
+${miss.length&&!s?`<p class="bwhy">這個月還沒有記：${miss.join('、')}。沒記的先當 0 元。</p>`:''}${hand.length&&!s?`<p class="mut">${hand.join('、')}是在報表手填的總額，沒有逐筆紀錄。</p>`:''}${pend?`<p class="bwhy">還有 ${pend} 筆支出沒審核完，處理完才能送出。</p>`:''}${c.share[0].h==null?'':`<h4>這個月顧店時數</h4><p>${c.share.map(h=>`${esc(h.n)} ${h.h} 小時`).join('、')}</p>${s?'':`${d.lost?.length?`<p class="bwhy">找不到叫「${d.lost.map(esc).join('」「')}」的帳號，時數先當 0。帳號的名字要跟報表「分潤規則」的一樣。</p>`:''}${hs?'':'<p class="bwhy">這個月還沒有人填上班時數，可以分的錢會全部照出資分。</p>'}<p class="mut">從<a href="#work" data-wmon="${m}" style="color:inherit">上班月曆</a>自動加總。${over?'漏填的，送出結算前都可以補。':''}</p>`}`}</section>
 <section><h3>每個人${c.net<0?'要補多少':'拿多少'}</h3>${pool>0&&hs?`<p class="mut">可以分的 ${nf(pool)} 元裡，${nf(lab)} 元照顧店時數分${lab<hs*r.pv?`（最多 ${r.lab}%，所以每小時大約 ${nf(lab/hs)} 元）`:`（每小時 ${nf(r.pv)} 元）`}，剩下 ${nf(pool-lab)} 元照出資分。</p>`:''}${c.share.map((h,i)=>`<div class="pp"><span>${esc(h.n)}${h.paid?`<small class="mut">　${md(ymd(h.paid))} 結清</small>`:''}</span><b>${nf(Math.abs(h.v))} 元</b>${s?.st==='done'&&h.v&&can('cash')?`<button data-set="${h.paid?'unpaid':'paid'}" data-i="${i}">${h.paid?'改回還沒結清':h.v<0?'收到補款了':'已經給了'}</button>`:''}</div>`).join('')}${tail}</section>${s?`<section><h3>誰做了什麼</h3>${hist(s.hist)}</section>`:''}`}
 function fund(){const l=d.items.filter(x=>x.kind!=='cost'),s=f=>l.filter(f).reduce((t,x)=>t+x.amt,0),got=s(x=>x.kind==='in'&&x.st==='paid'),cap=s(x=>x.kind==='cap'&&'post ok paid'.includes(x.st));
  return `<section><h3>開店資金</h3>${[1,2,3].map(i=>{const g=s(x=>x.kind==='in'&&x.st==='paid'&&x.who===String(i)),t=d.split['c'+i]*1e4;return `<div class="pp"><span>${esc(person(i))}<small class="mut">　說好出 ${nf(t)}</small></span><b>${nf(g)} 元</b></div>`}).join('')}
@@ -92,7 +92,7 @@ $('btabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.ta
 $('bmon').onchange=e=>{if(/^\d{4}-\d\d$/.test(e.target.value)){setMonth(e.target.value);e.target.blur();load().catch(()=>say('連不上網路'))}};
 async function seen(){if(busy)return;busy=true;const l=d.items.filter(x=>x.st==='post');try{for(const x of l)await call('bookmove',{id:x.id,upd:x.upd,to:'seen'});say(`${l.length} 筆都看過了`,1)}catch(x){say(x.status?x.message:'連不上網路，有幾筆還沒存到')}finally{busy=false}await load().catch(()=>{})}
 const item=id=>d.items.find(x=>x.id===id);
-$('bbody').onclick=e=>{const cd=e.target.closest('[data-cday]');if(cd)return setDay(cd.dataset.cday);const b=e.target.closest('button');if(!b||b.form||Date.now()-lastGo<500)return;const q=b.dataset;
+$('bbody').onclick=e=>{const cd=e.target.closest('[data-cday]');if(cd)return setDay(cd.dataset.cday);const wl=e.target.closest('[data-wmon]');if(wl)return setWork(wl.dataset.wmon);const b=e.target.closest('button');if(!b||b.form||Date.now()-lastGo<500)return;const q=b.dataset;
  if(q.pic){$('zoom').lastChild.src=q.pic;$('zoom').showModal()}
  else if(q.go){const x=item(q.id);if(x)post('bookmove',{id:x.id,upd:x.upd,to:q.go,...(q.way?{way:q.way}:{}),...(q.ago?{ago:1}:{})},{ok:'已核可',seen:'記下了',paid:'已記下',unpaid:'已改回',del:'已刪掉'}[q.go])}
  else if(q.ask){ask=q.id;askTo=q.ask;draw();$('bbody').querySelector('.brej input')?.focus()}
@@ -108,6 +108,6 @@ $('bbody').onclick=e=>{const cd=e.target.closest('[data-cday]');if(cd)return set
  else if('send' in q)post('settle',{m:month(),to:'send',net:d.calc.net},'已送出結算');
  else if(q.set)post('settle',{m:month(),to:q.set,...(q.i?{i:+q.i}:{})},'已記下')};
 $('bbody').addEventListener('click',e=>{if(e.target.closest('[data-noask]')){document.activeElement.blur();ask='';draw()}});
-$('bbody').onsubmit=e=>{e.preventDefault();if(e.target.id==='bh'){const b={m:month()};for(const i of e.target.querySelectorAll('input'))b[i.name]=num(i.value)??0;document.activeElement.blur();return post('hours',b,'時數已儲存')}const f=e.target,w=f.querySelector('input').value.trim(),x=item(f.dataset.id);document.activeElement.blur();
+$('bbody').onsubmit=e=>{e.preventDefault();const f=e.target,w=f.querySelector('input').value.trim(),x=item(f.dataset.id);document.activeElement.blur();
  if(f.dataset.to==='back')post('settle',{m:f.dataset.id,to:'back',why:w},'已退回，可以重新結算');else if(x)post('bookmove',{id:x.id,upd:x.upd,to:'no',why:w},'已退回')};
 return{load,add(){if(d&&can('book')&&!form)open()}}}

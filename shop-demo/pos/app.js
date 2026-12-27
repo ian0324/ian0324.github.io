@@ -10,7 +10,7 @@ const WAY={cash:'現金',line:'LINE Pay',card:'刷卡',other:'其他'};
 const COST=[['cogs','進貨（含損耗）',r=>r*.385],['rent','店租',()=>20000],['util','水電瓦斯網路',()=>12000],['misc','雜支',()=>20000],['help','小幫手',()=>14213],['tax','稅',r=>r*.03]];
 const RULE={lab:70,pv:205,res:15,n1:'A',c1:35,h1:173,n2:'B',c2:35,h2:173,n3:'C',c3:35,h3:0};
 const cart0=()=>{const c=LS.get('cart',null);return Array.isArray(c?.lines)?c:{lines:[],way:'cash',kind:'內用'}};
-const RL=[['pv','出力每小時（元）'],['lab','出力最多拿（%）'],['res','預備金（%）'],...[1,2,3].flatMap(i=>[['n'+i,`第 ${i} 人名字`],['c'+i,'出資（萬）'],['h'+i,'平常每月顧店時數']])];
+const RL=[['pv','出力每小時（元）'],['lab','出力最多拿（%）'],['res','預備金（%）'],...[1,2,3].flatMap(i=>[['n'+i,`第 ${i} 人名字`],['c'+i,'出資（萬）']])];
 let me=LS.get('me',null),menu=LS.get('menu',[]),menuOk=false,cart=cart0(),got='',disc=cart.disc||'',note=cart.note||'',last=null,voiding='',waying='',day=ymd(),mon=day.slice(0,7),seenDay=day;
 const bring=/^#bring=(.+)/.exec(location.hash);
 if(bring){try{const old=JSON.parse(decodeURIComponent(bring[1])),has=new Set(LS.get('box',[]).map(e=>JSON.stringify([e.p,e.b,e.t]))),add=old.filter(e=>e&&typeof e.p==='string'&&/^[a-z]{1,20}$/.test(e.p)&&e.b&&typeof e.b==='object'&&!has.has(JSON.stringify([e.p,e.b,e.t]))).map(e=>{delete e.held;return e});
@@ -68,6 +68,7 @@ let turn=0;
 async function pull(){if(!authed)return;const id=++turn,v=view(),g=gen;
  try{const days=new Set([ymd()]);if(v==='today')days.add(day);
   for(const d of days){const r=await call(`sync?day=${d}&since=${since[d]||0}`);if(g!==gen)return;since[d]=r.now;r.orders.forEach(keepSrv);if(!pending('menu').length||id===turn)setMenu(r.menu);if(!pending('closing').length)docs['closings/'+d]=r.closing;if(!pending('photo').length)photos=r.photos||{};webs=(r.web||[]).filter(o=>o.day===ymd());left=(r.web||[]).filter(o=>o.day!==ymd());webset=r.webset||{};LS.set('webs',{day:ymd(),webs,left,webset});todoN(r.todos);ring()}
+  if(v==='work')await loadWork();
   if(v==='report'&&boss()){const m=mon,r=await call('month?m='+m);if(g!==gen)return;r.orders.forEach(keepSrv);if(!pending('costs').length)docs['months/'+m]=r.costs;docs['book/'+m]=r.book;docs['settle/'+m]=r.settle;if(!pending('split').length)docs.split=r.split;docs['hours/'+m]=r.hours;docs.duty=r.duty}
   if(v==='book'&&boss()){const b=await books();await b.load();if(jot){jot=false;b.add()}}
   if(!box.length)stale='';say();draw();if(box.length)flush()}
@@ -122,7 +123,7 @@ function ring(){const now=Date.now(),n=webs.filter(o=>o.state==='new').map(o=>o.
  heard=new Set([...(heard||[]),...n])}
 const wst=o=>box.some(e=>e.p==='order'&&!e.clash&&[].concat(e.b.web||[]).includes(o.id))?'done':o.state;
 let later=new Set(),okAt=0;
-function popup(){const l=(view()==='home'||view()==='web'&&!tb)?[]:webs.filter(o=>o.state==='new'&&!later.has(o.id)),o=l[0],v=view(),wide=innerWidth>900,bar=BACK.includes(v)||['close','today','menu','pw','spend'].includes(v)||v==='order'&&(wide?!!count():$('cart').classList.contains('up'));$('pop').hidden=!o;$('pop').classList.toggle('strip',bar);if(!o){popAt=0;$('pop').dataset.o='';return}
+function popup(){const l=(view()==='home'||view()==='web'&&!tb)?[]:webs.filter(o=>o.state==='new'&&!later.has(o.id)),o=l[0],v=view(),wide=innerWidth>900,bar=BACK.includes(v)||['close','today','menu','pw','spend','work'].includes(v)||v==='order'&&(wide?!!count():$('cart').classList.contains('up'));$('pop').hidden=!o;$('pop').classList.toggle('strip',bar);if(!o){popAt=0;$('pop').dataset.o='';return}
  if($('pop').dataset.o!==o.id){$('pop').dataset.o=o.id;popAt=Date.now()}
  H('pop',bar?`<button data-see>有 ${l.length} 張新的單，按這裡先看</button>`:`<h3>有新的線上訂單${l.length>1?`（${l.length} 張）`:''}</h3><p><b>${esc(at(o))}</b>　線上 ${o.no}　${nf(o.total)} 元</p><p>${o.items.map(i=>`${esc(i.n)} ×${i.q}`).join('、')}</p>${o.note?`<p class="nt">${esc(o.note)}</p>`:''}<div class="row seg"><button class="go" data-ok="${esc(o.id)}">接單</button><button data-later="${esc(o.id)}">等等再看</button></div>`)}
 $('sub').onclick=e=>{if(e.target.closest('[href="#web"]')&&view()==='web'&&tb){tb='';draw()}};
@@ -164,7 +165,7 @@ $('wf').onsubmit=e=>{e.preventDefault();act(()=>call('webset',{tables:num($('wf1
 
 /* ---- 帳務（只有後台有，用到才載入） ---- */
 let bk,cday='',jot=false,todos=[];const todoN=l=>{todos=l||[];const n=todos.reduce((a,x)=>a+x[0],0);$('bn').hidden=!n;$('bn').textContent=n||''};
-const books=()=>bk??=import('./book.js').then(m=>m.default({$,H,esc,nf,num,ymd,hm,call,COST,shrink,me:()=>me,month:()=>mon,setDay:d=>{cday=d},setMonth:m=>{mon=m},refresh:todoN})).catch(e=>{bk=null;throw e});
+const books=()=>bk??=import('./book.js').then(m=>m.default({$,H,esc,nf,num,ymd,hm,call,COST,shrink,me:()=>me,month:()=>mon,setDay:d=>{cday=d},setWork:m=>{wjump=m},setMonth:m=>{mon=m},refresh:todoN})).catch(e=>{bk=null;throw e});
 
 /* ---- 今日與報表 ---- */
 const rows=(l,mx)=>l.map(([k,v,t])=>`<div class="b"><span>${k}</span><i style="width:${v/(mx||1)*100}%"></i><em>${t}</em></div>`).join('')||'<p class="mut">還沒有資料。</p>';
@@ -204,7 +205,7 @@ function drawMon(){const a=orders(mon),l=live(a),[y,m]=mon.split('-');$('mt').te
  const bc=docs['book/'+mon]||{},c={...docs['months/'+mon],...bc},st=docs['settle/'+mon],s={...RULE,...docs.split},hh=docs['hours/'+mon]||{};let cost=0;
  for(const [k,,f] of COST){const e=$('c-'+k);if(document.activeElement!==e)e.value=c[k]??'';e.placeholder=nf(f(rev));e.disabled=k in bc||!!st?.st||!!docs.duty&&c[k]==null;e.title=k in bc?'帳務裡核可的合計':'';cost+=c[k]??f(rev)}
  for(const [k] of RL)if(document.activeElement!==$('r-'+k))$('r-'+k).value=s[k];
- const net=rev-cost,pool=net>0?net*(1-Math.min(100,s.res)/100):net,cap=s.c1+s.c2+s.c3,hr=i=>hh['h'+i]??s['h'+i],dd=hr(1)+hr(2)+hr(3),L=pool>0?Math.min(dd*s.pv/pool,s.lab/100):0;
+ const net=rev-cost,pool=net>0?net*(1-Math.min(100,s.res)/100):net,cap=s.c1+s.c2+s.c3,hr=i=>hh['h'+i]??0,dd=hr(1)+hr(2)+hr(3),L=pool>0?Math.min(dd*s.pv/pool,s.lab/100):0;
  $('cbook').hidden=!Object.keys(bc).length&&!docs.duty;if(st?.st){$('split').innerHTML=`<p class="mut">這個月已經送出結算，以<a href="#book">帳務</a>的數字為準。</p><div class="pp"><span>淨利</span><b>${nf(st.net)}</b></div>`+st.share.map(h=>`<div class="pp"><span>${esc(h.n)}${h.v<0?' 要分攤':''}</span><b>${nf(h.v)} 元</b></div>`).join('');return}
  $('split').innerHTML=l.length?`<div class="pp"><span>淨利（營業額扣掉成本）</span><b>${nf(net)}</b></div>`+[1,2,3].map(i=>{const v=pool*((cap?s['c'+i]/cap:0)*(1-L)+(dd?hr(i)/dd:0)*L);return `<div class="pp"><span>${esc(s['n'+i])}${pool<0?' 要分攤':''}</span><b>${nf(v)} 元</b></div>`}).join('')+(mon===ymd().slice(0,7)?'<p class="mut" style="margin-top:8px">這個月還沒過完，成本是用整個月算，月底看才準。</p>':''):'<p class="mut">這個月有訂單後就會算出來。</p>'}
 function drawMenu(){$('cats').innerHTML=cats().map(c=>`<option value="${esc(c)}">`).join('');const L=$('mlist');
@@ -227,13 +228,13 @@ let after='';
 function shut(){if(!boss())return;gen++;day=ymd();me={...me,role:'staff',locked:1};LS.set('me',me);todoN([]);srv={};since={};docs={};draw()}
 $('lock').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;$('lke').textContent='';
  try{await call('unlock',{pw:$('lkp').value});$('lkp').value='';for(const x of box)delete x.held;LS.set('seen',Date.now());gen++;srv={};since={};const u=(await call('me')).me;if(after){location.hash=after;after=''}enter(u)}catch(x){$('lke').textContent=x.status?x.message:'連不上網路，請再試一次'}b.disabled=false};
-const V=['home','order','web','today','close','spend','report','book','menu','admin','more','pw','lock'],BACK=['home','report','book','admin'],TOP={web:'order',today:'order',close:'order',spend:'order',order:'order',home:'home',book:'book'};
+const V=['home','order','web','today','close','spend','report','book','menu','admin','more','pw','work','lock'],BACK=['home','report','book','admin'],TOP={web:'order',today:'order',close:'order',spend:'order',order:'order',home:'home',book:'book'};
 const view=()=>{const v=location.hash.slice(1),k=V.includes(v)&&v!=='lock'&&(owner()||!BACK.includes(v))?v:boss()?'home':'order';return me?.locked&&BACK.includes(k)?'lock':k};
 const NAME='茶點小店';
 function draw(){if(!me||!$('login').hidden)return;const v=view(),top=v==='lock'?location.hash.slice(1)||'home':v;for(const x of V)$(x).hidden=x!==v;$('sub').hidden=TOP[v]!=='order';
  for(const a of document.querySelectorAll('nav a')){const on=a.dataset.nav?a.dataset.nav===(TOP[top]||'more'):a.hash==='#'+(v==='close'||v==='spend'?'today':v);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
  badge();if(v==='home')drawHome();if(v==='more')$('mmenu').textContent=boss()?'改價錢、加照片、標賣完了':'標賣完了';if(v==='lock')$('lkn').textContent=me.name+' 的密碼';if(v==='web')drawWeb();if(v==='order'){tiles();if(!$('cart').contains(document.activeElement)||document.activeElement.tagName!=='INPUT')drawCart()}
- if(v==='close')drawDay();if(v==='spend')drawPay();if(v==='today'){$('day').hidden=!boss();drawDay()}if(v==='report')drawMon();if(v==='menu')drawMenu()}
+ if(v==='work')drawWork();if(v==='close')drawDay();if(v==='spend')drawPay();if(v==='today'){$('day').hidden=!boss();drawDay()}if(v==='report')drawMon();if(v==='menu')drawMenu()}
 const go=()=>{draw();pull();if(view()==='admin')drawAdmin()};
 
 /* ---- 登入與管理 ---- */
@@ -293,6 +294,26 @@ async function addPhoto(id,f){const w=$('mlist').querySelector(`[data-id="${CSS.
 $('mlist').onchange=e=>{const id=e.target.closest('.m').dataset.id;if('ph' in e.target.dataset){const f=e.target.files[0];e.target.value='';if(f)addPhoto(id,f);return}const k=e.target.dataset.k,v=k==='p'?num(e.target.value):e.target.value.trim();if(v===null||(k==='n'&&!v)){e.target.value=menu.find(m=>m.id===id)[k];return}edit(id,{[k]:v})};
 $('mlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('.m').dataset.id;if('off' in b.dataset)edit(id,{off:!menu.find(m=>m.id===id).off});else if(voiding===id){voiding='';menu=menu.filter(m=>m.id!==id);send('menu',{id,del:true})}else voiding=id;drawMenu()};
 $('csv').onclick=async()=>{const t=['日期\t時間\t號碼\t品項\t折扣\t金額\t付款\t內用外帶\t作廢\t結帳的人',...orders(mon).reverse().map(o=>[o.day,hm(o.t),o.no,o.items.map(i=>i.n+'x'+i.q).join('、'),o.disc,o.total,WAY[o.way],o.kind,o.void,o.by].map(x=>{const s=String(x??'').replace(/[\t\n]/g,' ');return /^[=+@-]/.test(s)?"'"+s:s}).join('\t'))].join('\n');try{await navigator.clipboard.writeText(t);$('csvm').textContent='已複製'}catch{$('csvm').textContent='這裡不能複製'}setTimeout(()=>$('csvm').textContent='',3000)};
+/* ---- 上班月曆：大家看得到誰哪天上班，自己填自己的；每個月從 0 開始 ---- */
+let wjump='',wm='',wk=null,wd='',wp='',wh=null;
+const wmon=()=>wm||ymd().slice(0,7),WC=['c1','c4','c2','c5','c0','c3'],hrs=o=>Object.values(o||{}).reduce((a,x)=>a+x,0),wsay=(t,bad)=>{$('wkm').textContent=t;$('wkm').className=bad?'bad':''};
+async function loadWork(){const m=wmon(),r=await call('work?m='+m);if(m===wmon())wk=r}
+function drawWork(){const m=wmon(),[y,mo]=m.split('-').map(Number),now=ymd();$('wkt').textContent=`${y} 年 ${mo} 月`;$('wkn').disabled=m>=now.slice(0,7);
+ if(wk?.m!==m){H('wkc','');H('wks','');H('wke','<p class="mut">正在讀…</p>');return}
+ if(wd.slice(0,7)!==m)wd=m===now.slice(0,7)?now:'';const P=wk.people,col=p=>`var(--${WC[P.indexOf(p)%WC.length]})`,n=new Date(y,mo,0).getDate(),pad=new Date(y,mo-1,1).getDay();
+ H('wkc',['日','一','二','三','四','五','六'].map(x=>`<i>${x}</i>`).join('')+'<s></s>'.repeat(pad)+Array.from({length:n},(_,k)=>{const d=`${m}-${String(k+1).padStart(2,'0')}`,on=P.filter(p=>wk.days[p.id]?.[d]);return `<button data-wd="${d}" aria-pressed="${d===wd}" ${d>now?'disabled':''} ${d===now?'class="now"':''} aria-label="${mo} 月 ${k+1} 日，${on.map(p=>`${esc(p.name)} ${wk.days[p.id][d]} 小時`).join('、')||'沒有人填'}"><b>${k+1}</b>${on.map(p=>`<span style="background:${col(p)}">${esc(p.name)} ${wk.days[p.id][d]}</span>`).join('')}</button>`}).join(''));
+ H('wks','<h3>這個月合計</h3>'+P.map(p=>{const l=wk.days[p.id]||{};return `<div class="bl"><span><i style="background:${col(p)}"></i>${esc(p.name)}</span><span>${Object.keys(l).length} 天　<b>${hrs(l)} 小時</b></span></div>`}).join(''));
+ if($('wke').contains(document.activeElement)&&'INPUT SELECT'.includes(document.activeElement.tagName))return;
+ if(wk.done||!wd){H('wke',`<p class="mut">${wk.done?'這個月已經送出結算，時數不能再改。':'點自己上班的那一天，填幾小時。'}</p>`);return}
+ if(!wk.fix||!P.some(p=>p.id===wp))wp=me.id;const h=wh??wk.days[wp]?.[wd]??'';
+ H('wke',`<h3>${mo}/${+wd.slice(8)}　${wk.fix?'誰上了幾小時':`${esc(me.name)} 上了幾小時`}</h3>${!wk.fix?'':`<select id="wkp" aria-label="誰">${P.map(p=>`<option value="${esc(p.id)}" ${p.id===wp?'selected':''}>${esc(p.name)}</option>`).join('')}</select>`}<div class="row seg">${[4,6,8,10].map(x=>`<button type="button" data-wh="${x}" aria-pressed="${h===x}">${x}</button>`).join('')}</div><div class="row wkr"><input id="wki" type="number" min="0" max="24" step="0.5" inputmode="decimal" placeholder="其他時數" aria-label="幾小時" value="${h}"><button class="go">存起來</button></div>${wk.days[wp]?.[wd]?'<button type="button" data-wh="0">這天沒上班，拿掉</button>':''}`)}
+async function wsave(h){if(!(h>=0&&h<=24&&h*2===Math.round(h*2)))return wsay('時數要是 0 到 24，可以填半小時',1);const d=wd,who=wp;try{await call('work',{day:d,h,who});document.activeElement?.blur();wh=null;await loadWork();wsay(h?`✓ 存好了，${+d.slice(5,7)}/${+d.slice(8)} 上了 ${h} 小時`:'拿掉了');draw()}catch(x){wsay(x.status?x.message:'連不上網路，沒有存到，請再按一次',1)}}
+const wgo=n=>{const [y,m]=wmon().split('-').map(Number),t=new Date(y,m-1+n,1);wm=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}`;wd='';wh=null;wsay('');draw();pull()};
+$('wkb').onclick=()=>wgo(-1);$('wkn').onclick=()=>wgo(1);
+$('wkc').onclick=e=>{const b=e.target.closest('[data-wd]');if(b){wd=b.dataset.wd;wh=null;wsay('');drawWork()}};
+$('wke').onclick=e=>{const b=e.target.closest('[data-wh]');if(b)wsave(+b.dataset.wh)};
+$('wke').onsubmit=e=>{e.preventDefault();const v=$('wki').value;v===''?wsay('先填幾小時',1):wsave(parseFloat(v))};
+$('wke').onchange=e=>{if(e.target.id==='wkp'){wp=e.target.value;wh=null;e.target.blur();drawWork()}};
 /* ---- 從抽屜付錢：誰在店裡誰就能記，一定要有收據 ---- */
 let pimg='',pid='',pagain=0,pdel='';
 function drawPay(){const c=docs['closings/'+ymd()]||{},l=c.spent||[];$('pmax').textContent=`${nf(c.petty??2000)} 元以下你可以自己決定，付了就記，審核的人之後再看。關店點鈔會自動扣掉。超過的要先請審核的人核可，請老闆到「帳務」記一筆。`;
@@ -304,7 +325,7 @@ $('pf').onsubmit=async e=>{e.preventDefault();const amt=num($('pa').value),mx=do
  $('ps').disabled=true;pid||=crypto.randomUUID();try{await call('spend',{id:pid,amt,what:$('pt').value.trim(),cat:$('pc').value,img:pimg.split(',')[1],...(pagain?{again:1}:{})});pclear();psay(`✓ 記好了，${nf(amt)} 元`);await pull()}catch(x){psay(x.status?x.message:'連不上網路，沒有存到，請再按一次',1);if(x.status===412){pagain=1;$('ps').textContent='不是同一筆，還是要記'}}$('ps').disabled=false};
 $('plist').onclick=async e=>{const i=e.target.dataset.pdel;if(!i)return;if(pdel!==i){pdel=i;return drawPay()}pdel='';try{await call('spend',{del:i});psay('刪掉了');await pull()}catch(x){psay(x.status?x.message:'連不上網路，沒有刪掉',1);drawPay()}};
 $('today').onclick=e=>{if(e.target.closest('[href="#close"]'))cday=day};
-addEventListener('hashchange',()=>{cdraft=tk=null;voiding=waying='';moving=stuck=false;killing='';if(view()==='close'){day=cday||ymd()}cday='';if(view()!=='web')tb='';$('cart').classList.toggle('up',upNext);upNext=false;go();scrollTo(0,0)});addEventListener('online',()=>{flush();pull()});
+addEventListener('hashchange',()=>{cdraft=tk=wh=null;wd='';if(view()==='work')wm=wjump;wjump='';wsay('');voiding=waying='';moving=stuck=false;killing='';if(view()==='close'){day=cday||ymd()}cday='';if(view()!=='web')tb='';$('cart').classList.toggle('up',upNext);upNext=false;go();scrollTo(0,0)});addEventListener('online',()=>{flush();pull()});
 setInterval(()=>{const t=ymd();if(t!==seenDay){if(day===seenDay)day=t;if(mon===seenDay.slice(0,7))mon=t.slice(0,7);seenDay=t;go()}},30000);
 
 setInterval(pull,8000);addEventListener('resize',()=>popup());document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});

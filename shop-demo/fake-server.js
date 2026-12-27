@@ -74,8 +74,14 @@ function create(S, opt = {}) {
   const bookCosts = (m) => { const o = {}; for (const r of S.book) if (r.kind === 'cost' && ['post', 'ok', 'paid'].includes(r.st) && r.day.startsWith(m)) o[r.cat] = (o[r.cat] || 0) + r.amt; return o; };
   const monthRev = (m) => sum(S.orders.filter((o) => !o.void && o.day.startsWith(m)), (o) => o.total);
   const splitRule = () => ({ ...RULE, ...doc('split') });
+  // 三個合夥人這個月的時數，從上班月曆加總，沒填就是 0。用帳號名字對分潤規則的名字
+  const workHours = (m) => {
+    const days = doc('work/' + m), r = splitRule(); if (!Object.keys(days).length && S.docs['hours/' + m]) return { h1: 0, h2: 0, h3: 0, ...doc('hours/' + m) };
+    return Object.fromEntries([1, 2, 3].map((i) => ['h' + i, sum(Object.values(days[S.users.find((u) => u.name === r['n' + i])?.id] || {}), (h) => h)]));
+  };
+  const workLost = () => [1, 2, 3].map((i) => splitRule()['n' + i]).filter((n) => !S.users.some((u) => u.name === n));
   function monthCalc(m) {
-    const rev = monthRev(m), book = bookCosts(m), hand = doc('month/' + m), r = { ...splitRule(), ...doc('hours/' + m) }, T = [1, 2, 3];
+    const rev = monthRev(m), book = bookCosts(m), hand = doc('month/' + m), r = { ...splitRule(), ...workHours(m) }, T = [1, 2, 3];
     const cost = COSTS.map((k) => ({ k, v: book[k] ?? hand[k] ?? 0, src: k in book ? 'book' : k in hand ? 'hand' : '' })), net = rev - sum(cost, (c) => c.v);
     const keep = net > 0 ? Math.round(net * Math.min(100, r.res) / 100) : 0, pool = net - keep, cap = sum(T, (i) => r['c' + i]), hours = sum(T, (i) => r['h' + i]);
     const lab = pool > 0 ? Math.min(hours * r.pv / pool, r.lab / 100) : 0;
@@ -191,6 +197,18 @@ function create(S, opt = {}) {
       need(isId(b.id), '訂單編號格式不對'); need(WAYS.includes(b.way), '付款方式不對'); const o = find(S.orders, b.id); need(o, '找不到這張訂單', 404); bossDay(o, '店員只能改今天的訂單'); need(!o.void, '這張已經作廢了', 409); openMonth(o.day.slice(0, 7));
       log(`付款方式 ${o.way} 改成 ${b.way}`, `${o.day} ${o.no} 號 ${o.total} 元`); Object.assign(o, { way: b.way, got: o.total, upd: now() }); return { order: orderOut(o) };
     },
+    // 上班月曆：大家都看得到，自己填自己的，負責記帳的老闆可以幫別人補。送出結算的月份不能改
+    'GET work'(b, q) {
+      const m = q.get('m'); need(isMonth(m), '月份格式不對'); const days = doc('work/' + m);
+      return { m, days, people: S.users.filter((u) => !u.off || u.id in days).sort((a, b) => a.role < b.role ? -1 : a.role > b.role ? 1 : a.name < b.name ? -1 : 1).map(({ id, name }) => ({ id, name })), fix: boss() && dutyOk('book'), done: !!S.docs['settle/' + m] };
+    },
+    'POST work'(b) {
+      const { day, h } = b, who = 'who' in b ? b.who : me.id; need(isDay(day), '日期格式不對'); const real = new Date(day + 'T00:00Z'); need(!isNaN(real) && real.toISOString().slice(0, 10) === day, '沒有這一天');
+      need(day > '2020' && day <= today(), '還沒到的日子不能先填'); need(typeof h === 'number' && h >= 0 && h <= 24 && Number.isInteger(h * 2), '時數要是 0 到 24，可以填半小時');
+      const m = day.slice(0, 7); need(who === me.id || boss() && dutyOk('book'), '只能填自己的時數', 403); openMonth(m); const u = find(S.users, who); need(u, '找不到這個人', 404);
+      const mine = { ...doc('work/' + m)[u.id] }, old = mine[day] || 0; delete mine[day]; if (h) mine[day] = h;
+      patch('work/' + m, { [u.id]: Object.keys(mine).length ? mine : null }); if (old !== h) log('填上班時數', `${day} ${u.name} ${old} 改成 ${h} 小時`);
+    },
     // 店裡的人從抽屜付錢，自己當場記。一定要有收據，審核的人事後看
     'POST spend'(b) {
       if ('del' in b) {
@@ -221,7 +239,7 @@ function create(S, opt = {}) {
   const password_ = (b) => { limit(['pw:' + me.id, 8]); const u = find(S.users, me.id); need(b.old === u.pw, '舊密碼不對', 403); u.pw = password(b.pw); delete S.newpw[u.id]; for (const k in S.sess) if (S.sess[k].user === u.id && k !== tok) delete S.sess[k]; };
   const own = {
     'POST photo'(b) { need(isId(b.id) && find(S.menu, b.id), '品項不對'); patch('photos', { [b.id]: jpg(b.img, 6e5) }); },
-    'GET month'(b, q) { const m = q.get('m'); need(isMonth(m), '月份格式不對'); return { now: now(), orders: S.orders.filter((o) => o.day.startsWith(m)).map(orderOut), costs: doc('month/' + m), split: splitRule(), hours: doc('hours/' + m), book: bookCosts(m), settle: doc('settle/' + m), duty: !!duties().book }; },
+    'GET month'(b, q) { const m = q.get('m'); need(isMonth(m), '月份格式不對'); return { now: now(), orders: S.orders.filter((o) => o.day.startsWith(m)).map(orderOut), costs: doc('month/' + m), split: splitRule(), hours: workHours(m), book: bookCosts(m), settle: doc('settle/' + m), duty: !!duties().book }; },
     'POST menu'(b) {
       need(isId(b.id), '品項不對'); const m = find(S.menu, b.id); if (b.del) { S.menu = S.menu.filter((x) => x !== m); log('刪除品項', m ? m.n : b.id); return; }
       const v = { n: text(b.n, 30, '品名', 1), c: text(b.c, 12, '分類', 1), p: whole(b.p, 1e6, '價格') }; if (m) Object.assign(m, v); else S.menu.push({ id: b.id, ...v, off: 0, s: now() }); log('改菜單', `${v.n} ${v.p} 元`);
@@ -243,7 +261,6 @@ function create(S, opt = {}) {
       let n = 0; for (const [k, x] of add) { if (k === 'docs') { if (x.k in S.docs) continue; S.docs[x.k] = x.v; } else { if (find(S[k], x.id) || k === 'orders' && S.orders.some((o) => o.day === x.day && o.no === x.no)) continue; S[k].push(x); } n++; }
       log('還原備份', `補上 ${n} 筆`); return { added: n };
     },
-    'POST hours'(b) { duty('book'); need(isMonth(b.m), '月份格式不對'); openMonth(b.m); const p = {}; for (const i of [1, 2, 3]) p['h' + i] = whole(b['h' + i], 744, '時數'); patch('hours/' + b.m, p); log('填顧店時數', b.m); },
     'POST fixed'(b) {
       duty('book'); if ('skip' in b) { const x = fixedDue().find((x) => x.id === b.skip); need(x, '找不到這筆固定支出', 404); patch('fixskip', { [x.id]: 1 }); log('固定支出這個月沒有', `${x.day.slice(0, 7)} ${x.what}`); return; }
       const f = doc('fixed')[b.id]; need(isId(b.id) && f, '找不到這筆固定支出', 404); patch('fixed', { [b.id]: null }); log('停用固定支出', f.what);
@@ -251,7 +268,7 @@ function create(S, opt = {}) {
     'GET book'(b, q) {
       const m = q.get('m'); need(isMonth(m), '月份格式不對'); const td = todoList(), rev = monthRev(m);
       return { items: S.book.filter((r) => r.st !== 'del' && (r.day.startsWith(m) || r.kind !== 'cost' || r.st !== 'paid')).sort((a, b) => a.day < b.day ? 1 : a.day > b.day ? -1 : b.upd - a.upd).map(bookOut), duty: duties(), users: S.users.filter((u) => u.role === 'owner' && !u.off).map(({ id, name }) => ({ id, name })).sort((a, b) => a.name < b.name ? -1 : 1),
-        fixed: Object.entries(doc('fixed')).map(([id, x]) => ({ ...x, id })), due: fixedDue(), petty: pettyMax(), drawer: drawer(today()), drift: drift(), gap: cashGap(m), takes: takes(m), ready: toSettle(), calc: monthCalc(m), settle: settles(), split: splitRule(), hours: !!S.docs['hours/' + m], todo: sum(td, (x) => x[0]), todos: td, late: rev - (S.docs['settle/' + m]?.rev ?? rev) };
+        fixed: Object.entries(doc('fixed')).map(([id, x]) => ({ ...x, id })), due: fixedDue(), petty: pettyMax(), drawer: drawer(today()), drift: drift(), gap: cashGap(m), takes: takes(m), ready: toSettle(), calc: monthCalc(m), settle: settles(), split: splitRule(), lost: workLost(), todo: sum(td, (x) => x[0]), todos: td, late: rev - (S.docs['settle/' + m]?.rev ?? rev) };
     },
     'POST book'(b) { duty('book'); saveBook(b); },
     'POST bookmove'(b) {

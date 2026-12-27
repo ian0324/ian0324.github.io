@@ -54,7 +54,7 @@ function fill(S, real) {
     const pm = addMonth(m, -1);
     if (day >= 2 && day < 6 && pm >= START.slice(0, 7) && pm in as('A', 'book?m=' + pm).ready) {
       for (const f of as('A', 'book?m=' + pm).due) if (f.day.startsWith(pm)) as('A', 'book', { ...f, again: 1 });
-      clean(pm, d); at(d, '22:10'); as('A', 'hours', { m: pm, h1: 168, h2: 176, h3: 0 }); as('A', 'settle', { m: pm, to: 'send', net: as('A', 'book?m=' + pm).calc.net });
+      clean(pm, d); at(d, '22:10'); as('A', 'settle', { m: pm, to: 'send', net: as('A', 'book?m=' + pm).calc.net });
     }
     if (day >= 4 && as('A', 'book?m=' + m).settle[pm]?.st === 'wait') { at(d, '22:20'); as('C', 'settle', { m: pm, to: 'ok' }); for (const i of [0, 1]) as('B', 'settle', { m: pm, to: 'paid', i }); }
   }
@@ -73,6 +73,10 @@ function fill(S, real) {
       for (const [table, n, pick, staff, served, note] of [[3, 52, { 0: 1, 9: 1 }, 0, 1, ''], [7, 34, { 5: 2, 10: 1 }, 1, 1, ''], [3, 18, { 4: 1 }, 0, 0, ''], [5, 11, { 2: 1, 8: 1 }, 1, 0, '少冰'], [1, 6, { 3: 2, 6: 1 }, 0, 0, '']]) { ago(n); const [id] = put(R, table, pick, staff, note); if (!staff) as('店員', 'webstate', { id, state: 'ok' }); if (served) as('店員', 'webstate', { id, state: 'served' }); }
       ago(1); put(R, 6, { 11: 1, 5: 1 }, 0, '對花生過敏'); ago(.3); put(R, 2, { 1: 2 }, 0);
     }
+    if (!now) { // 上班月曆：A、B 輪班，店員假日幫忙，C 每月第一個週六來一次；今天的留給人自己填
+      at(d, '20:20'); const W = rnd('班' + d), on = [['A', [0, 2, 3, 5, 6], 8], ['B', [0, 2, 4, 5, 6], 8], ['店員', [0, 3, 6], 5], ['C', +d.slice(8) < 8 ? [6] : [], 4]];
+      for (const [who, days, h] of on) if (days.includes(w) && W.r() > .06) as(who, 'work', { day: d, h: h + W.pick([0, 0, 0, .5, -.5, 1]) });
+    }
     books(R, d, now);
     if (!now) { at(d, '20:30'); const s = as('B', 'sync?day=' + d), cash = s.orders.filter((o) => o.way === 'cash' && !o.void).reduce((a, o) => a + o.total, 0); const count = 2000 + cash - s.closing.out + (R.r() < .12 ? R.pick([-100, -50, 100, -10]) : 0), take = Math.max(0, count - 2000); as('B', 'closing', { day: d, float: 2000, count }); as('B', 'closing', { day: d, take, keep: 2000, taker: take ? (w % 3 ? '先放保險箱' : 'B') : '' }); }
   }
@@ -81,6 +85,6 @@ function fill(S, real) {
   const until = dayOf(real); setup(); for (let d = START; d <= until; d = shift(d, 1)) oneDay(d, d === until ? real : 0);
   S.sess = {}; S.tries = []; S.newpw = {}; S.demo = until; S.ver = DemoShop.VER; return S;
 }
-DemoShop.VER = 3; // 假資料的內容有改就加一，大家的瀏覽器會重新產生
+DemoShop.VER = 4; // 假資料的內容有改就加一，大家的瀏覽器會重新產生
 DemoShop.fill = (real) => fill(empty(), real);
 })();
