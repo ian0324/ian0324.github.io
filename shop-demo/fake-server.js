@@ -83,8 +83,9 @@ function create(S, opt = {}) {
     if (cap) got[0] += pool - sum(got, (x) => x);
     return { rev, cost, net, keep, share: T.map((i) => ({ n: r['n' + i], v: got[i - 1], h: r['h' + i] })) };
   }
-  const pettyMax = () => doc('bookset').petty ?? 1000;
+  const pettyMax = () => doc('bookset').petty ?? 2000;
   const pettyOut = (d) => sum(S.book.filter((r) => r.st !== 'del' && (r.who === '0' && r.day === d || r.till === d)), (r) => r.amt);
+  const spent = (d) => S.book.filter((r) => r.st !== 'del' && (r.who === '0' && r.day === d || r.till === d)).sort((a, b) => a.upd - b.upd).map(({ id, what, amt, by, st }) => ({ id, what, amt, by, st }));
   const drawer = (d) => ({ ...doc('closing/' + d), day: d, out: pettyOut(d), cash: sum(S.orders.filter((o) => o.day === d && !o.void && o.way === 'cash'), (o) => o.total) });
   const gapOf = (x) => x.count == null ? null : x.count - (x.float || 0) - x.cash + x.out;
   const drift = () => { const out = []; for (let b = 0; b < Math.max(8, +today().slice(8)); b++) { const x = drawer(shift(today(), -b)), gap = gapOf(x); if (gap || gap === null && b && x.cash) out.push({ day: x.day, gap }); } return out; };
@@ -121,6 +122,24 @@ function create(S, opt = {}) {
 
   // 誰可以用：open 不用登入、any 登入就行、own 只有老闆
   const MOVES = { ok: ['audit', ['new'], 'ok', '核可'], seen: ['audit', ['post'], 'paid', '看過了'], no: ['audit', ['new', 'post', 'ok'], 'no', '退回'], paid: ['cash', ['ok'], 'paid', '已付'], unpaid: ['cash', ['paid'], 'ok', '改回還沒付'], del: ['book', ['new', 'post', 'no'], 'del', '刪掉'] };
+  function saveBook(b) {
+    need(isId(b.id), '編號格式不對'); const old = find(S.book, b.id);
+    if (old && !('upd' in b)) { need(old.amt === b.amt && old.day === b.day && old.who === (b.who ?? ''), `剛才那筆 ${old.amt} 元其實已經存進去了。要改的話，取消這張，到那一筆按「修改」`, 409); return; }
+    if (old) { need(['new', 'post', 'no'].includes(old.st), '審核過的不能再改，請審核的人先退回', 409); need(b.upd === old.upd, '這筆剛剛被別人改過，請看過最新的再改', 409); }
+    const day = b.day, { kind } = b, cat = b.cat ?? '', who = b.who ?? ''; need(isDay(day), '日期格式不對'); const real = new Date(day + 'T00:00Z'); need(!isNaN(real) && real.toISOString().slice(0, 10) === day, '沒有這一天'); need(day > '2020' && day <= today(), '日期不能填未來');
+    need(['cost', 'cap', 'in'].includes(kind), '種類不對'); need(kind === 'cost' ? COSTS.includes(cat) : cat === '', '分類不對'); need(['1', '2', '3'].includes(b.who === null ? null : who) || b.who !== null && ['', '0'].includes(who) && kind !== 'in', '請選是誰');
+    const what = text(b.what ?? '', 40, '項目', kind === 'in' ? 0 : 1), amt = whole(b.amt, 1e8, '金額', 1); need(who !== '0' || amt <= pettyMax(), `從抽屜先付的一筆最多 ${pettyMax()} 元，超過的請改選「店裡的錢」，審核後再付`);
+    need(who !== '0' || b.img || old?.pic, '從抽屜付的要拍收據才能送出');
+    if (kind === 'cost' && !old) need(!S.docs['settle/' + day.slice(0, 7)], `${+day.slice(5, 7)} 月已經送出結算。收據比較晚拿到的話，把日期改成今天，算進這個月`, 410);
+    if (kind === 'cost') openMonth(day.slice(0, 7)); if (old?.kind === 'cost') openMonth(old.day.slice(0, 7));
+    if (!b.again) { const t = twin({ id: b.id, kind, amt, day, who }); need(!t, t && `跟 ${md(t.day)} 的「${t.what || '出資'}」金額一樣，是不是記過了？不是同一筆就再按一次送出`, 412); }
+    let pic = old?.pic || 0; if (b.img) { S.receipts[b.id] = jpg(b.img, 15e5); pic = now(); }
+    const v = { id: b.id, day, kind, cat, what, amt, who, st: who === '0' ? 'post' : 'new', why: '', by: me.name, pic, hist: step(old?.hist || [], old ? `改成 ${day} ${what} ${amt} 元` : '記帳'), upd: Math.max(now(), old ? old.upd + 1 : 0), till: old?.till || '' };
+    if (old) Object.assign(old, v); else S.book.push(v); log(old ? '修改帳目' : '記帳', `${day} ${what} ${amt} 元`);
+    const fid = b.id.slice(4, -8), f = doc('fixed')[fid]; if (b.refix && !old && f) { patch('fixed', { [fid]: { ...f, amt } }); log('改固定支出', `${what} 以後每月 ${amt} 元`); }
+    if (b.fixed && kind === 'cost' && !old) { patch('fixed', { [uid().slice(0, 8)]: { cat, what, amt, day: +day.slice(8), from: addMonth(day.slice(0, 7), 1) } }); log('新增固定支出', `每月 ${+day.slice(8)} 日 ${what} ${amt} 元`); }
+  }
+
   const open = {
     'GET me': () => ({ me: me && { ...me, duty: Object.keys(DUTY).filter((k) => duties()[k] === me.id), rec: dutyOk('book'), newpw: S.newpw[me.id] ? 1 : 0 }, fresh: !me && !S.users.length }),
     'POST setup'(b) { limit(['setup', 10]); need(b.code === opt.code && opt.code, '開店碼不對', 403); need(!S.users.length, '已經有老闆帳號了', 409); return signIn(makeUser(text(b.name, 20, '帳號', 1), 'owner', b.pw)); },
@@ -141,7 +160,7 @@ function create(S, opt = {}) {
     'POST unlock'(b) { const k = 'unlock:' + me.id; limit([k, 8]); const u = find(S.users, me.id); need(u.role === 'owner' && u.pw === b.pw, '密碼不對', 403); clear(k); S.sess[tok].boss = now() + BACK; },
     'GET sync'(b, q) {
       const d = theDay(q.get('day')), since = (parseInt(q.get('since')) || 0) - 5000, from = shift(today(), -7);
-      return { now: now(), orders: S.orders.filter((o) => o.day === d && o.upd > since).map(orderOut), menu: menu(), closing: { ...doc('closing/' + d), out: pettyOut(d), ...lastClose(d) }, photos: doc('photos'),
+      return { now: now(), orders: S.orders.filter((o) => o.day === d && o.upd > since).map(orderOut), menu: menu(), closing: { ...doc('closing/' + d), out: pettyOut(d), spent: spent(d), petty: pettyMax(), ...lastClose(d) }, photos: doc('photos'),
         web: S.web.filter((w) => w.day === today() || ['new', 'ok'].includes(w.state) && w.day >= from).sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : a.no - b.no).map((w) => ({ ...w, served: S.served[w.id] ?? null })), webset: webSet(), todos: boss() ? todoList() : [] };
     },
     'POST tableorder': (b) => weborder(b, null, false, true),
@@ -171,6 +190,14 @@ function create(S, opt = {}) {
     'POST way'(b) {
       need(isId(b.id), '訂單編號格式不對'); need(WAYS.includes(b.way), '付款方式不對'); const o = find(S.orders, b.id); need(o, '找不到這張訂單', 404); bossDay(o, '店員只能改今天的訂單'); need(!o.void, '這張已經作廢了', 409); openMonth(o.day.slice(0, 7));
       log(`付款方式 ${o.way} 改成 ${b.way}`, `${o.day} ${o.no} 號 ${o.total} 元`); Object.assign(o, { way: b.way, got: o.total, upd: now() }); return { order: orderOut(o) };
+    },
+    // 店裡的人從抽屜付錢，自己當場記。一定要有收據，審核的人事後看
+    'POST spend'(b) {
+      if ('del' in b) {
+        const r = find(S.book, b.del); need(r && r.who === '0' && r.st === 'post' && r.day === today() && r.by === me.name, '只能刪自己今天記的、審核的人還沒看過的', 409);
+        Object.assign(r, { st: 'del', hist: step(r.hist, '刪掉'), upd: Math.max(now(), r.upd + 1) }); log('帳務刪掉', `${r.day} ${r.what} ${r.amt} 元`); return;
+      }
+      saveBook({ ...Object.fromEntries(['id', 'cat', 'what', 'amt', 'img', 'again'].filter((k) => k in b).map((k) => [k, b[k]])), kind: 'cost', who: '0', day: today() });
     },
     'POST closing'(b) {
       const k = 'closing/' + theDay(b.day), v = { ...money(b, ['float', 'count', 'take', 'keep']), by: me.name };
@@ -226,26 +253,11 @@ function create(S, opt = {}) {
       return { items: S.book.filter((r) => r.st !== 'del' && (r.day.startsWith(m) || r.kind !== 'cost' || r.st !== 'paid')).sort((a, b) => a.day < b.day ? 1 : a.day > b.day ? -1 : b.upd - a.upd).map(bookOut), duty: duties(), users: S.users.filter((u) => u.role === 'owner' && !u.off).map(({ id, name }) => ({ id, name })).sort((a, b) => a.name < b.name ? -1 : 1),
         fixed: Object.entries(doc('fixed')).map(([id, x]) => ({ ...x, id })), due: fixedDue(), petty: pettyMax(), drawer: drawer(today()), drift: drift(), gap: cashGap(m), takes: takes(m), ready: toSettle(), calc: monthCalc(m), settle: settles(), split: splitRule(), hours: !!S.docs['hours/' + m], todo: sum(td, (x) => x[0]), todos: td, late: rev - (S.docs['settle/' + m]?.rev ?? rev) };
     },
-    'POST book'(b) {
-      duty('book'); need(isId(b.id), '編號格式不對'); const old = find(S.book, b.id);
-      if (old && !('upd' in b)) { need(old.amt === b.amt && old.day === b.day && old.who === (b.who ?? ''), `剛才那筆 ${old.amt} 元其實已經存進去了。要改的話，取消這張，到那一筆按「修改」`, 409); return; }
-      if (old) { need(['new', 'post', 'no'].includes(old.st), '審核過的不能再改，請審核的人先退回', 409); need(b.upd === old.upd, '這筆剛剛被別人改過，請看過最新的再改', 409); }
-      const day = b.day, { kind } = b, cat = b.cat ?? '', who = b.who ?? ''; need(isDay(day), '日期格式不對'); const real = new Date(day + 'T00:00Z'); need(!isNaN(real) && real.toISOString().slice(0, 10) === day, '沒有這一天'); need(day > '2020' && day <= today(), '日期不能填未來');
-      need(['cost', 'cap', 'in'].includes(kind), '種類不對'); need(kind === 'cost' ? COSTS.includes(cat) : cat === '', '分類不對'); need(['1', '2', '3'].includes(b.who === null ? null : who) || b.who !== null && ['', '0'].includes(who) && kind !== 'in', '請選是誰');
-      const what = text(b.what ?? '', 40, '項目', kind === 'in' ? 0 : 1), amt = whole(b.amt, 1e8, '金額', 1); need(who !== '0' || amt <= pettyMax(), `從抽屜先付的一筆最多 ${pettyMax()} 元，超過的請改選「店裡的錢」，審核後再付`);
-      if (kind === 'cost' && !old) need(!S.docs['settle/' + day.slice(0, 7)], `${+day.slice(5, 7)} 月已經送出結算。收據比較晚拿到的話，把日期改成今天，算進這個月`, 410);
-      if (kind === 'cost') openMonth(day.slice(0, 7)); if (old?.kind === 'cost') openMonth(old.day.slice(0, 7));
-      if (!b.again) { const t = twin({ id: b.id, kind, amt, day, who }); need(!t, t && `跟 ${md(t.day)} 的「${t.what || '出資'}」金額一樣，是不是記過了？不是同一筆就再按一次送出`, 412); }
-      let pic = old?.pic || 0; if (b.img) { S.receipts[b.id] = jpg(b.img, 15e5); pic = now(); }
-      const v = { id: b.id, day, kind, cat, what, amt, who, st: who === '0' ? 'post' : 'new', why: '', by: me.name, pic, hist: step(old?.hist || [], old ? `改成 ${day} ${what} ${amt} 元` : '記帳'), upd: Math.max(now(), old ? old.upd + 1 : 0), till: old?.till || '' };
-      if (old) Object.assign(old, v); else S.book.push(v); log(old ? '修改帳目' : '記帳', `${day} ${what} ${amt} 元`);
-      const fid = b.id.slice(4, -8), f = doc('fixed')[fid]; if (b.refix && !old && f) { patch('fixed', { [fid]: { ...f, amt } }); log('改固定支出', `${what} 以後每月 ${amt} 元`); }
-      if (b.fixed && kind === 'cost' && !old) { patch('fixed', { [uid().slice(0, 8)]: { cat, what, amt, day: +day.slice(8), from: addMonth(day.slice(0, 7), 1) } }); log('新增固定支出', `每月 ${+day.slice(8)} 日 ${what} ${amt} 元`); }
-    },
+    'POST book'(b) { duty('book'); saveBook(b); },
     'POST bookmove'(b) {
       need(typeof b.to === 'string' && Object.hasOwn(MOVES, b.to), '動作不對'); let [who, before, st, act] = MOVES[b.to]; duty(who); const r = find(S.book, b.id); need(r && r.st !== 'del', '找不到這筆帳', 404);
       const petty = r.who === '0'; if (b.to === 'no' && petty) before = ['post', 'paid']; need(!(b.to === 'unpaid' && petty), '這筆已經從抽屜付出去了，有問題請審核的人退回'); need(b.upd === r.upd && before.includes(r.st), '這筆剛剛有人處理過，請看過最新的再按', 409);
-      if (who === 'audit') notMine(r.by); if (r.kind === 'cost' && who !== 'cash') openMonth(r.day.slice(0, 7)); const why = b.to === 'no' ? text(b.why ?? '', 40, '退回原因', 1) : '';
+      if (who === 'audit' && !petty) notMine(r.by); if (r.kind === 'cost' && who !== 'cash') openMonth(r.day.slice(0, 7)); const why = b.to === 'no' ? text(b.why ?? '', 40, '退回原因', 1) : '';
       if (b.to === 'paid') { need(['現金', '轉帳'].includes(b.way) || b.way === '抽屜現金' && r.kind !== 'in', '請選怎麼付的'); act = `${r.kind === 'in' ? '已收到' : '已付'}（${b.way}）`; } if (b.to === 'unpaid' && r.kind === 'in') act = '改回還沒收到';
       Object.assign(r, { till: b.to === 'paid' && b.way === '抽屜現金' ? dayOf(now() - (b.ago ? DAY : 0)) : '', st, why, hist: step(r.hist, act + (why ? '：' + why : '')), upd: Math.max(now(), r.upd + 1) }); log('帳務' + act, `${r.day} ${r.what || '出資'} ${r.amt} 元${why ? '，' + why : ''}`);
     },

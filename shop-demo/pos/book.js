@@ -16,7 +16,7 @@ $('book').innerHTML=`<div class="head"><h2>帳務</h2><div class="row"><input ty
 <div class="row seg btabs" id="btabs"></div><p id="bth" class="mut"></p><p id="bmsg" role="status"></p><form id="bform" hidden></form><div id="bbody"></div>`;
 
 /* ---- 記一筆 ---- */
-function open(x,pre){form={id:x?.id||pre?.id||crypto.randomUUID(),upd:x?.upd,img:''};const v=x||pre||{kind:tab==='fund'?'cap':'cost',cat:'cogs',day:ymd(),what:'',amt:'',who:'0'};fresh=!x&&!pre;form.pre=!!pre;
+function open(x,pre){form={id:x?.id||pre?.id||crypto.randomUUID(),upd:x?.upd,pic:x?.pic,img:''};const v=x||pre||{kind:tab==='fund'?'cap':'cost',cat:'cogs',day:ymd(),what:'',amt:'',who:'0'};fresh=!x&&!pre;form.pre=!!pre;
  $('bform').hidden=false;$('bform').innerHTML=`<h3>${x?'修改這筆':'記一筆'}</h3><div class="row seg" id="bk">${Object.entries(KIND).map(([k,n])=>`<button type="button" data-k="${k}">${n}</button>`).join('')}</div><p id="bkh" class="bhint" role="status"></p>
 <label class="ba">金額<input id="ba" type="number" min="1" inputmode="numeric" required value="${esc(v.amt)}"></label>
 <div class="bf"><label id="bcl">分類<select id="bc">${COST.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label>
@@ -30,13 +30,13 @@ function open(x,pre){form={id:x?.id||pre?.id||crypto.randomUUID(),upd:x?.upd,img
 function kind(k,w=$('bw').value){form.kind=k;for(const b of $('bk').children)b.setAttribute('aria-pressed',b.dataset.k===k);
  $('bkh').textContent=KH[k];$('bcl').hidden=k!=='cost';$('bfl').hidden=k!=='cost'||!!form.upd;$('bwl').textContent=k==='in'?'誰出的錢':'誰付的錢';$('btl').textContent=k==='in'?'備註（可以不填）':'買了什麼';$('bt').required=k!=='in';$('bt').placeholder=k==='cap'?'例如 二手冰箱':k==='in'?'例如 第一期':'例如 鮮奶 10 瓶';
  $('bw').innerHTML=(k==='in'?'':`<option value="0">從抽屜拿的（已付）</option><option value="">店裡的錢（先審核）</option>`)+[1,2,3].map(i=>`<option value="${i}">${esc(person(i))}${k==='in'?'':' 先墊'}</option>`).join('');$('bw').value=w;if($('bw').selectedIndex<0)$('bw').selectedIndex=0;fit()}
-const hint=()=>{const k=form.kind,w=$('bw').value,p=person(w),c=who('cash')||'管錢的人';$('bwh').textContent=(k==='cost'?`${CAT[$('bc').value]}：${CH[$('bc').value]}\n`:'')+(k==='in'?`送出後，${c} 確認有收到這筆錢才算數。`:w==='0'?`從收銀抽屜拿現金，已經付掉了，關店點鈔會自動扣掉。一筆最多 ${nf(d.petty)} 元。`:w===''?`還沒付。先審核，核可後由 ${c} 用店裡的錢付。`:`${p} 先用自己的錢付了，核可後${p===c?'從店裡的錢拿回來':`由 ${c} 還給他`}。`)};
+const hint=()=>{const k=form.kind,w=$('bw').value,p=person(w),c=who('cash')||'管錢的人';$('bwh').textContent=(k==='cost'?`${CAT[$('bc').value]}：${CH[$('bc').value]}\n`:'')+(k==='in'?`送出後，${c} 確認有收到這筆錢才算數。`:w==='0'?`從收銀抽屜拿現金，已經付掉了，關店點鈔會自動扣掉。${nf(d.petty)} 元以下可以自己決定，要拍收據，${who('audit')||'審核的人'}事後看。`:w===''?`還沒付。先給 ${who('audit')||'審核的人'} 核可，一個人看過就可以，再由 ${c} 用店裡的錢付。`:`${p} 先用自己的錢付了，核可後${p===c?'從店裡的錢拿回來':`由 ${c} 還給他`}。`)};
 function fit(){const o=$('bw').querySelector('option[value="0"]');if(!o)return hint();const big=(num($('ba').value)||0)>d.petty;o.disabled=big;if(big&&$('bw').value==='0')$('bw').value='';else if(!big&&fresh&&$('bw').value==='')$('bw').value='0';hint()}
 $('bform').oninput=e=>{if(e.target.id==='ba')fit();if(e.target.id==='bw')fresh=false;if(e.target.id==='bw'||e.target.id==='bc')hint()};
 $('bform').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k)kind(b.dataset.k);if(b.id==='bx')close()};
 $('bform').onchange=async e=>{if(e.target.id!=='bp')return;const f=e.target.files[0],s=$('bpl').firstChild;if(!f)return;try{form.img=await shrink(f,1500);s.innerHTML=`<img src="${form.img}" alt="">換一張`}catch{form.img='';s.textContent='這張讀不到，換一張'}};
 const close=()=>{form=null;$('bform').hidden=true;$('bform').innerHTML=''};
-$('bform').onsubmit=async e=>{e.preventDefault();const amt=num($('ba').value);if(!amt)return say('金額要大於 0');const k=form.kind,b={id:form.id,kind:k,cat:k==='cost'?$('bc').value:'',day:$('bd').value,what:$('bt').value.trim(),amt,who:$('bw').value,...(form.upd?{upd:form.upd}:$('bfx').checked&&k==='cost'?{[form.pre?'refix':'fixed']:1}:{}),...(form.again?{again:1}:{}),...(form.img?{img:form.img.split(',')[1]}:{})};
+$('bform').onsubmit=async e=>{e.preventDefault();const amt=num($('ba').value);if(!amt)return say('金額要大於 0');if($('bw').value==='0'&&!form.img&&!form.pic)return say('從抽屜付的要拍收據才能送出');const k=form.kind,b={id:form.id,kind:k,cat:k==='cost'?$('bc').value:'',day:$('bd').value,what:$('bt').value.trim(),amt,who:$('bw').value,...(form.upd?{upd:form.upd}:$('bfx').checked&&k==='cost'?{[form.pre?'refix':'fixed']:1}:{}),...(form.again?{again:1}:{}),...(form.img?{img:form.img.split(',')[1]}:{})};
  $('bs').disabled=true;if(await post('book',b,b.who==='0'?'已記下，審核的人之後會看':'已送出，等審核')){close()}else if($('bs'))$('bs').disabled=false};
 $('bmsg').onclick=e=>{if(e.target.id==='bnow'){$('bd').value=ymd();say('日期改好了，再按一次送出',1)}};
 $('badd').onclick=()=>form?close():open();
@@ -90,7 +90,7 @@ function draw(){if(!d)return;if(document.activeElement!==$('bmon'))$('bmon').val
 $('zoom').onclick=()=>$('zoom').close();
 $('btabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.tab;ask='';say('');draw()}};
 $('bmon').onchange=e=>{if(/^\d{4}-\d\d$/.test(e.target.value)){setMonth(e.target.value);e.target.blur();load().catch(()=>say('連不上網路'))}};
-async function seen(){if(busy)return;busy=true;const l=d.items.filter(x=>x.st==='post'&&x.by!==me().name);try{for(const x of l)await call('bookmove',{id:x.id,upd:x.upd,to:'seen'});say(`${l.length} 筆都看過了`,1)}catch(x){say(x.status?x.message:'連不上網路，有幾筆還沒存到')}finally{busy=false}await load().catch(()=>{})}
+async function seen(){if(busy)return;busy=true;const l=d.items.filter(x=>x.st==='post');try{for(const x of l)await call('bookmove',{id:x.id,upd:x.upd,to:'seen'});say(`${l.length} 筆都看過了`,1)}catch(x){say(x.status?x.message:'連不上網路，有幾筆還沒存到')}finally{busy=false}await load().catch(()=>{})}
 const item=id=>d.items.find(x=>x.id===id);
 $('bbody').onclick=e=>{const cd=e.target.closest('[data-cday]');if(cd)return setDay(cd.dataset.cday);const b=e.target.closest('button');if(!b||b.form||Date.now()-lastGo<500)return;const q=b.dataset;
  if(q.pic){$('zoom').lastChild.src=q.pic;$('zoom').showModal()}
