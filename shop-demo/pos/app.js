@@ -178,9 +178,20 @@ function drawDay(){const l=orders(day.slice(0,7)).filter(o=>o.day===day),[,m,d]=
  $('chint').hidden=c.float!=null||c.last==null;const exp=(f||0)+tot(live(l).filter(o=>o.way==='cash'))-(c.out||0);$('cout').textContent='−'+nf(c.out||0)+' 元';$('coutl').hidden=$('cout').hidden=!c.out;$('cexp').textContent=nf(exp)+' 元';cexp=exp;okBtn()}
 let cexp=0,cdraft=null;
 const gap=v=>v===cexp?'剛好':(v>cexp?'多 ':'少 ')+nf(Math.abs(v-cexp))+' 元';
-function okBtn(){const c=docs['closings/'+day]||{},v=cdraft==null?c.count:num(cdraft),no=(c.float??c.last)==null,saved=c.count!=null&&(cdraft==null||v===c.count),wait=box.some(e=>e.p==='closing'),b=$('cok');
- $('cdiff').textContent=v==null?'還沒點':no?'先填找零錢':gap(v);b.hidden=saved;b.disabled=no||!!cdraft&&v==null;b.textContent=no?'先填開店找零錢':v==null?`剛好，就是 ${nf(cexp)} 元，送出`:`送出　實際 ${nf(v)} 元（${gap(v)}）`;
- $('cdone').hidden=!saved;$('cdone').textContent=c.count==null?'':wait?'正在送出…':`✓ 已送出　實際 ${nf(c.count)} 元，${gap(c.count)}`;$('cre').hidden=!(saved&&cexp>c.count);$('cre').textContent=`重新點過了，剛好 ${nf(cexp)} 元，送出`}
+function okBtn(){const c=docs['closings/'+day]||{},v=cdraft==null?c.count:num(cdraft),no=(c.float??c.last)==null,saved=c.count!=null&&(cdraft==null||v===c.count),low=v!=null&&v<(c.take||0),wait=box.some(e=>e.p==='closing'),b=$('cok');
+ $('cdiff').textContent=v==null?'還沒點':no?'先填找零錢':gap(v);b.hidden=saved;b.disabled=no||!!cdraft&&v==null||low;b.textContent=no?'先填開店找零錢':low?`收走的 ${nf(c.take)} 元也要算進來`:v==null?`剛好，就是 ${nf(cexp)} 元，送出`:`送出　實際 ${nf(v)} 元（${gap(v)}）`;
+ $('cdone').hidden=!saved;$('cdone').textContent=c.count==null?'':wait?'正在送出…':`✓ 已送出　實際 ${nf(c.count)} 元，${gap(c.count)}`;$('cre').hidden=!(saved&&cexp>c.count);$('cre').textContent=`重新點過了，剛好 ${nf(cexp)} 元，送出`;takeBox(c,saved,wait)}
+let tk=null;
+const SAFE='先放保險箱',tnum=c=>{const keep=tk?.keep!=null?num(tk.keep):c.keep??c.keep0??c.float??0,can=Math.max(0,c.count-(keep||0));return{keep,can,take:tk?.take!=null?num(tk.take):can}};
+function takeBox(c,saved,wait){const show=c.count!=null&&(saved||c.take!=null);$('ctake').hidden=!show;if(!show)return;const done=c.take!=null&&!tk;$('tform').hidden=done;$('tdone').hidden=$('tre').hidden=!done;
+ if(done){$('tdone').textContent=wait?'正在送出…':`✓ 已記下　${c.take?`${c.taker===SAFE?'保險箱放了':c.taker+' 收走'} ${nf(c.take)} 元`:'這次沒有收走'}，抽屜留 ${nf(c.count-c.take)} 元`;return}
+ const {keep,can,take}=tnum(c),bad=keep==null?'先填要留多少找零金':take==null?'先填收走多少':take>c.count?`抽屜裡只有 ${nf(c.count)} 元`:'';for(const [i,v] of [['tkeep',keep],['ttake',take]])if(document.activeElement!==$(i))$(i).value=v??'';
+ $('tcan').textContent=nf(can)+' 元';H('twho',[...new Set([me.name,...(c.names||[]),SAFE])].map(n=>`<option>${esc(n)}</option>`).join(''));if(tk?.who)$('twho').value=tk.who;
+ $('tok').disabled=!!bad||!take;$('tok').textContent=bad||(take?`記下　收走 ${nf(take)} 元，抽屜留 ${nf(c.count-take)} 元`:'沒有可以收走的')}
+function took(take){const c=docs['closings/'+day]||{},b={take,keep:tnum(c).keep??c.float??0,taker:take?$('twho').value:''};tk=null;document.activeElement?.blur();docs['closings/'+day]={...c,...b};send('closing',{day,...b});draw()}
+$('tform').oninput=e=>{const i=e.target.id,v=e.target.value;tk={...tk,...(i==='tkeep'?{keep:v,take:null}:i==='ttake'?{take:v}:{who:v})};okBtn()};
+$('tform').onsubmit=e=>{e.preventDefault();took(tnum(docs['closings/'+day]).take)};$('tno').onclick=()=>took(0);
+$('tre').onclick=()=>{const c=docs['closings/'+day];tk={keep:c.keep,take:c.take||null,who:c.taker};okBtn()};
 function shut1(v){const c=docs['closings/'+day]||{},b={count:v,...(c.float==null&&c.last!=null?{float:c.last}:{})};cdraft=null;$('ccount').blur();docs['closings/'+day]={...c,...b};send('closing',{day,...b});draw()}
 $('ccount').oninput=e=>{cdraft=e.target.value;okBtn()};$('ccount').onkeydown=e=>{if(e.key==='Enter'&&!$('cok').hidden&&!$('cok').disabled&&cdraft)$('cok').click()};
 $('cok').onclick=()=>shut1(cdraft?num(cdraft):cexp);$('cre').onclick=()=>shut1(cexp);
@@ -283,7 +294,7 @@ $('mlist').onchange=e=>{const id=e.target.closest('.m').dataset.id;if('ph' in e.
 $('mlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('.m').dataset.id;if('off' in b.dataset)edit(id,{off:!menu.find(m=>m.id===id).off});else if(voiding===id){voiding='';menu=menu.filter(m=>m.id!==id);send('menu',{id,del:true})}else voiding=id;drawMenu()};
 $('csv').onclick=async()=>{const t=['日期\t時間\t號碼\t品項\t折扣\t金額\t付款\t內用外帶\t作廢\t結帳的人',...orders(mon).reverse().map(o=>[o.day,hm(o.t),o.no,o.items.map(i=>i.n+'x'+i.q).join('、'),o.disc,o.total,WAY[o.way],o.kind,o.void,o.by].map(x=>{const s=String(x??'').replace(/[\t\n]/g,' ');return /^[=+@-]/.test(s)?"'"+s:s}).join('\t'))].join('\n');try{await navigator.clipboard.writeText(t);$('csvm').textContent='已複製'}catch{$('csvm').textContent='這裡不能複製'}setTimeout(()=>$('csvm').textContent='',3000)};
 $('today').onclick=e=>{if(e.target.closest('[href="#close"]'))cday=day};
-addEventListener('hashchange',()=>{cdraft=null;voiding=waying='';moving=stuck=false;killing='';if(view()==='close'){day=cday||ymd()}cday='';if(view()!=='web')tb='';$('cart').classList.toggle('up',upNext);upNext=false;go();scrollTo(0,0)});addEventListener('online',()=>{flush();pull()});
+addEventListener('hashchange',()=>{cdraft=tk=null;voiding=waying='';moving=stuck=false;killing='';if(view()==='close'){day=cday||ymd()}cday='';if(view()!=='web')tb='';$('cart').classList.toggle('up',upNext);upNext=false;go();scrollTo(0,0)});addEventListener('online',()=>{flush();pull()});
 setInterval(()=>{const t=ymd();if(t!==seenDay){if(day===seenDay)day=t;if(mon===seenDay.slice(0,7))mon=t.slice(0,7);seenDay=t;go()}},30000);
 
 setInterval(pull,8000);addEventListener('resize',()=>popup());document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});

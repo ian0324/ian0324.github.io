@@ -72,12 +72,13 @@ function fill(S, real) {
       ago(1); put(R, 6, { 11: 1, 5: 1 }, 0, '對花生過敏'); ago(.3); put(R, 2, { 1: 2 }, 0);
     }
     books(R, d, now);
-    if (!now) { at(d, '20:30'); const s = as('B', 'sync?day=' + d), cash = s.orders.filter((o) => o.way === 'cash' && !o.void).reduce((a, o) => a + o.total, 0); as('B', 'closing', { day: d, float: 2000, count: 2000 + cash - s.closing.out + (R.r() < .12 ? R.pick([-100, -50, 100, -10]) : 0) }); }
+    if (!now) { at(d, '20:30'); const s = as('B', 'sync?day=' + d), cash = s.orders.filter((o) => o.way === 'cash' && !o.void).reduce((a, o) => a + o.total, 0); const count = 2000 + cash - s.closing.out + (R.r() < .12 ? R.pick([-100, -50, 100, -10]) : 0), take = Math.max(0, count - 2000); as('B', 'closing', { day: d, float: 2000, count }); as('B', 'closing', { day: d, take, keep: 2000, taker: take ? (w % 3 ? '先放保險箱' : 'B') : '' }); }
   }
   const put0 = (R) => { const p = {}; for (let k = R.pick([1, 1, 2, 3]); k--;) { const i = R.pick(MENU.map((_, i) => i), WEIGHT); p[i] = (p[i] || 0) + 1; } return p; };
 
   const until = dayOf(real); setup(); for (let d = START; d <= until; d = shift(d, 1)) oneDay(d, d === until ? real : 0);
-  S.sess = {}; S.tries = []; S.newpw = {}; S.demo = until; return S;
+  S.sess = {}; S.tries = []; S.newpw = {}; S.demo = until; S.ver = DemoShop.VER; return S;
 }
+DemoShop.VER = 2; // 假資料的內容有改就加一，大家的瀏覽器會重新產生
 DemoShop.fill = (real) => fill(empty(), real);
 })();

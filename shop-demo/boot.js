@@ -4,10 +4,11 @@ const KEY = 'try-db', ls = { get(k) { try { return localStorage.getItem(k); } ca
 let raw = null, D = null, full = false;
 const save = () => { const r = JSON.stringify(D.S); try { ls.set(KEY, r); raw = r; full = false; return true; } catch { return false; } };
 const wipe = () => { for (const k of ['me', 'cart', 'menu', 'box', 'webs', 'seen', 'tmp', 'token', 'order-id', 'mine', 'try']) ls.del('try-' + k); };
+const fresh = () => D.S.demo === DemoShop.dayOf(Date.now()) && D.S.ver === DemoShop.VER;
 function load() {
-  const r = ls.get(KEY); if (D && (r === raw || full)) { if (D.S.demo === DemoShop.dayOf(Date.now())) return; }
+  const r = ls.get(KEY); if (D && (r === raw || full)) { if (fresh()) return; }
   else if (r) try { D = DemoShop.create(JSON.parse(r)); raw = r; } catch { D = null; }
-  if (!D || D.S.demo !== DemoShop.dayOf(Date.now())) { D = DemoShop.create(DemoShop.fill(Date.now())); full = !save(); } // 第一次來，或過了一天：重新補到今天
+  if (!D || !fresh()) { D = DemoShop.create(DemoShop.fill(Date.now())); full = !save(); } // 第一次來，或過了一天：重新補到今天
 }
 const enter = (name) => { load(); wipe(); const t = D.tokenFor(name); ls.set('try-tok', t); if (!full) full = !save(); };
 window.DEMO = { reset() { ls.del(KEY); ls.del('try-tok'); ls.del('try-partner'); wipe(); D = raw = null; full = false; load(); }, pic: (id) => { load(); return D.S.receipts[id] || ''; } };

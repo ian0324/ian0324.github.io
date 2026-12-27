@@ -110,7 +110,12 @@ function create(S, opt = {}) {
       ['audit', n.new || 0, '筆帳等你審核'], ['audit', n.post || 0, '筆從抽屜先付的等你看過'], ['audit', s.filter((x) => x.st === 'wait').length, '個月的結算等你確認'],
       ['cash', n.ok || 0, '筆等你付款或收款'], ['cash', due, '個人的分潤還沒結清']].filter(([k, c]) => c && dutyOk(k)).map(([, c, t]) => [c, t]);
   }
-  const lastFloat = (d) => { const k = Object.keys(S.docs).filter((k) => k.startsWith('closing/') && k < 'closing/' + d && S.docs[k].float != null).sort().at(-1); return k ? S.docs[k].float : null; };
+  // 上一次關店：last 是收走後抽屜剩下的（沒記收走就用開店找零錢），keep0 是固定留多少找零金
+  const lastClose = (d) => {
+    const ks = Object.keys(S.docs).filter((k) => k.startsWith('closing/') && k < 'closing/' + d).sort(), last = (f) => S.docs[ks.filter((k) => S.docs[k][f] != null).at(-1)] || {}, c = last('float');
+    return { last: 'take' in c && 'count' in c ? c.count - c.take : c.float ?? null, keep0: last('keep').keep ?? null, names: S.users.filter((u) => !u.off).sort((a, b) => a.role < b.role ? -1 : a.role > b.role ? 1 : a.name < b.name ? -1 : 1).map((u) => u.name) };
+  };
+  const takes = (m) => Object.keys(S.docs).filter((k) => k.startsWith(`closing/${m}-`) && S.docs[k].take).sort().reverse().map((k) => ({ day: k.slice(8), v: S.docs[k].take, n: S.docs[k].taker ?? '' }));
   const money = (b, ks) => Object.fromEntries(ks.filter((k) => k in b).map((k) => [k, b[k] === null ? null : whole(b[k], 1e9, '金額')]));
   const bossDay = (o, act) => need(boss() || o.day === today(), act, 403);
 
@@ -136,7 +141,7 @@ function create(S, opt = {}) {
     'POST unlock'(b) { const k = 'unlock:' + me.id; limit([k, 8]); const u = find(S.users, me.id); need(u.role === 'owner' && u.pw === b.pw, '密碼不對', 403); clear(k); S.sess[tok].boss = now() + BACK; },
     'GET sync'(b, q) {
       const d = theDay(q.get('day')), since = (parseInt(q.get('since')) || 0) - 5000, from = shift(today(), -7);
-      return { now: now(), orders: S.orders.filter((o) => o.day === d && o.upd > since).map(orderOut), menu: menu(), closing: { ...doc('closing/' + d), out: pettyOut(d), last: lastFloat(d) }, photos: doc('photos'),
+      return { now: now(), orders: S.orders.filter((o) => o.day === d && o.upd > since).map(orderOut), menu: menu(), closing: { ...doc('closing/' + d), out: pettyOut(d), ...lastClose(d) }, photos: doc('photos'),
         web: S.web.filter((w) => w.day === today() || ['new', 'ok'].includes(w.state) && w.day >= from).sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : a.no - b.no).map((w) => ({ ...w, served: S.served[w.id] ?? null })), webset: webSet(), todos: boss() ? todoList() : [] };
     },
     'POST tableorder': (b) => weborder(b, null, false, true),
@@ -167,7 +172,14 @@ function create(S, opt = {}) {
       need(isId(b.id), '訂單編號格式不對'); need(WAYS.includes(b.way), '付款方式不對'); const o = find(S.orders, b.id); need(o, '找不到這張訂單', 404); bossDay(o, '店員只能改今天的訂單'); need(!o.void, '這張已經作廢了', 409); openMonth(o.day.slice(0, 7));
       log(`付款方式 ${o.way} 改成 ${b.way}`, `${o.day} ${o.no} 號 ${o.total} 元`); Object.assign(o, { way: b.way, got: o.total, upd: now() }); return { order: orderOut(o) };
     },
-    'POST closing'(b) { patch('closing/' + theDay(b.day), { ...money(b, ['float', 'count']), by: me.name }); },
+    'POST closing'(b) {
+      const k = 'closing/' + theDay(b.day), v = { ...money(b, ['float', 'count', 'take', 'keep']), by: me.name };
+      if ('take' in v) v.taker = text(b.taker ?? '', 20, '誰收走的', v.take ? 1 : 0) || null;
+      const c = { ...doc(k), ...v };
+      if (c.take != null) { need(c.count != null, '先送出實際點到多少，再記收走多少'); need(c.take <= c.count, '收走的比抽屜裡的還多'); }
+      patch(k, v);
+      if ('take' in v) log('收走現金', `${k.slice(8)} ${v.taker || '沒收走'} ${v.take || 0} 元，抽屜留 ${(c.count || 0) - (v.take || 0)} 元`);
+    },
     'POST soldout'(b) { need(isId(b.id), '品項不對'); const m = find(S.menu, b.id); if (m) m.off = b.off ? 1 : 0; },
     'POST webstate'(b) {
       const to = b.state; need(['ok', 'no', 'served', 'wait'].includes(to), '狀態不對'); const o = find(S.web, b.id); need(o, '找不到這張線上訂單', 404);
@@ -212,7 +224,7 @@ function create(S, opt = {}) {
     'GET book'(b, q) {
       const m = q.get('m'); need(isMonth(m), '月份格式不對'); const td = todoList(), rev = monthRev(m);
       return { items: S.book.filter((r) => r.st !== 'del' && (r.day.startsWith(m) || r.kind !== 'cost' || r.st !== 'paid')).sort((a, b) => a.day < b.day ? 1 : a.day > b.day ? -1 : b.upd - a.upd).map(bookOut), duty: duties(), users: S.users.filter((u) => u.role === 'owner' && !u.off).map(({ id, name }) => ({ id, name })).sort((a, b) => a.name < b.name ? -1 : 1),
-        fixed: Object.entries(doc('fixed')).map(([id, x]) => ({ ...x, id })), due: fixedDue(), petty: pettyMax(), drawer: drawer(today()), drift: drift(), gap: cashGap(m), ready: toSettle(), calc: monthCalc(m), settle: settles(), split: splitRule(), hours: !!S.docs['hours/' + m], todo: sum(td, (x) => x[0]), todos: td, late: rev - (S.docs['settle/' + m]?.rev ?? rev) };
+        fixed: Object.entries(doc('fixed')).map(([id, x]) => ({ ...x, id })), due: fixedDue(), petty: pettyMax(), drawer: drawer(today()), drift: drift(), gap: cashGap(m), takes: takes(m), ready: toSettle(), calc: monthCalc(m), settle: settles(), split: splitRule(), hours: !!S.docs['hours/' + m], todo: sum(td, (x) => x[0]), todos: td, late: rev - (S.docs['settle/' + m]?.rev ?? rev) };
     },
     'POST book'(b) {
       duty('book'); need(isId(b.id), '編號格式不對'); const old = find(S.book, b.id);
