@@ -29,6 +29,7 @@ img{max-width:100%;height:auto;display:block;border-radius:4px}
 <p class="src">微光造物所｜2026 年 12 月 27 日更新</p>
 <p class="big">「微光造物所」是一間禪風茶點店，每天要點餐、收錢、找零、關店對帳。我和 AI 做了一套自己的收銀網頁，平板、手機、電腦打開就能用。</p>
 <p><a class="layer go" href="https://weiguangatelier.com/pos/"><b>👉 打開小店收銀台</b><br><span class="desc">店裡自己用的正式版，要帳號密碼才能進去。</span></a></p>
+<p><a class="layer go" href="shop-demo/"><b>👉 試用測試店，不用登入</b><br><span class="desc">換身分看：客人、店員、老闆、合夥人。全是假資料，隨便按都沒關係。</span></a></p>
 <p class="note">下面的畫面都是最新版。品項、價格和金額是假資料，不是店裡真的帳。</p>
 
 <h2>一個網址，四個按鈕</h2>
@@ -61,8 +62,8 @@ img{max-width:100%;height:auto;display:block;border-radius:4px}
 </div>
 
 <h2>關店點鈔</h2>
-<p>系統會算出抽屜裡應該有多少錢。數一數，一樣就按「剛好」，不用打數字。不一樣再填實際點到的，它會告訴你多了還是少了。白天從抽屜拿錢買冰塊這種小支出，也會自動扣掉。</p>
-<figure class="shot"><a href="ps-close.jpg"><img src="ps-close.jpg" width="1280" height="850" loading="lazy" alt="關店點鈔：找零錢 2,000，付掉 260，應該要有 3,330 元，下面是剛好按鈕"></a><figcaption>還有桌子沒結帳，也會先提醒</figcaption></figure>
+<p>系統會算出抽屜裡應該有多少錢。數一數，一樣就按「剛好」送出，不用打數字。不一樣再填實際點到的，它會告訴你多了還是少了，按「送出」才算存好。白天從抽屜拿錢買冰塊這種小支出，也會自動扣掉。</p>
+<figure class="shot"><a href="ps-close.jpg"><img src="ps-close.jpg" width="1280" height="850" loading="lazy" alt="關店點鈔：找零錢 2,000，付掉 260，應該要有 3,430 元，下面是剛好並送出的按鈕"></a><figcaption>還有桌子沒結帳，也會先提醒</figcaption></figure>
 
 <h2>三個人分工管帳</h2>
 <p>合夥最怕帳不清楚，所以記帳、審核、管錢分給三個人，自己記的帳不能自己核可。</p>
@@ -94,9 +95,10 @@ img{max-width:100%;height:auto;display:block;border-radius:4px}
 <li>收錢方式按錯可以直接改，整桌結錯可以放回桌上重結。</li>
 <li>前一天忘了結的桌，會列在桌位最上面。</li>
 <li>客人手機斷線後重送，不會漏掉，也不會變成兩張。</li>
-<li>關店點鈔多了「剛好」按鈕。</li>
+<li>關店點鈔多了「剛好」和「送出」按鈕，送出後會寫「已送出」。</li>
+<li>店員可以自己改密碼。</li>
 </ul>
-<p>這一批還在測試，試用沒問題才會換到店裡。</p>
+<p>這一批還在測試，試用沒問題才會換到店裡。想先玩，<a href="shop-demo/">測試店</a>裡已經是新的。</p>
 
 <h2>整個系統怎麼串</h2>
 <div class="flow"><div class="fork"><div class="node c-line"><span class="who b-line">客人</span><span class="t">用手機點餐</span><small>掃 QR code 或按 LINE 選單</small></div><div class="node c-staff"><span class="who b-staff">店員</span><span class="t">接單、收錢</span></div><div class="node c-boss"><span class="who b-boss">老闆</span><span class="t">帳務、報表、菜單</span></div></div><div class="arrow">↓</div><div class="node c-web"><span class="who b-web">網頁</span><span class="t">點餐頁和收銀台</span><small>放在自己租的 Google 主機，用店的網址</small></div><div class="arrow">↓<span>收銀台要登入，價格由後台核對</span></div><div class="node c-cloud"><span class="who b-cloud">資料</span><span class="t">訂單、菜單和帳務的資料庫</span><small>有人用的那天會自動備份，保留 30 天</small></div></div>
