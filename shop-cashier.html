@@ -19,6 +19,19 @@ img{max-width:100%;height:auto;display:block;border-radius:4px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0;align-items:start}.two .shot{margin:0}
 .go{display:block;text-decoration:none;color:var(--ink)}
 @media(max-width:700px){.two.big2{grid-template-columns:minmax(0,1fr)}}
+/* flow:css */
+.fx{--gap:26px}.fr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:var(--gap)}
+.fr .arrow,.fk{height:auto;min-height:28px}.fm{display:flex;flex-direction:column}.fm .arrow{flex:1}
+.fc{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:6px;align-content:start}
+.fc li{position:relative;margin:0;border:1px dashed var(--sub);border-radius:4px;padding:6px 10px;font-size:.9rem;line-height:1.55}
+.fc li b{display:block;color:var(--accent)}.fr .fc li::before{content:"";position:absolute;right:100%;top:18px;width:calc(var(--gap)/2);border-top:1px dashed var(--sub)}.fr .fc li:first-child::before{width:var(--gap)}
+.fr .fc li:not(:last-child)::after{content:"";position:absolute;right:calc(100% + var(--gap)/2);top:18px;bottom:-24px;border-left:1px dashed var(--sub)}
+.fm .arrow{display:flex;flex-direction:column;align-items:center;position:relative;line-height:1}.fm .arrow::before{content:"";flex:1;min-height:12px;border-left:1px solid var(--sub);margin-bottom:-5px}.fm .arrow span{position:absolute;left:calc(50% + 14px);top:7px;white-space:nowrap}
+.fc.wide{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-top:14px}
+.fork>div>.fr{grid-template-columns:minmax(0,1fr)}.fq{text-align:center;font-weight:700;margin:0 0 6px;padding:4px;border:1px solid var(--line);border-radius:4px}
+.fk{font-weight:700}.fend{margin-top:0}
+@media(max-width:600px){.fx{--gap:18px}.fr{grid-template-columns:minmax(0,1fr)}.fr .fc{order:2;margin:8px 0 0 var(--gap)}.fm{display:contents}.fm .arrow{order:3}.fork{grid-template-columns:repeat(2,minmax(0,1fr))}.fork .node{padding:8px}.fork .fm{display:flex}}
+/* flow:cssend */
 </style>
 </head>
 <body>
@@ -30,6 +43,7 @@ img{max-width:100%;height:auto;display:block;border-radius:4px}
 <p class="big">「微光造物所」是一間禪風茶點店，每天要點餐、收錢、找零、關店對帳。我和 AI 做了一套自己的收銀網頁，平板、手機、電腦打開就能用。</p>
 <p><a class="layer go" href="https://weiguangatelier.com/pos/"><b>👉 打開小店收銀台</b><br><span class="desc">店裡自己用的正式版，要帳號密碼才能進去。</span></a></p>
 <p><a class="layer go" href="shop-demo/"><b>👉 試用測試店，不用登入</b><br><span class="desc">換身分看：客人、店員、老闆、合夥人。全是假資料，隨便按都沒關係。</span></a></p>
+<p><a class="layer go" href="#flow"><b>👇 看整套流程圖</b><br><span class="desc">點餐、付款、關店到月底結帳，遇到狀況怎麼做。</span></a></p>
 <p class="note">下面的畫面都是最新版。品項、價格和金額是假資料，不是店裡真的帳。</p>
 
 <h2>一個網址，四個按鈕</h2>
@@ -119,6 +133,44 @@ img{max-width:100%;height:auto;display:block;border-radius:4px}
 <li>從免費空間搬到自己租的主機，換成店的網址。</li>
 <li>用假資料模擬一個月，再把卡住的地方改掉。</li>
 </ol>
+<!-- flow:start 流程圖，由執行緒「畫點餐到付款流程圖」產生 -->
+<h2 id="flow">從點餐到月底結帳的流程圖</h2>
+<p>照箭頭往下走，就是平常的一天到一個月。虛線框是中間會遇到的狀況，和遇到時怎麼做。顏色是誰負責。照測試店的最新版畫的，還沒全部換到店裡。</p>
+<div class="legend"><span class="who b-line">客人</span><span class="who b-staff">店員</span><span class="who b-me">記帳的人</span><span class="who b-boss">審核的人</span><span class="who b-ai">管錢的人</span></div>
+<h3 id="flow-order">一、點餐</h3>
+<div class="flow fx">
+<div class="fr"><div class="fm"><div class="node c-line"><span class="who b-line">客人</span> <span class="t">掃桌上的 QR code，選好餐點</span><small>桌號會自動選好</small></div><div class="arrow">↓</div></div><ul class=fc><li><b>不想用手機</b><span>店員幫他點，選桌號，按「記到幾號桌」，直接跳到「做好送到桌上」。</span></li><li><b>外帶，或想先付錢</b><span>店員按「現在就收錢」，直接跳到「付款」。</span></li></ul></div>
+<div class="fr"><div class="fm"><div class="node c-line"><span class="who b-line">客人</span> <span class="t">按「送出訂單」</span></div><div class="arrow">↓<span>收銀台跳出來，響一聲</span></div></div><ul class=fc><li><b>東西剛賣完，或剛改價</b><span>會先擋下來，看過新的內容再送一次。</span></li><li><b>網路斷了</b><span>再按一次就好，不會變成兩張單。</span></li><li><b>手機點餐暫停中</b><span>請客人直接跟店員點。</span></li></ul></div>
+<div class="fr"><div class="fm"><div class="node c-staff"><span class="who b-staff">店員</span> <span class="t">按「接單」</span><small>客人手機會變成「店家接單了」</small></div><div class="arrow">↓</div></div><ul class=fc><li><b>有過敏等備註</b><span>備註用紅字顯示，先看過再做。</span></li><li><b>做不出來</b><span>按「不接」，客人手機會請他問店員，這張不算錢。</span></li><li><b>沒有人接</b><span>三分鐘後再響一次。客人等超過五分鐘，手機會請他招手叫人。</span></li></ul></div>
+<div class="fr"><div class="fm"><div class="node c-staff"><span class="who b-staff">店員</span> <span class="t">做好送到桌上，按「送好了」</span><small>還沒送的會一直列在清單上</small></div><div class="arrow">↓<span>吃完到櫃台</span></div></div><ul class=fc><li><b>客人要加點</b><span>回到第一步再點一次，結帳時會一起算。</span></li><li><b>客人換位子</b><span>按「換桌」。換到有人的桌，兩桌就併在一起。</span></li><li><b>記錯，或沒有上</b><span>按「取消這張」，選原因。</span></li></ul></div>
+</div>
+<h3 id="flow-pay">二、付款</h3>
+<div class="flow fx">
+<div class="fr"><div class="fm"><div class="node c-staff"><span class="who b-staff">店員</span> <span class="t">點那一桌，按「結帳」</span><small>整桌一起算，加點的也在裡面</small></div><div class="arrow">↓</div></div><ul class=fc><li><b>要分開付</b><span>把這次不付的拿掉，選「留在桌上」，等等再結一次。</span></li><li><b>有一樣沒上</b><span>把它拿掉，選「沒有上，不收了」。</span></li><li><b>兩台同時結同一桌</b><span>後面那台會停下來問，是同一筆，還是真的又收了一次。</span></li></ul></div>
+<div class="fr"><div class="fm"><div class="node c-staff"><span class="who b-staff">店員</span> <span class="t">選付款方式，收錢</span><small>現金：輸入收到多少，會算出找零。LINE Pay、刷卡：先用業者的機器收好，再按結帳。</small></div><div class="arrow">↓</div></div><ul class=fc><li><b>網路斷了</b><span>照常結帳，先用「暫 2」這種號碼叫客人，連上後自動補傳。</span></li><li><b>客人沒付就走</b><span>回到那一桌，按「取消這張」，選「客人沒付就走」。</span></li></ul></div>
+<div class="fr"><div class="fm"><div class="node c-staff"><span class="who b-staff">店員</span> <span class="t">結帳完成，算進今天的營業額</span></div></div><ul class=fc><li><b>付款方式按錯</b><span>到「今天的單」，按「改付款方式」。</span></li><li><b>整桌結錯</b><span>按「作廢」，選「放回桌上重結」。</span></li><li><b>整張退錢給客人</b><span>按「作廢」，選「退錢」。</span></li></ul></div>
+</div>
+<h3 id="flow-buy">三、買東西、付貨款</h3>
+<div class="flow fx">
+<div class="arrow fk">要付多少錢？</div><div class="fork"><div><p class="fq">2,000 元以下</p><div class="fr"><div class="fm"><div class="node c-staff"><span class="who b-staff">店員</span> <span class="t">從抽屜拿錢付，拍收據</span><small>在店裡的人自己決定就好</small></div><div class="arrow">↓</div></div></div>
+<div class="fr"><div class="fm"><div class="node c-boss"><span class="who b-boss">審核的人</span> <span class="t">事後看一眼</span></div></div></div>
+</div><div><p class="fq">超過 2,000 元</p><div class="fr"><div class="fm"><div class="node c-me"><span class="who b-me">記帳的人</span> <span class="t">按「記一筆」，拍收據</span></div><div class="arrow">↓</div></div></div>
+<div class="fr"><div class="fm"><div class="node c-boss"><span class="who b-boss">審核的人</span> <span class="t">核可</span></div><div class="arrow">↓</div></div></div>
+<div class="fr"><div class="fm"><div class="node c-ai"><span class="who b-ai">管錢的人</span> <span class="t">付錢，做記號</span></div></div></div>
+</div></div><ul class="fc wide"><li><b>沒有收據</b><span>從抽屜付的送不出去，一定要拍。</span></li><li><b>審核退回</b><span>看退回原因，改好會重新送審。</span></li><li><b>同一筆記了兩次</b><span>金額和日期很像的，會先問是不是記過了。</span></li></ul></div>
+<h3 id="flow-close">四、關店</h3>
+<div class="flow fx">
+<div class="fr"><div class="fm"><div class="node c-staff"><span class="who b-staff">店員</span> <span class="t">看每一桌都結了沒</span></div><div class="arrow">↓</div></div><ul class=fc><li><b>還有桌沒結</b><span>點鈔前會先提醒。</span></li><li><b>真的忘了結</b><span>隔天會列在桌位最上面，可以補結帳，或按「沒有收到」。</span></li></ul></div>
+<div class="fr"><div class="fm"><div class="node c-staff"><span class="who b-staff">店員</span> <span class="t">數抽屜裡的錢</span><small>系統先算好應該要有多少，從抽屜付掉的已經扣掉。一樣就按「剛好」。</small></div><div class="arrow">↓<span>看到「已送出」才算存好</span></div></div><ul class=fc><li><b>多了或少了</b><span>填實際點到的，按「送出」。那一天會列在帳務的「要處理」。</span></li><li><b>忘了點鈔</b><span>有收現金卻沒點的日子，也會列在「要處理」。</span></li></ul></div>
+<div class="fr"><div class="fm"><div class="node c-staff"><span class="who b-staff">店員</span> <span class="t">把錢收走，記下是誰拿的</span><small>抽屜留固定的找零金</small></div><div class="arrow">↓</div></div><ul class=fc><li><b>今天不收走</b><span>按「今天先不收走」，錢都留在抽屜。</span></li></ul></div>
+<div class="back fend">隔天的開店找零錢，會自動帶昨天留在抽屜的</div></div>
+<h3 id="flow-month">五、月底結帳</h3>
+<div class="flow fx">
+<div class="fr"><div class="fm"><div class="node c-me"><span class="who b-me">記帳的人</span> <span class="t">下個月開始後，按「送出結算」</span><small>營業額扣掉支出，就是淨利。送出後那個月會鎖住。</small></div><div class="arrow">↓</div></div><ul class=fc><li><b>還有支出沒審完</b><span>不能送，先處理完。</span></li><li><b>房租這種固定支出還沒記</b><span>按送出，或按「這個月沒有」。</span></li><li><b>有一類完全沒有支出</b><span>會再問一次是不是漏記。</span></li></ul></div>
+<div class="fr"><div class="fm"><div class="node c-boss"><span class="who b-boss">審核的人</span> <span class="t">看過數字，按「確認結算」</span></div><div class="arrow">↓</div></div><ul class=fc><li><b>數字不對</b><span>寫原因退回，改好再回到上一步重送。</span></li><li><b>送出後才補傳進來的單</b><span>會顯示差多少。要算進去，就退回重算。</span></li></ul></div>
+<div class="fr"><div class="fm"><div class="node c-ai"><span class="who b-ai">管錢的人</span> <span class="t">照結算的金額分錢，付一個做一個記號</span><small>先留預備金，再照<a href="shop.html">合夥規則</a>分</small></div></div><ul class=fc><li><b>這個月虧錢</b><span>會顯示每個人要分攤多少。</span></li><li><b>收據晚拿到</b><span>日期填今天，算進這個月的帳。</span></li></ul></div>
+</div>
+<!-- flow:end -->
 <nav class="pn"><a class="prev" href="shop.html">← 開店合夥試算</a><a class="next" href="index.html#works">回首頁 →</a></nav>
 </div>
 <script type="module">import{scene}from'./pos/pic.js?v=4767644c';document.getElementById('scene').innerHTML=scene('收銀')</script>
