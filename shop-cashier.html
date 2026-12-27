@@ -116,7 +116,7 @@ img{max-width:100%;height:auto;display:block;border-radius:4px}
 <li>多了「上班月曆」：看得到誰哪天上班，自己點日子填時數，結算會自動帶進去。</li>
 <li>店員可以自己改密碼。</li>
 </ul>
-<p>這一批還在測試，試用沒問題才會換到店裡。想先玩，<a href="shop-demo/">測試店</a>裡已經是新的。</p>
+<p>這些 12 月 27 日都已經換到店裡。想自己玩玩看，按<a href="shop-demo/">測試店</a>。</p>
 
 <h2>整個系統怎麼串</h2>
 <div class="flow"><div class="fork"><div class="node c-line"><span class="who b-line">客人</span><span class="t">用手機點餐</span><small>掃 QR code 或按 LINE 選單</small></div><div class="node c-staff"><span class="who b-staff">店員</span><span class="t">接單、收錢</span></div><div class="node c-boss"><span class="who b-boss">老闆</span><span class="t">帳務、報表、菜單</span></div></div><div class="arrow">↓</div><div class="node c-web"><span class="who b-web">網頁</span><span class="t">點餐頁和收銀台</span><small>放在自己租的 Google 主機，用店的網址</small></div><div class="arrow">↓<span>收銀台要登入，價格由後台核對</span></div><div class="node c-cloud"><span class="who b-cloud">資料</span><span class="t">訂單、菜單和帳務的資料庫</span><small>有人用的那天會自動備份，保留 30 天</small></div></div>
@@ -137,7 +137,7 @@ img{max-width:100%;height:auto;display:block;border-radius:4px}
 </ol>
 <!-- flow:start 流程圖，由執行緒「畫點餐到付款流程圖」產生 -->
 <h2 id="flow">從點餐到月底結帳的流程圖</h2>
-<p>照箭頭往下走，就是平常的一天到一個月。虛線框是中間會遇到的狀況，和遇到時怎麼做。顏色是誰負責。照測試店的最新版畫的，還沒全部換到店裡。</p>
+<p>照箭頭往下走，就是平常的一天到一個月。虛線框是中間會遇到的狀況，和遇到時怎麼做。顏色是誰負責。</p>
 <div class="legend"><span class="who b-line">客人</span><span class="who b-staff">店員</span><span class="who b-me">記帳的人</span><span class="who b-boss">審核的人</span><span class="who b-ai">管錢的人</span></div>
 <h3 id="flow-order">一、點餐</h3>
 <div class="flow fx">
