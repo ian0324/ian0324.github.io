@@ -4,18 +4,118 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>小店收銀台｜Ian</title>
+<meta name="description" content="自己做的小店收銀網頁：客人手機點餐、看桌位、整桌結帳、關店點鈔、三個人分工記帳。">
+<meta property="og:title" content="小店收銀台">
+<meta property="og:description" content="客人手機點餐、看桌位、整桌結帳、關店點鈔、三個人分工記帳。">
+<meta property="og:image" content="https://ian0324.github.io/shop-pos-cover.jpg">
 <link rel="stylesheet" href="poker.css">
 <script src="theme.js"></script>
 <link rel="stylesheet" href="sched.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap">
 <link rel="stylesheet" href="zen.css?v=79ebe26d">
-<style>.tb{overflow-x:auto;margin:14px 0}.tb table{border-collapse:collapse;width:100%;min-width:420px}.tb th,.tb td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}.tb th{color:var(--sub);font-weight:700}</style>
+<style>
+img{max-width:100%;height:auto;display:block;border-radius:4px}
+.shot{margin:14px 0}.shot figcaption{display:block;margin:8px 4px 2px;color:var(--sub)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0;align-items:start}.two .shot{margin:0}
+.go{display:block;text-decoration:none;color:var(--ink)}
+@media(max-width:700px){.two.big2{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head>
 <body>
 <div class="wrap">
 <div class="crumbs"><a href="index.html">首頁</a> › 小店收銀台</div>
 <div class="scene" id="scene"></div>
-<h1>小店收銀台</h1><p class="big">「微光造物所」是一間禪風茶點店，每天要點餐、收錢、找零、關店對帳。我想知道能不能自己做一套收銀網頁，平板、手機、電腦打開就能用。</p><p><a class="layer" style="display:block;text-decoration:none" href="pos/"><b>👉 打開小店收銀台</b><br><span class="desc">店裡自己用的正式版，要帳號密碼才能進去。</span></a></p><h2>能做什麼</h2><ul><li>點餐、折扣、內用外帶、算找零。</li><li>客人坐下來用手機點，選桌號送出，訂單直接進收銀台，吃完到櫃台一起結。</li><li>打錯單可以作廢，紀錄會留著，也能恢復。</li><li>關店點鈔，告訴你抽屜的錢多了還是少了。</li><li>看每天和每月的營業額、熱賣品項，再照合夥規則算每個人分多少。</li><li>正式版分老闆和店員，店員看不到報表。</li><li>正式版斷網也能繼續點餐，連上後自動補傳。</li></ul><h2>整個系統怎麼串</h2><div class="flow"><div class="fork"><div class="node c-staff"><span class="who b-staff">店員</span><span class="t">點餐、收錢</span></div><div class="node c-boss"><span class="who b-boss">老闆</span><span class="t">報表、菜單、帳號</span></div></div><div class="arrow">↓</div><div class="fork"><div class="node c-web"><span class="who b-web">畫面</span><span class="t">客人點餐頁</span><small>放在 GitHub Pages</small></div><div class="node c-web"><span class="who b-web">店裡用</span><span class="t">收銀台和後台</span><small>放在 PythonAnywhere</small></div></div><div class="arrow">↓<span>登入後才能存取</span></div><div class="node c-cloud"><span class="who b-cloud">資料</span><span class="t">訂單和菜單的資料庫</span><small>每天有人用時自動備份，保留 30 天</small></div></div><p><a class="layer" style="display:block;text-decoration:none" href="line-order-how.html"><b>👉 客人用 LINE 點餐怎麼做</b><br><span class="desc">圖文教學，一步一步照著做。</span></a></p><h2>還沒做的</h2><ul><li>真的刷卡或 LINE Pay 收款，現在只記錄用哪種方式付。</li><li>電子發票和出單機。</li></ul><h2>怎麼做出來的</h2><p>我跟 AI（Claude）一起做：先做一個只存在瀏覽器的試用版，再加上登入、資料庫和多台一起點餐。測試過兩台同時結帳 40 張單，號碼沒有重複。</p><nav class="pn"><a class="prev" href="shop.html">← 開店合夥試算</a><a class="next" href="index.html#works">回首頁 →</a></nav>
+<h1>小店收銀台</h1>
+<p class="src">微光造物所｜2026 年 12 月 27 日更新</p>
+<p class="big">「微光造物所」是一間禪風茶點店，每天要點餐、收錢、找零、關店對帳。我和 AI 做了一套自己的收銀網頁，平板、手機、電腦打開就能用。</p>
+<p><a class="layer go" href="https://weiguangatelier.com/pos/"><b>👉 打開小店收銀台</b><br><span class="desc">店裡自己用的正式版，要帳號密碼才能進去。</span></a></p>
+<p class="note">下面的畫面都是最新版。品項、價格和金額是假資料，不是店裡真的帳。</p>
+
+<h2>一個網址，四個按鈕</h2>
+<p>以前收銀台和後台是兩個網址，現在合成一個。</p>
+<ul>
+<li><b>首頁：</b>今天賣多少，還有輪到你處理的事。</li>
+<li><b>點餐：</b>看桌位、幫客人點、查今天的單。</li>
+<li><b>帳務：</b>記帳、審核、付款和每月結算。</li>
+<li><b>更多：</b>報表、合夥試算、菜單、管理和使用說明。</li>
+</ul>
+<p>店員登入只看得到「點餐」和「更多」，看不到營業額報表和帳務。</p>
+<figure class="shot"><a href="ps-home.jpg"><img src="ps-home.jpg" width="1280" height="819" loading="lazy" alt="首頁：今天賣了 2,730 元，下面列出三件輪到你的事和四個大按鈕"></a><figcaption>老闆登入先看到首頁，紅色數字是還有幾件事要處理</figcaption></figure>
+
+<h2>客人坐下來，到結帳離開</h2>
+<ol class="steps-list">
+<li><b>客人用手機點。</b>掃桌上的 QR code，桌號就選好了。不用登入，也不用裝 App。</li>
+<li><b>收銀台跳出新單。</b>不管在哪一頁都會跳出來響一聲，按「接單」就好。過敏這類備註會用紅字顯示。</li>
+<li><b>不想用手機的客人，店員幫他點。</b>選桌號，按「記到幾號桌」。</li>
+<li><b>吃完整桌一起結。</b>點那一桌，按「結帳」，中途加點的也會算進去。</li>
+<li><b>收錢找零。</b>輸入收到多少，會算出要找多少。外帶或當場付的，也可以直接收錢。</li>
+</ol>
+<div class="two">
+<figure class="shot"><a href="lo-3.jpg"><img src="lo-3.jpg" width="640" height="1248" loading="lazy" alt="客人手機上的購物車，3 號桌，兩樣餐點共 540 元"></a><figcaption>客人手機：選好就送出</figcaption></figure>
+<figure class="shot"><a href="lo-4.jpg"><img src="lo-4.jpg" width="640" height="1248" loading="lazy" alt="客人手機顯示訂單送出了，3 號桌"></a><figcaption>送出後，畫面會自己更新</figcaption></figure>
+</div>
+<figure class="shot"><a href="ps-table.jpg"><img src="ps-table.jpg" width="1280" height="1025" loading="lazy" alt="桌位頁：上面兩張等你接單，下面 8 桌各自顯示金額和坐了多久"></a><figcaption>「桌位」一格是一桌，看得到金額和坐了多久</figcaption></figure>
+<div class="two big2">
+<figure class="shot"><a href="ps-one.jpg"><img src="ps-one.jpg" width="1280" height="1000" loading="lazy" alt="3 號桌的明細，兩次點的餐列在一起，整桌 580 元"></a><figcaption>點進去看這桌點了什麼</figcaption></figure>
+<figure class="shot"><a href="ps-pay.jpg"><img src="ps-pay.jpg" width="1280" height="1125" loading="lazy" alt="3 號桌結帳：應收 580 元，收 1,000 元，找零 420 元"></a><figcaption>結帳：收 1,000，找 420</figcaption></figure>
+</div>
+
+<h2>關店點鈔</h2>
+<p>系統會算出抽屜裡應該有多少錢。數一數，一樣就按「剛好」，不用打數字。不一樣再填實際點到的，它會告訴你多了還是少了。白天從抽屜拿錢買冰塊這種小支出，也會自動扣掉。</p>
+<figure class="shot"><a href="ps-close.jpg"><img src="ps-close.jpg" width="1280" height="850" loading="lazy" alt="關店點鈔：找零錢 2,000，付掉 260，應該要有 3,330 元，下面是剛好按鈕"></a><figcaption>還有桌子沒結帳，也會先提醒</figcaption></figure>
+
+<h2>三個人分工管帳</h2>
+<p>合夥最怕帳不清楚，所以記帳、審核、管錢分給三個人，自己記的帳不能自己核可。</p>
+<ol class="steps-list">
+<li><b>記帳的人</b>登記買了什麼、多少錢，拍下收據。</li>
+<li><b>審核的人</b>按核可，或寫原因退回。</li>
+<li><b>管錢的人</b>付款，再做記號。</li>
+<li><b>每月結算：</b>記帳的人送出後，那個月就鎖住。審核確認，再照<a href="shop.html">合夥規則</a>分錢。</li>
+</ol>
+<div class="two big2">
+<figure class="shot"><a href="ps-book.jpg"><img src="ps-book.jpg" width="1280" height="1025" loading="lazy" alt="帳務頁：兩筆支出因為沒有附收據被退回，要修改"></a><figcaption>被退回的，看得到原因</figcaption></figure>
+<figure class="shot"><a href="ps-report.jpg"><img src="ps-report.jpg" width="1280" height="1025" loading="lazy" alt="12 月報表：營業額、訂單數、每天營業額和三個人各分多少"></a><figcaption>報表：每天賣多少、每個人分多少</figcaption></figure>
+</div>
+
+<h2>打錯、斷網怎麼辦</h2>
+<ul>
+<li><b>打錯單：</b>按「作廢」選原因。紀錄會留著，也能恢復。</li>
+<li><b>沒有網路：</b>收銀台可以繼續結帳，先用「暫 2」這種號碼叫客人，連上後自動補傳。客人的手機點餐要有網路才能用。</li>
+<li><b>賣完了：</b>在菜單按一下，收銀台和客人手機就都點不到。</li>
+<li><b>人離開忘了登出：</b>老闆帳號 30 分鐘沒用，帳務、報表和管理會先鎖起來，點餐照常。</li>
+</ul>
+
+<h2>最近改了什麼</h2>
+<p>我請三個 AI 分別當店員、客人和老闆，用假資料各走一個月。金額都對得起來，卡住的是流程，所以改了這些：</p>
+<ul>
+<li>多了「還沒送」清單，接了單但還沒上桌的不會忘記。</li>
+<li>可以換桌、併桌，也可以分開付。</li>
+<li>兩台同時結同一桌會擋下來，不會收兩次錢。</li>
+<li>收錢方式按錯可以直接改，整桌結錯可以放回桌上重結。</li>
+<li>前一天忘了結的桌，會列在桌位最上面。</li>
+<li>客人手機斷線後重送，不會漏掉，也不會變成兩張。</li>
+<li>關店點鈔多了「剛好」按鈕。</li>
+</ul>
+<p>這一批還在測試，試用沒問題才會換到店裡。</p>
+
+<h2>整個系統怎麼串</h2>
+<div class="flow"><div class="fork"><div class="node c-line"><span class="who b-line">客人</span><span class="t">用手機點餐</span><small>掃 QR code 或按 LINE 選單</small></div><div class="node c-staff"><span class="who b-staff">店員</span><span class="t">接單、收錢</span></div><div class="node c-boss"><span class="who b-boss">老闆</span><span class="t">帳務、報表、菜單</span></div></div><div class="arrow">↓</div><div class="node c-web"><span class="who b-web">網頁</span><span class="t">點餐頁和收銀台</span><small>放在自己租的 Google 主機，用店的網址</small></div><div class="arrow">↓<span>收銀台要登入，價格由後台核對</span></div><div class="node c-cloud"><span class="who b-cloud">資料</span><span class="t">訂單、菜單和帳務的資料庫</span><small>有人用的那天會自動備份，保留 30 天</small></div></div>
+<p><a class="layer go" href="line-order-how.html"><b>👉 客人用 LINE 點餐怎麼做</b><br><span class="desc">圖文教學，一步一步照著做。</span></a></p>
+
+<h2>還沒做的</h2>
+<ul><li>真的刷卡或 LINE Pay 收款。現在要用業者的機器先收好，這裡只記錄用哪種方式付。</li><li>電子發票和出單機。</li><li>退貨退款的流程。</li></ul>
+
+<h2>怎麼做出來的</h2>
+<p>我跟 AI（Claude）一起做：我說店裡要怎麼用、看畫面挑毛病，AI 寫程式和測試。</p>
+<ol class="steps-list">
+<li>先做一個只存在瀏覽器的試用版。</li>
+<li>加上登入、資料庫，多台可以一起點餐。</li>
+<li>讓客人自己用手機點。</li>
+<li>收銀台和後台合成一個，加上三個人分工的帳務。</li>
+<li>從免費空間搬到自己租的主機，換成店的網址。</li>
+<li>用假資料模擬一個月，再把卡住的地方改掉。</li>
+</ol>
+<nav class="pn"><a class="prev" href="shop.html">← 開店合夥試算</a><a class="next" href="index.html#works">回首頁 →</a></nav>
 </div>
 <script type="module">import{scene}from'./pos/pic.js?v=4767644c';document.getElementById('scene').innerHTML=scene('收銀')</script>
 </body>

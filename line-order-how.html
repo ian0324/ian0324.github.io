@@ -30,7 +30,7 @@ h2.s{display:flex;gap:12px;align-items:center;font-size:1.45rem;line-height:1.35
 <div class="wrap">
 <div class="crumbs"><a href="index.html">首頁</a> › 讓客人用 LINE 點餐</div>
 <h1>讓客人用 LINE 點餐</h1>
-<p class="src">微光造物所｜圖文教學｜2026 年 12 月 26 日</p>
+<p class="src">微光造物所｜圖文教學｜2026 年 12 月 27 日更新</p>
 <figure class="cover"><img src="lo-cover.jpg" width="1280" height="720" alt="左邊手機的 LINE 選單有點餐按鈕，右邊收銀台跳出三號桌的新訂單"></figure>
 <p class="big">很多人以為要串什麼 API。其實 LINE 上那顆「點餐」，就只是一個連結。</p>
 <p>我不會寫程式，網頁和後台是請 AI（Claude）寫的。這頁把整套做法拆成 6 步，照著做就能有自己的 LINE 點餐。</p>
@@ -70,10 +70,10 @@ h2.s{display:flex;gap:12px;align-items:center;font-size:1.45rem;line-height:1.35
 
 <h2 class="s" id="s2"><span class="step">2</span>做後台和收銀台</h2>
 <p>只有網頁的話，客人按了送出，訂單沒有地方去。後台負責把單存下來，收銀台負責叫店員看。</p>
-<figure class="shot"><a href="lo-pop.jpg"><img src="lo-pop.jpg" width="1280" height="819" loading="lazy" alt="收銀台右上角跳出：有新的線上訂單，3 號桌，540 元"></a><figcaption>新單會跳出來，還會響一聲</figcaption></figure>
+<figure class="shot"><a href="lo-pop.jpg"><img src="lo-pop.jpg" width="1280" height="819" loading="lazy" alt="收銀台右上角跳出：有新的線上訂單，3 號桌，540 元，可以直接按接單"></a><figcaption>新單會跳出來，還會響一聲</figcaption></figure>
 <div class="two">
-<figure class="shot"><a href="lo-web.jpg"><img src="lo-web.jpg" width="1120" height="759" loading="lazy" alt="線上訂單頁，3 號桌的單可以按接單或不接"></a><figcaption>店員按「接單」，或「不接」</figcaption></figure>
-<figure class="shot"><a href="lo-pay.jpg"><img src="lo-pay.jpg" width="1280" height="819" loading="lazy" alt="按結帳後，3 號桌的餐點自動帶進收銀台，應收 540 元"></a><figcaption>吃完按「結帳」，餐點自動帶進來</figcaption></figure>
+<figure class="shot"><a href="lo-web.jpg"><img src="lo-web.jpg" width="1280" height="765" loading="lazy" alt="桌位頁，3 號桌的單可以按接單或不接"></a><figcaption>直接按「接單」。做不來就到「桌位」按「不接」</figcaption></figure>
+<figure class="shot"><a href="lo-pay.jpg"><img src="lo-pay.jpg" width="1280" height="1025" loading="lazy" alt="按結帳後，3 號桌的餐點自動帶進來，應收 540 元"></a><figcaption>吃完點那一桌按「結帳」，餐點自動帶進來</figcaption></figure>
 </div>
 <p>可以這樣跟 AI 講：</p>
 <p class="say">「幫我做後台和收銀台。客人送出後把訂單存進資料庫，收銀台每幾秒檢查一次，有新單就跳出來讓店員接單，結帳時把餐點帶進去。收銀台要登入才能用。」</p>
@@ -85,10 +85,11 @@ h2.s{display:flex;gap:12px;align-items:center;font-size:1.45rem;line-height:1.35
 </ul>
 
 <h2 class="s" id="s3"><span class="step">3</span>放上網路，拿到網址</h2>
-<div class="scroll"><table><tr><th>放什麼</th><th>我放在哪裡</th><th>要注意</th></tr>
-<tr><td>點餐網頁、收銀台畫面</td><td>GitHub Pages</td><td>免費，但規定<a href="https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits" target="_blank" rel="noopener">不能拿來免費經營線上生意</a></td></tr>
-<tr><td>後台和訂單資料</td><td>PythonAnywhere</td><td>免費版的網站<a href="https://help.pythonanywhere.com/pages/FreeAccountsFeatures/" target="_blank" rel="noopener">一個月到期</a>，要記得登入延長</td></tr></table></div>
-<p>我現在是測試階段，這樣夠用。要正式營業，請把網頁和後台都搬到付費主機。</p>
+<div class="scroll"><table><tr><th>階段</th><th>放在哪裡</th><th>要注意</th></tr>
+<tr><td>先試做</td><td>網頁放 GitHub Pages，後台放 PythonAnywhere</td><td>都有免費的。但 GitHub <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits" target="_blank" rel="noopener">不能拿來免費經營線上生意</a>，PythonAnywhere 免費網站<a href="https://help.pythonanywhere.com/pages/FreeAccountsFeatures/" target="_blank" rel="noopener">一個月到期</a>，要登入延長</td></tr>
+<tr><td>準備營業</td><td>網頁、後台和資料都放自己租的主機，再買一個店的網址</td><td>主機每月付費，網址每年付費。資料要定期備份</td></tr></table></div>
+<p>我一開始用免費的試做，現在已經全部搬到 Google 的主機，換成店自己的網址。</p>
+<p>搬家後，LINE 選單和桌上 QR code 的網址都要記得換。</p>
 <p>放好以後會有一個 <b>https</b> 開頭的網址，用手機打得開就可以往下做。</p>
 
 <h2 class="s" id="s4"><span class="step">4</span>開 LINE 官方帳號</h2>
@@ -123,7 +124,7 @@ h2.s{display:flex;gap:12px;align-items:center;font-size:1.45rem;line-height:1.35
 <li>測完把那張單取消，免得混進營業額。</li>
 </ol>
 <div class="two">
-<figure class="shot"><a href="lo-ok.jpg"><img src="lo-ok.jpg" width="1120" height="759" loading="lazy" alt="收銀台：3 號桌變成用餐中，還沒結帳"></a><figcaption>收銀台：變成「用餐中」</figcaption></figure>
+<figure class="shot"><a href="lo-ok.jpg"><img src="lo-ok.jpg" width="1280" height="920" loading="lazy" alt="收銀台：3 號桌的明細，還沒結帳，整桌 540 元"></a><figcaption>收銀台：3 號桌變成「還沒結帳」</figcaption></figure>
 <figure class="shot"><a href="lo-qr.jpg"><img src="lo-qr.jpg" width="1120" height="710" loading="lazy" alt="每桌一張 QR code，可以列印"></a><figcaption>加碼：每桌一張 QR code，掃了桌號就選好（圖中是範例碼，不能點餐）</figcaption></figure>
 </div>
 
@@ -132,7 +133,7 @@ h2.s{display:flex;gap:12px;align-items:center;font-size:1.45rem;line-height:1.35
 <tr><td>看不到選單</td><td>電腦版 LINE 不會顯示圖文選單，請用手機看。剛改好要等一下，離開聊天室再進來。</td></tr>
 <tr><td>選單存不起來</td><td>同一段時間只能有一個圖文選單，檢查使用期間有沒有重疊。</td></tr>
 <tr><td>按了打不開</td><td>網址要完整，從 https 開始貼。先用手機瀏覽器試一次。</td></tr>
-<tr><td>送出了，收銀台沒跳</td><td>等 10 秒。還是沒有，就檢查收銀台有沒有登入，後台有沒有到期。</td></tr></table></div>
+<tr><td>送出了，收銀台沒跳</td><td>等 10 秒。還是沒有，就檢查收銀台有沒有登入，網路有沒有通，主機有沒有開著。</td></tr></table></div>
 
 <h2>那 API key 什麼時候才要？</h2>
 <p>想讓 LINE <b>主動傳訊息</b>的時候才需要，例如「有新訂單」通知你，或「餐點好了」通知客人。那要用 LINE 的 Messaging API，我還沒做。</p>
@@ -145,7 +146,7 @@ h2.s{display:flex;gap:12px;align-items:center;font-size:1.45rem;line-height:1.35
 <li>用 LINE 通知新訂單。</li>
 </ul>
 
-<p style="margin-top:32px"><a class="layer go" href="shop-cashier.html"><b>👉 看收銀台能做什麼</b><br><span class="desc">點餐、找零、關店點鈔，訂單就是進到這裡。</span></a></p>
+<p style="margin-top:32px"><a class="layer go" href="shop-cashier.html"><b>👉 看收銀台能做什麼</b><br><span class="desc">看桌位、整桌結帳、關店點鈔，訂單就是進到這裡。</span></a></p>
 <nav class="pn"><a class="prev" href="index.html#works">← 回首頁</a><a class="next" href="shop3d-how.html">另一篇：店面 3D 怎麼做的 →</a></nav>
 </div>
 </body>
