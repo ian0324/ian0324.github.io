@@ -128,3 +128,5 @@ div#more{max-width:640px;margin:auto}#more h2{margin-bottom:16px}#more section{b
 @media(min-width:901px){#pop.strip{top:auto;right:auto;bottom:18px;left:18px;width:auto;margin:0;border-top:0;border-radius:4px}#pop.strip button{padding:0 22px}}
 #pw section{max-width:480px;margin:auto;display:grid;gap:12px}#pw .form{max-width:none}#pw .go{margin:0}#cpm{font-weight:700}#cpm:empty{display:none}#more .bad{color:var(--bad);font-weight:700}
 #cdone{margin-top:14px;padding:14px 16px;border-radius:4px;background:var(--c1);color:var(--ink);font-weight:700;font-size:18px}
+.bhint{white-space:pre-line;margin:-4px 0 0;font-size:15px;line-height:1.55;color:var(--mut)}#bkh{color:var(--ink)}#bth{margin:-6px 0 14px}
+#book:has(#bform:not([hidden])) #bth{display:none}

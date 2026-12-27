@@ -1,6 +1,8 @@
-// 後台「帳務」：記帳的人登記、審核的人核可或退回、管錢的人付款。規則都在伺服器檢查，這裡只決定要不要顯示按鈕
 export default function book({$,H,esc,nf,num,ymd,hm,call,COST,shrink,me,month,setMonth,setDay,refresh}){
 const D={book:'記帳',audit:'審核',cash:'管錢'},CAT=Object.fromEntries(COST),KIND={cost:'每月支出',cap:'開店支出',in:'出資'};
+const KH={cost:'每個月開店要花的，像食材、房租、水電。會從當月賺的錢扣掉，剩下的才分紅。',cap:'開店時一次買齊的，像咖啡機、冷氣、桌椅、裝潢。只記下開店總共花多少，不會扣到每個月的分紅。',in:'合夥人把錢拿進店裡。這是進帳，不是花費。'},
+ CH={cogs:'做餐點和飲料的材料，像鮮奶、茶葉、水果。',rent:'店面的租金。',util:'水費、電費、瓦斯費、網路費。',misc:'其他零碎的，像垃圾袋、清潔用品、修東西。',help:'付給小幫手的薪水。',tax:'要繳的稅。'},
+ TH={todo:'輪到誰處理，都列在這裡。',list:'這個月記過的每一筆支出。',settle:'月底算這個月賺多少、每個人分多少。',fund:'三個人各拿出多少錢，開店用掉多少，還剩多少。'};
 let fresh=false,d=null,tab='todo',form=null,ask='',askTo='',busy=false,lastGo=0,dueAgain='';
 const can=k=>d.duty[k]?d.duty[k]===me().id:true;
 const who=k=>d.users.find(u=>u.id===d.duty[k])?.name||'';
@@ -11,25 +13,26 @@ const say=(m,ok)=>{$('bmsg').className=ok?'':'bad';$('bmsg').textContent=m;setTi
 const state=x=>x.st==='new'?`等${who('audit')||''}審核`:x.st==='post'?`已從抽屜付，等${who('audit')}看過`:x.st==='no'?'被退回':x.st==='ok'?(x.kind==='in'?`核可，等${who('cash')}確認收到`:`核可，等${who('cash')}付款`):x.kind==='in'?'已收到':'已付';
 
 $('book').innerHTML=`<div class="head"><h2>帳務</h2><div class="row"><input type="month" id="bmon" aria-label="選月份"><button id="badd" class="badd">＋ 記一筆</button></div></div><p id="bduty" class="mut"></p>
-<div class="row seg btabs" id="btabs"></div><p id="bmsg" role="status"></p><form id="bform" hidden></form><div id="bbody"></div>`;
+<div class="row seg btabs" id="btabs"></div><p id="bth" class="mut"></p><p id="bmsg" role="status"></p><form id="bform" hidden></form><div id="bbody"></div>`;
 
 /* ---- 記一筆 ---- */
 function open(x,pre){form={id:x?.id||pre?.id||crypto.randomUUID(),upd:x?.upd,img:''};const v=x||pre||{kind:tab==='fund'?'cap':'cost',cat:'cogs',day:ymd(),what:'',amt:'',who:'0'};fresh=!x&&!pre;form.pre=!!pre;
- $('bform').hidden=false;$('bform').innerHTML=`<h3>${x?'修改這筆':'記一筆'}</h3><div class="row seg" id="bk">${Object.entries(KIND).map(([k,n])=>`<button type="button" data-k="${k}">${n}</button>`).join('')}</div>
+ $('bform').hidden=false;$('bform').innerHTML=`<h3>${x?'修改這筆':'記一筆'}</h3><div class="row seg" id="bk">${Object.entries(KIND).map(([k,n])=>`<button type="button" data-k="${k}">${n}</button>`).join('')}</div><p id="bkh" class="bhint" role="status"></p>
 <label class="ba">金額<input id="ba" type="number" min="1" inputmode="numeric" required value="${esc(v.amt)}"></label>
 <div class="bf"><label id="bcl">分類<select id="bc">${COST.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label>
 <label><span id="bwl"></span><select id="bw"></select></label><label>日期<input id="bd" type="date" required max="${ymd()}" value="${esc(v.day)}"></label></div>
+<p id="bwh" class="bhint" role="status"></p>
 <label><span id="btl"></span><input id="bt" maxlength="40" value="${esc(v.what)}"></label>
 <label class="bck" id="bfl"><input id="bfx" type="checkbox">${pre?'以後每個月都用這個金額':'每個月都固定付這筆，下個月自動帶出來'}</label>
 <label class="pick" id="bpl"><span>${x?.pic?'換收據照片':'拍收據或選照片'}</span><input id="bp" type="file" accept="image/*" hidden></label>
 <div class="row seg"><button class="go" id="bs">送出審核</button><button type="button" id="bx">取消</button></div>`;
  $('bc').value=v.cat||'cogs';kind(v.kind,v.who);$('bform').scrollIntoView({block:'nearest'});if(!x)$('ba').focus()}
 function kind(k,w=$('bw').value){form.kind=k;for(const b of $('bk').children)b.setAttribute('aria-pressed',b.dataset.k===k);
- $('bcl').hidden=k!=='cost';$('bfl').hidden=k!=='cost'||!!form.upd;$('bwl').textContent=k==='in'?'誰出的錢':'誰付的錢';$('btl').textContent=k==='in'?'備註（可以不填）':'買了什麼';$('bt').required=k!=='in';$('bt').placeholder=k==='cap'?'例如 二手冰箱':k==='in'?'例如 第一期':'例如 鮮奶 10 瓶';
+ $('bkh').textContent=KH[k];$('bcl').hidden=k!=='cost';$('bfl').hidden=k!=='cost'||!!form.upd;$('bwl').textContent=k==='in'?'誰出的錢':'誰付的錢';$('btl').textContent=k==='in'?'備註（可以不填）':'買了什麼';$('bt').required=k!=='in';$('bt').placeholder=k==='cap'?'例如 二手冰箱':k==='in'?'例如 第一期':'例如 鮮奶 10 瓶';
  $('bw').innerHTML=(k==='in'?'':`<option value="0">從抽屜拿的（已付）</option><option value="">店裡的錢（先審核）</option>`)+[1,2,3].map(i=>`<option value="${i}">${esc(person(i))}${k==='in'?'':' 先墊'}</option>`).join('');$('bw').value=w;if($('bw').selectedIndex<0)$('bw').selectedIndex=0;fit()}
-// 超過零用金上限的自動改成先審核再付；沒動過選單的話，改小會自動換回來
-function fit(){const o=$('bw').querySelector('option[value="0"]');if(!o)return;const big=(num($('ba').value)||0)>d.petty;o.disabled=big;if(big&&$('bw').value==='0')$('bw').value='';else if(!big&&fresh&&$('bw').value==='')$('bw').value='0'}
-$('bform').oninput=e=>{if(e.target.id==='ba')fit();if(e.target.id==='bw')fresh=false};
+const hint=()=>{const k=form.kind,w=$('bw').value,p=person(w),c=who('cash')||'管錢的人';$('bwh').textContent=(k==='cost'?`${CAT[$('bc').value]}：${CH[$('bc').value]}\n`:'')+(k==='in'?`送出後，${c} 確認有收到這筆錢才算數。`:w==='0'?`從收銀抽屜拿現金，已經付掉了，關店點鈔會自動扣掉。一筆最多 ${nf(d.petty)} 元。`:w===''?`還沒付。先審核，核可後由 ${c} 用店裡的錢付。`:`${p} 先用自己的錢付了，核可後${p===c?'從店裡的錢拿回來':`由 ${c} 還給他`}。`)};
+function fit(){const o=$('bw').querySelector('option[value="0"]');if(!o)return hint();const big=(num($('ba').value)||0)>d.petty;o.disabled=big;if(big&&$('bw').value==='0')$('bw').value='';else if(!big&&fresh&&$('bw').value==='')$('bw').value='0';hint()}
+$('bform').oninput=e=>{if(e.target.id==='ba')fit();if(e.target.id==='bw')fresh=false;if(e.target.id==='bw'||e.target.id==='bc')hint()};
 $('bform').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k)kind(b.dataset.k);if(b.id==='bx')close()};
 $('bform').onchange=async e=>{if(e.target.id!=='bp')return;const f=e.target.files[0],s=$('bpl').firstChild;if(!f)return;try{form.img=await shrink(f,1500);s.innerHTML=`<img src="${form.img}" alt="">換一張`}catch{form.img='';s.textContent='這張讀不到，換一張'}};
 const close=()=>{form=null;$('bform').hidden=true;$('bform').innerHTML=''};
@@ -80,8 +83,7 @@ function fund(){const l=d.items.filter(x=>x.kind!=='cost'),s=f=>l.filter(f).redu
 <div class="bl"><span>收到的合計</span><span>${nf(got)}</span></div><div class="bl"><span>核可的開店支出</span><span>−${nf(cap)}</span></div><div class="pp"><span>${got<cap?'還不夠':'還剩'}</span><b>${nf(Math.abs(got-cap))} 元</b></div><p class="mut">「說好出」的金額跟報表的分潤規則是同一個數字。開店支出不會算進每月成本。</p></section>${l.length?`<section><h3>明細（${l.length}）</h3>${l.map(card).join('')}</section>`:'<div class="empty">還沒有記出資或開店支出。</div>'}`}
 function draw(){if(!d)return;if(document.activeElement!==$('bmon'))$('bmon').value=month();$('badd').hidden=!can('book')&&!form;$('bmon').hidden='todo fund'.includes(tab);
  H('bduty',Object.values(d.duty).length?Object.entries(D).map(([k,n])=>`${n}：<b>${esc(who(k)||'還沒指派')}</b>`).join('　'):'還沒指派誰記帳、審核、管錢，所以老闆帳號都能按。<a href="#admin">去指派</a>');
- H('btabs',[['todo','要處理'+(d.todo?` ${d.todo}`:'')],['list','支出'],['settle','結算'],['fund','開店資金']].map(([k,n])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${n}</button>`).join(''));
- // 正在打退回原因時先不要重畫；展開的紀錄重畫後要維持展開
+ H('btabs',[['todo','要處理'+(d.todo?` ${d.todo}`:'')],['list','支出'],['settle','結算'],['fund','開店資金']].map(([k,n])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${n}</button>`).join(''));$('bth').textContent=TH[tab];
  if($('bbody').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
  const o=[...$('bbody').querySelectorAll('details[open]')].map(x=>x.dataset.h);H('bbody',{todo,list,settle,fund}[tab]());for(const x of $('bbody').querySelectorAll('details'))if(o.includes(x.dataset.h))x.open=true}
 

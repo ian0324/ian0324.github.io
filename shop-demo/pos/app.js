@@ -7,31 +7,22 @@ if(location.search)history.replaceState(null,'','./'+location.hash);if(!window.P
 const TRY=!!window.POS_TEST,PRE=TRY?'postea-':'try-';
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(PRE+k))??d}catch{return d}},set(k,v){try{localStorage.setItem(PRE+k,JSON.stringify(v))}catch{}}};
 const WAY={cash:'現金',line:'LINE Pay',card:'刷卡',other:'其他'};
-// 沒填時用的預估值，跟合夥分潤試算網頁的假設一樣
 const COST=[['cogs','進貨（含損耗）',r=>r*.385],['rent','店租',()=>20000],['util','水電瓦斯網路',()=>12000],['misc','雜支',()=>20000],['help','小幫手',()=>14213],['tax','稅',r=>r*.03]];
 const RULE={lab:70,pv:205,res:15,n1:'A',c1:35,h1:173,n2:'B',c2:35,h2:173,n3:'C',c3:35,h3:0};
-// 存壞的購物車（例如跟別頁存到同一個名字）不能用，免得整頁停住
 const cart0=()=>{const c=LS.get('cart',null);return Array.isArray(c?.lines)?c:{lines:[],way:'cash',kind:'內用'}};
 const RL=[['pv','出力每小時（元）'],['lab','出力最多拿（%）'],['res','預備金（%）'],...[1,2,3].flatMap(i=>[['n'+i,`第 ${i} 人名字`],['c'+i,'出資（萬）'],['h'+i,'平常每月顧店時數']])];
 let me=LS.get('me',null),menu=LS.get('menu',[]),menuOk=false,cart=cart0(),got='',disc=cart.disc||'',note=cart.note||'',last=null,voiding='',waying='',day=ymd(),mon=day.slice(0,7),seenDay=day;
-// 2026-12-26 搬家：舊網址那台還沒傳完的單，會放在網址 #bring= 後面帶過來，問過才收
 const bring=/^#bring=(.+)/.exec(location.hash);
 if(bring){try{const old=JSON.parse(decodeURIComponent(bring[1])),has=new Set(LS.get('box',[]).map(e=>JSON.stringify([e.p,e.b,e.t]))),add=old.filter(e=>e&&typeof e.p==='string'&&/^[a-z]{1,20}$/.test(e.p)&&e.b&&typeof e.b==='object'&&!has.has(JSON.stringify([e.p,e.b,e.t]))).map(e=>{delete e.held;return e});
  if(add.length&&confirm(`舊收銀台有 ${add.length} 筆還沒傳完的資料，要補進來嗎？`))LS.set('box',[...LS.get('box',[]),...add])}catch{}history.replaceState(null,'','./')}
 let box=LS.get('box',[]),srv={},since={},docs={},stale='',lost=null,authed=false,photos={},gen=0;
-// 桌上的單：webs 是今天的，left 是前幾天忘了結的。存在這台，斷線重新整理時才不會看起來像空桌
 let {webs,left,webset}=LS.get('webs',{}).day===ymd()?LS.get('webs',{}):{webs:[],left:[],webset:{}};
-// 放在別的網站時（window.POS_API 有值），連回後台的 API，用 token 登入
 const API=window.POS_API||'',auth=()=>{const t=API&&LS.get('token','');return t?{Authorization:'Bearer '+t}:{}};
-// 老闆太久沒動會上鎖（me.locked）：點餐照用，帳務那些要再輸入一次密碼
 const boss=()=>me?.role==='owner',owner=()=>boss()||!!me?.locked;
 
-// 內容沒變就不重畫，避免雲端回傳時把正要按的按鈕換掉
 const H=(i,h)=>{const e=$(i);if(e._h!==h){e._h=h;e.innerHTML=h}};
 
 /* ---- 資料 ---- */
-// 所有修改都先放進 box（存在這台），照順序送出；斷線就留著，連上再補傳
-// clash：這桌別台已經結過或取消了，錢收了沒要問人，不能自己丟掉
 const clash=()=>box.find(e=>e.clash);
 function say(){const n=box.filter(e=>!e.clash).length,c=clash(),m=lost||(stale?(n?`${stale}${n} 筆資料先存在這台，連上會自動補傳。`:stale):'');$('msg').hidden=!m&&!c;H('msg',esc(m)+(c?`<p>${esc(c.clash)}，這台又結了一次 ${nf(c.o.total)} 元，還沒記進去。</p><div class="row"><button data-same>同一筆，不用再記</button><button data-both>真的又收了一次</button></div>`:''))}
 $('msg').onclick=e=>{const b=e.target.closest('button'),c=clash();if(!b||!c)return;if('same' in b.dataset){box=box.filter(x=>x!==c);if(last?.id===c.b.id)last=null}else{delete c.clash;c.b.again=1}LS.set('box',box);flush()};
@@ -56,7 +47,6 @@ const temp=e=>e.status===undefined||e.status===401||e.status===429||e.status>=50
 const keepSrv=o=>{if(!(srv[o.id]?.upd>o.upd))srv[o.id]=o};
 let busy=false,retry=0;
 async function flush(){if(busy||!authed)return say();busy=true;clearTimeout(retry);
- // 上鎖時存不進去的老闆修改先留著（held），不要擋到後面的訂單
  for(let e;e=box.find(x=>!x.held&&!x.clash);){
   try{const r=await call(e.p,e.p==='order'?{...e.b,age:Date.now()-e.t}:e.b);if(r.order){keepSrv(r.order);if(last?.id===r.order.id)last=r.order}stale=''}
   catch(x){if(x.status===423){e.held=1;LS.set('box',box);continue}if(x.status===409&&e.p==='order'){e.clash=x.message;LS.set('box',box);continue}if(temp(x)){stale=x.status===401?'請重新登入。':'網路不穩。';retry=setTimeout(flush,x.status===401?60000:8000);break}
@@ -64,7 +54,6 @@ async function flush(){if(busy||!authed)return say();busy=true;clearTimeout(retr
   box=box.filter(x=>x!==e);LS.set('box',box)}
  busy=false;say();draw()}
 function send(p,b,x={}){box.push({p,b,t:Date.now(),...x});LS.set('box',box);flush()}
-// 畫面＝伺服器的資料，加上這台還沒送出的修改
 function orders(m){const r={};for(const o of Object.values(srv))if(o.day.startsWith(m))r[o.id]={...o};
  for(const e of box){if(e.p==='order'&&!e.clash&&!r[e.b.id]&&e.o.day.startsWith(m))r[e.b.id]={...e.o};if(e.p==='void'&&r[e.b.id])r[e.b.id].void=e.b.why;if(e.p==='way'&&r[e.b.id])r[e.b.id].way=e.b.way}
  return Object.values(r).sort((a,b)=>b.t-a.t)}
@@ -74,7 +63,6 @@ const pending=p=>box.filter(e=>e.p===p);
 function setMenu(l){menu=l.map(m=>({...m,off:!!m.off}));menuOk=true;
  for(const e of box){const m=menu.find(x=>x.id===e.b.id);if(e.p==='soldout'&&m)m.off=e.b.off;if(e.p==='menu'){if(e.b.del)menu=menu.filter(x=>x.id!==e.b.id);else if(m)Object.assign(m,e.b);else menu.push({...e.b,off:false})}}
  LS.set('menu',menu);
- // 還沒送出的單跟著新價格走；從桌上帶過來結的照點的時候算
  if(!cart.web){let ch=0;for(const l of cart.lines){const m=menu.find(x=>x.id===l.i),off=!m||m.off;if(m&&m.p!==l.p){l.was=l.p;l.p=m.p;ch=1}if(!!l.off!==off){l.off=off;ch=1}}if(ch)keep()}}
 let turn=0;
 async function pull(){if(!authed)return;const id=++turn,v=view(),g=gen;
@@ -90,11 +78,9 @@ const sub0=()=>cart.lines.reduce((a,l)=>a+l.p*l.q,0),due=()=>Math.max(0,sub0()-(
 const keep=()=>{Object.assign(cart,{disc,note});LS.set('cart',cart)};
 const blank=()=>{cart={lines:[],way:'cash',kind:'內用'};got=disc=note='';keep()};
 const sig=l=>l.map(x=>[x.i,x.p,x.q].join()).sort().join('|');
-// 從桌上帶過來、還沒動過的帳單，隨時可以先放著；自己點的還沒送出就要先問
 const loose=()=>count()&&!(cart.web&&sig(cart.lines)===sig(cart.orig||[]));
 let billAt=0,popAt=0;
 const cats=()=>[...new Set(menu.map(m=>m.c||'其他'))];
-// 有上傳照片就用照片，沒有就用小圖
 const shot=m=>{const v=photos[m.id];return v?`<img src="${v.startsWith?.('data:')?v:`${API}photo/${m.id}?${v}`}" alt="" loading="lazy">`:pic(m)};
 function tiles(){const on=menu.filter(m=>!m.off);
  H('tiles',(cart.web&&count()?`<div class="billing"><b>正在結 ${esc(cart.table)} 號桌</b><span>現在點品項會加進這張帳單。</span><button data-hold>先放著，去做別的</button></div>`:'')+(on.length?cats().map((c,ci)=>{const l=on.filter(m=>(m.c||'其他')===c);return l.length?`<h3>${esc(c)}</h3><div class="grid" style="--t:var(--c${ci%6})">${l.map(m=>{const q=cart.lines.find(x=>x.i===m.id)?.q;return `<button class="tile" data-add="${esc(m.id)}"><div class="ph">${shot(m)}</div><em>${esc(m.n)}</em><span>${nf(m.p)} 元</span>${q?`<b>${q}</b>`:''}</button>`}).join('')}</div>`:''}).join(''):`<div class="empty"><h3>${menuOk||menu.length?'菜單還是空的':'正在讀菜單…'}</h3><p>${boss()?'到「菜單」新增品項，就能開始點餐。</p><p><a href="#menu">去新增品項</a>':'請老闆先新增品項。'}</p></div>`))}
@@ -111,7 +97,6 @@ function drawCart(){const d=due(),g=num(got),short=cart.way==='cash'&&got!==''&&
  <div class="row seg">${Object.entries(WAY).map(([k,v])=>`<button data-way="${k}" aria-pressed="${cart.way===k}">${v}</button>`).join('')}</div>
  ${cart.way==='cash'?`<div class="f"><label for="got">收到</label><input id="got" type="number" min="0" inputmode="numeric" placeholder="沒填就是剛好" value="${esc(got)}"></div><div class="row seg" id="ch">${ch.map(x=>`<button data-got="${x}">${x===d?'剛好':nf(x)}</button>`).join('')}</div><div class="sum"><span>找零</span><b id="chg">${short?'不夠':nf(got===''?0:g-d)+(short?'':' 元')}</b></div>`:''}
  ${cart.ask?`<div class="ask"><p><b>少收的 ${nf(lack().reduce((a,x)=>a+x.p*x.q,0))} 元</b>　${lack().map(x=>`${esc(x.n)} ×${x.q}`).join('、')}</p><button data-rest="1">留在桌上，等等再收</button><button data-rest="0">沒有上，不收了</button></div>`:''}<button class="go" id="pay" ${short||cart.ask?'disabled':''}>結帳 ${nf(d)} 元（${WAY[cart.way]}）</button><button ${cart.web?'data-hold':'data-clear'} style="width:100%;margin-top:8px">${cart.web?'先放著，回桌位':'清空訂單'}</button>`}`)}
-// 帳單裡被拿掉的品項：可能是分開付，也可能是沒上
 const lack=()=>cart.web?(cart.orig||[]).map(x=>({...x,q:x.q-(cart.lines.find(l=>l.i===x.i&&l.p===x.p)?.q||0)})).filter(x=>x.q>0):[];
 function soft(){$('cart')._h=null;const d=due(),g=num(got),short=cart.way==='cash'&&got!==''&&(g===null||g<d);$('due').textContent=nf(d)+' 元';if('tableSend' in $('pay').dataset){$('open').textContent=`${count()} 件　${nf(d)} 元　去結帳`;return}if($('chg'))$('chg').textContent=short?'不夠':nf(got===''?0:g-d)+' 元';$('pay').disabled=short||!!cart.ask;$('pay').textContent=`結帳 ${nf(d)} 元（${WAY[cart.way]}）`;$('open').textContent=`${count()} 件　${nf(d)} 元　去結帳`}
 function add(id,n){const m=menu.find(x=>x.id===id),l=cart.lines.find(x=>x.i===id);if(l){l.q+=n;if(l.q<1)cart.lines=cart.lines.filter(x=>x!==l)}else if(m&&n>0)cart.lines.push({i:id,n:m.n,p:m.p,q:1});delete cart.ask;last=null;if(!count())return clear();keep();tiles();drawCart();popup()}
@@ -124,39 +109,29 @@ async function toTable(){const b=$('pay'),t=cart.table;b.disabled=true;cart.tid?
 function pay(rest){if(!count()||Date.now()-billAt<600)return;if('tableSend' in $('pay').dataset)return toTable();
  const gone=lack();if(gone.length&&rest===undefined){cart.ask=1;return drawCart()}
 const d=due(),g=num(got);if(cart.way==='cash'&&got!==''&&(g===null||g<d))return;
- // 號碼由伺服器給，兩台同時結帳也不會重複；連不上時先用「暫」號叫客人
  const id=crypto.randomUUID(),items=cart.lines.map(({n,p,q})=>({n,p,q})),k=(LS.get('tmp',0)%99)+1;LS.set('tmp',k);
  const b={id,items,disc:sub0()-d,way:cart.way,got:cart.way==='cash'?(got===''?d:g):d,kind:cart.kind,note:((cart.kind==='內用'&&cart.table&&!cart.web?`${cart.table} 號桌　`:'')+note.trim()).slice(0,60),tmp:String(k),...(cart.web?{web:cart.web}:{}),...(rest&&gone.length?{rest:gone.map(({i,n,p,q})=>({i,n,p,q}))}:{})},o={...b,no:0,day:ymd(),t:Date.now(),total:d,void:''};
  last=o;blank();send('order',b,{o});draw()}
 
 /* ---- 線上訂單 ---- */
 const WS={new:'等你確認',ok:'用餐中，還沒結帳',done:'已結帳',no:'沒有接'};
-// 以前外帶單的這一欄是取餐時間
 const at=o=>o.pick.includes(':')?o.pick+' 取餐':o.pick+' 號桌';
 let heard=null,upNext=false,tb='';
-// 有新訂單時撥一聲弦（瀏覽器要先點過畫面才會出聲）
 let rang=0;
-// 三分鐘還沒人接就再響、再跳一次
 function ring(){const now=Date.now(),n=webs.filter(o=>o.state==='new').map(o=>o.id),again=n.length&&rang&&now-rang>180e3;if(!n.length)rang=0;if(again)later.clear();if(again||heard&&n.some(i=>!heard.has(i)))try{rang=now;const a=new AudioContext();[196,293.7,392].forEach((f,i)=>{const o=a.createOscillator(),v=a.createGain(),t=a.currentTime+i*.22;o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.35,t);v.gain.exponentialRampToValueAtTime(.001,t+1.4);o.connect(v).connect(a.destination);o.start(t);o.stop(t+1.5)})}catch{}
  heard=new Set([...(heard||[]),...n])}
-// 結帳那筆還沒傳上去之前，這張先當成已結帳，免得收兩次
 const wst=o=>box.some(e=>e.p==='order'&&!e.clash&&[].concat(e.b.web||[]).includes(o.id))?'done':o.state;
-// 新的線上訂單：不管在哪一頁都跳出來，接單、不接或按「等等再看」才收起來
 let later=new Set(),okAt=0;
 function popup(){const l=(view()==='home'||view()==='web'&&!tb)?[]:webs.filter(o=>o.state==='new'&&!later.has(o.id)),o=l[0],v=view(),wide=innerWidth>900,bar=BACK.includes(v)||['close','today','menu','pw'].includes(v)||v==='order'&&(wide?!!count():$('cart').classList.contains('up'));$('pop').hidden=!o;$('pop').classList.toggle('strip',bar);if(!o){popAt=0;$('pop').dataset.o='';return}
  if($('pop').dataset.o!==o.id){$('pop').dataset.o=o.id;popAt=Date.now()}
- // 手機正在收錢或看帳時不要整張蓋上來，只在上面放一條
  H('pop',bar?`<button data-see>有 ${l.length} 張新的單，按這裡先看</button>`:`<h3>有新的線上訂單${l.length>1?`（${l.length} 張）`:''}</h3><p><b>${esc(at(o))}</b>　線上 ${o.no}　${nf(o.total)} 元</p><p>${o.items.map(i=>`${esc(i.n)} ×${i.q}`).join('、')}</p>${o.note?`<p class="nt">${esc(o.note)}</p>`:''}<div class="row seg"><button class="go" data-ok="${esc(o.id)}">接單</button><button data-later="${esc(o.id)}">等等再看</button></div>`)}
 $('sub').onclick=e=>{if(e.target.closest('[href="#web"]')&&view()==='web'&&tb){tb='';draw()}};
 $('pop').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('see' in b.dataset){if(view()!=='order'||innerWidth>900)return location.hash='web';$('cart').classList.remove('up');return popup()}
- // 剛換成下一張時先不收，免得連按兩下把沒看過的也接了
  if(Date.now()-popAt<500&&Date.now()-okAt<1500)return;okAt=Date.now();if(b.dataset.ok){const o=webs.find(x=>x.id===b.dataset.ok);b.disabled=true;call('webstate',{id:o.id,state:'ok',from:'new'}).then(()=>{o.state='ok';draw();pull()}).catch(x=>{b.disabled=false;lost=x.status?x.message:'連不上網路，還沒接到單';say();setTimeout(()=>{lost=null;say()},5000)})}else{later.add(b.dataset.later);popup()}};
 function badge(){const n=webs.filter(o=>o.state==='new').length;for(const i of ['wn','wn2']){$(i).hidden=!n;$(i).textContent=n}popup();document.title=(n?`(${n}) `:'')+NAME}
-// 同一桌加點的單一起結
 const same=o=>[...webs,...left].filter(x=>x.pick===o.pick&&x.day===o.day&&wst(x)==='ok');
 let moving=false,killing='',stuck=false;
 const items=l=>l.map(i=>`${esc(i.n)} ×${i.q}`).join('、');
-// 單子接了、送了、別台處理了，下面的會往上移；剛移動的那一下先不收，免得按到別張
 let wsig='',moved=0;
 function drawWeb(){const sg=tb+'|'+webs.filter(o=>wst(o)==='new'||wst(o)==='ok'&&!o.served).map(o=>o.id+o.state).join();if(sg!==wsig){if(wsig.split('|')[0]===tb)moved=Date.now();wsig=sg}$('wsw').textContent=webset.on==null?'還沒連上':webset.on?($('wsw').dataset.sure?'確定暫停？客人會不能點':'開放中，按一下暫停'):'沒有開放，按一下開放';$('wsw').setAttribute('aria-pressed',!!webset.on);
  const li=l=>`<ul>${l.map(i=>`<li><span>${esc(i.n)}</span><span>×${i.q}</span></li>`).join('')}</ul>`,N=l=>`<p class="nt">${esc(l)}</p>`,sum=l=>l.reduce((a,o)=>a+o.total,0),B=(a,t,c='')=>`<button ${c} ${a}>${t}</button>`;
@@ -201,7 +176,6 @@ function drawDay(){const l=orders(day.slice(0,7)).filter(o=>o.day===day),[,m,d]=
  const c=docs['closings/'+day]||{},f=c.float??c.last;$('ctitle').textContent=`${+m}/${+d} 關店點鈔`;for(const [i,v] of [['cfloat',f],['ccount',cdraft??c.count]])if(document.activeElement!==$(i))$(i).value=v??'';
  const open=day===ymd()?webs.filter(o=>['new','ok'].includes(wst(o))):[];H('cleft',open.length?`還有 ${new Set(open.map(o=>o.pick)).size} 桌沒結，共 ${nf(open.reduce((a,o)=>a+o.total,0))} 元。<a href="#web">去看</a>`:'');
  $('chint').hidden=c.float!=null||c.last==null;const exp=(f||0)+tot(live(l).filter(o=>o.way==='cash'))-(c.out||0);$('cout').textContent='−'+nf(c.out||0)+' 元';$('coutl').hidden=$('cout').hidden=!c.out;$('cexp').textContent=nf(exp)+' 元';cexp=exp;okBtn()}
-// 錢數對就按「剛好」，不用打數字；不對就填實際點到的再按「送出」。按了才會存，存好會有一塊「已送出」
 let cexp=0,cdraft=null;
 const gap=v=>v===cexp?'剛好':(v>cexp?'多 ':'少 ')+nf(Math.abs(v-cexp))+' 元';
 function okBtn(){const c=docs['closings/'+day]||{},v=cdraft==null?c.count:num(cdraft),no=(c.float??c.last)==null,saved=c.count!=null&&(cdraft==null||v===c.count),wait=box.some(e=>e.p==='closing'),b=$('cok');
@@ -223,7 +197,6 @@ function drawMon(){const a=orders(mon),l=live(a),[y,m]=mon.split('-');$('mt').te
  $('cbook').hidden=!Object.keys(bc).length&&!docs.duty;if(st?.st){$('split').innerHTML=`<p class="mut">這個月已經送出結算，以<a href="#book">帳務</a>的數字為準。</p><div class="pp"><span>淨利</span><b>${nf(st.net)}</b></div>`+st.share.map(h=>`<div class="pp"><span>${esc(h.n)}${h.v<0?' 要分攤':''}</span><b>${nf(h.v)} 元</b></div>`).join('');return}
  $('split').innerHTML=l.length?`<div class="pp"><span>淨利（營業額扣掉成本）</span><b>${nf(net)}</b></div>`+[1,2,3].map(i=>{const v=pool*((cap?s['c'+i]/cap:0)*(1-L)+(dd?hr(i)/dd:0)*L);return `<div class="pp"><span>${esc(s['n'+i])}${pool<0?' 要分攤':''}</span><b>${nf(v)} 元</b></div>`}).join('')+(mon===ymd().slice(0,7)?'<p class="mut" style="margin-top:8px">這個月還沒過完，成本是用整個月算，月底看才準。</p>':''):'<p class="mut">這個月有訂單後就會算出來。</p>'}
 function drawMenu(){$('cats').innerHTML=cats().map(c=>`<option value="${esc(c)}">`).join('');const L=$('mlist');
- // 一列一列更新，打字或按按鈕時不會被換掉
  for(const e of [...L.children])if(!e.dataset.id||!menu.some(m=>m.id===e.dataset.id))e.remove();
  if(!menu.length){L.innerHTML=`<div class="empty">${menuOk?'還沒有品項，從上面新增第一個。':'正在讀菜單…'}</div>`;return}
  menu.forEach((m,i)=>{let e=[...L.children].find(x=>x.dataset.id===m.id);if(!e){e=document.createElement('div');e.className='m';e.dataset.id=m.id;e.innerHTML='<input data-k="n" aria-label="品名" maxlength="30"><input data-k="c" aria-label="分類" list="cats" maxlength="12"><input data-k="p" type="number" min="0" inputmode="numeric" aria-label="價格"><button data-off></button><label class="pick"><span></span><input type="file" accept="image/*" data-ph hidden></label><button data-del></button>'}
@@ -253,7 +226,6 @@ function draw(){if(!me||!$('login').hidden)return;const v=view(),top=v==='lock'?
 const go=()=>{draw();pull();if(view()==='admin')drawAdmin()};
 
 /* ---- 登入與管理 ---- */
-// 一進來都是登入；還沒有老闆帳號時，下面才有「建立帳號」（要開店碼，只能在後台建立）
 function making(on){$('lcb').hidden=$('lh').hidden=!on;$('lc').required=on;$('lt').textContent=on?'建立帳號':'登入';$('lb').textContent=on?'建立並登入':'登入';$('mk').textContent=on?'回登入':'建立帳號';$('login').dataset.fresh=on?1:'';$('err').textContent=''}
 $('mk').onclick=()=>{if(API)return location.assign(API+'#new');making(!$('login').dataset.fresh)};
 function showLogin(fresh=false){$('hero').innerHTML=scene('入座');for(const x of V)$(x).hidden=true;document.querySelector('nav').hidden=$('sub').hidden=true;$('login').hidden=false;$('pop').hidden=true;$('mk').hidden=!fresh;making(!API&&fresh&&location.hash==='#new');$('ln').value=me?.name||'';$('lp').value='';say()}
@@ -276,7 +248,6 @@ $('users').onclick=e=>{const b=e.target.closest('button'),id=b?.closest('.u').da
 $('users').onsubmit=e=>{e.preventDefault();const id=e.target.closest('.u').dataset.id,pw=e.target.querySelector('input').value;reset='';act(()=>call('users',{id,pw}),'密碼已重設')};
 $('du').onsubmit=e=>{e.preventDefault();document.activeElement.blur();act(()=>call('duty',{book:$('du1').value,audit:$('du2').value,cash:$('du3').value,petty:num($('du4').value)??0}),'分工已儲存')};
 $('nu').onsubmit=async e=>{e.preventDefault();if(await act(()=>call('users',{name:$('nn').value,pw:$('np').value,role:$('nr').value}),'已新增帳號'))e.target.reset()};
-// 別人幫忙設的密碼（新帳號、重設）：登入後先請他換成自己的，也可以等等再改
 let typed='';
 function pwRow(){const n=!!me.newpw;$('pwn').textContent=n?'還在用別人幫你設的，請換掉':'';$('pwn').className=n?'bad':'';$('cph').hidden=$('cpl').hidden=!n;$('co').hidden=$('co').disabled=!!typed}
 $('cpl').onclick=()=>{typed='';pwRow();location.hash=boss()?'home':'order'};
@@ -303,7 +274,6 @@ $('mdays').onclick=e=>{const b=e.target.closest('[data-day]');if(b){day=b.datase
 $('day').onchange=e=>{if(e.target.value){day=e.target.value;e.target.blur();go()}};$('mon').onchange=e=>{if(/^\d{4}-\d\d$/.test(e.target.value)){mon=e.target.value;e.target.blur();go()}};
 $('add').onsubmit=e=>{e.preventDefault();const p=num($('ap').value),n=$('an').value.trim();if(!n||p===null)return;const id=uid(),m={n,c:$('ac').value.trim()||'其他',p,off:false,s:Date.now()};menu=[...menu,{id,...m}];send('menu',{id,n:m.n,c:m.c,p:m.p});if(newPhoto){photos={...photos,[id]:newPhoto};send('photo',{id,img:newPhoto.split(',')[1]});setPhoto('')}$('an').value=$('ap').value='';$('an').focus();draw()};
 const edit=(id,patch)=>{menu=menu.map(m=>m.id===id?{...m,...patch}:m);if('off' in patch)send('soldout',{id,off:patch.off});else{const {n,c,p}=menu.find(m=>m.id===id);send('menu',{id,n,c:c||'其他',p})}};
-// 照片先在這台縮成 800 px 再上傳
 async function shrink(f,most=TRY?400:800){const im=await createImageBitmap(f),k=Math.min(1,most/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}
 let newPhoto='';
 const setPhoto=u=>{newPhoto=u;$('aph').value='';$('apl').firstChild.innerHTML=u?`<img src="${u}" alt="">換一張`:'拍照或選照片'};
@@ -318,12 +288,10 @@ setInterval(()=>{const t=ymd();if(t!==seenDay){if(day===seenDay)day=t;if(mon===s
 
 setInterval(pull,8000);addEventListener('resize',()=>popup());document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 
-// 老闆帳號 30 分鐘沒人動就把帳務和管理鎖起來；關掉網頁再回來也算。點餐不受影響
 const IDLE=30*60e3,idle=()=>boss()&&Date.now()-LS.get('seen',Date.now())>IDLE;let seen=0;
 const touch=()=>{const t=Date.now();if(t-seen>5000){seen=t;if(authed&&!idle())LS.set('seen',t)}};
 const bye=async()=>{if(box.some(x=>!x.held&&!x.clash))return;try{await call('lock',{});shut()}catch{}};
 for(const k of ['pointerdown','keydown'])addEventListener(k,touch);
 setInterval(()=>{if(authed&&idle())bye()},20000);
 (async()=>{try{const r=await call('me');if(r.me){me=r.me;authed=true;if(idle()){await call('lock',{});r.me={...r.me,role:'staff',locked:1}}touch();enter(r.me)}else showLogin(r.fresh)}
- // 斷線時重新整理：上次登入過就先讓他繼續點餐，連上後再確認身分
  catch{if(!me)return showLogin();stale='網路不穩。';enter(me);say();const again=setInterval(async()=>{try{const r=await call('me');clearInterval(again);if(r.me){authed=true;enter(r.me)}else showLogin(r.fresh)}catch{}},5000)}})();
