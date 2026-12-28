@@ -152,6 +152,9 @@ const tbText = () => { tb.textContent = ianTheme.get() === "light" ? "🌙 暗�
 tb.onclick = e => { e.preventDefault(); ianTheme.set(ianTheme.get() === "light" ? "dark" : "light"); tbText(); };
 tbText();
 $("foot").textContent ="© " + new Date().getFullYear() + " " + me.name;
+/* 瀏覽人次：向 GoatCounter 拿總數，拿不到就不顯示（後台要開 Allow adding visitor counts） */
+fetch("https://ian0324.goatcounter.com/counter/TOTAL.json").then(r => r.ok ? r.json() : null)
+  .then(d => { if (d && d.count) $("foot").textContent += "　・　瀏覽 " + d.count + " 人次"; }).catch(() => {});
 </script>
 <!-- 首頁瀏覽次數統計（GoatCounter） -->
 <script data-goatcounter="https://ian0324.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
