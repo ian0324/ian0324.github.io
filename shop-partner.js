@@ -21,9 +21,9 @@ const Z=[['jm','開店後第幾個月','個月',12,1,360,''],['zc','那時公司
 ['zs','還沒用掉的存貨','元',20000,0,999999999,''],['zl','設備用幾年折舊完','年',5,1,20,'建議 5 年'],['zq','幾個月內算太早退','個月',12,0,120,'建議 12 個月'],['zp','太早退，只拿','%',80,0,100,'建議 80%，就是打 8 折'],['zn','分幾期付','期',12,1,60,'建議 6～12 期，一個月一期'],
 ['zr','設備賣掉，剩現值的','%',50,0,100,'先抓一半'],['zb','押金拿得回','%',0,0,100,'最壞當作拿不回來'],['zo','收店要花的錢','元',30000,0,999999999,'拆除、搬運、違約金']];
 // 一開始只有我和 B 兩個人；C 到 F 是之後可以加進來的，x 是 1 才算有這個人，占比照大家出的錢算。
-// N 是「開店之後」那一頁的新人，不影響主頁；店的價值加入和退出共用：ja 店值多少用估的；jw 自己填的（萬）
+// N 是「開店之後」那一頁的新人，不影響主頁；店的價值加入和退出共用：ja 店值多少用估的；jw 自己填的（萬）；jf 有人加入時店最少算多少（萬），退出不用
 const ALL=['I','B','C','D','E','F'],NEW=['C','D','E','F'],CN=['','一','兩','三','四','五','六'];
-const F=G.flatMap(g=>g[2]),D={v:15,rx:0,hI:173,hB:173,hC:0,hD:0,hE:0,hF:0,B:'B',C:'C',D:'D',E:'E',F:'F',I:'我',pts:0,xC:0,xD:0,xE:0,xF:0,N:'新的人',sN:35,hN:0,ja:1,jw:70};
+const F=G.flatMap(g=>g[2]),D={v:15,rx:0,hI:173,hB:173,hC:0,hD:0,hE:0,hF:0,B:'B',C:'C',D:'D',E:'E',F:'F',I:'我',pts:0,xC:0,xD:0,xE:0,xF:0,N:'新的人',sN:35,hN:0,ja:1,jw:70,jf:70};
 const ppl=s=>ALL.filter(p=>!NEW.includes(p)||s['x'+p]),week=h=>Math.round(h*120/52)/10;
 for(const i of N)[D['n'+i],D['q'+i],D['w'+i]]=JOB[i-1]||['',10,0];for(const i of K)[D['k'+i],D['c'+i]]=CAP[i-1]||['',0];F.forEach(f=>D[f[0]]=f[6]);
 // zw 誰退出，za 現金照上面的帳目估；e1..e30 這個項目算不算設備：0 不算、1 算、2 看名字猜
@@ -203,25 +203,26 @@ function join(r){
 // 開店之後：另一頁，用主頁的設定來算，但不會改到主頁。店值多少只估一次，加入和退出共用
 let L={};
 function later(r){
- const n=p=>esc(S[p]),m=v=>yen(v).replace('-','−'),x=exit(S,r),raw=x.val,ok=raw>=.5&&r.cap>0,q=calc(S,ok?raw:r.cap||1),now=S.sN*1e4,by=div(now,r.cap+now),me=q.P.N.cap;
- L={x,raw,ok,q,now,by,me};
- put('nN',S.N);put('sN',S.sN);put('hN',week(S.hN));put('jw',+(raw/1e4).toFixed(1));$('ja').hidden=!!S.ja;
+ const n=p=>esc(S[p]),m=v=>yen(v).replace('-','−'),x=exit(S,r),raw=x.val,low=S.jf*1e4,use=Math.max(raw,low),fl=low>raw,ok=use>=.5&&r.cap>0,q=calc(S,ok?use:r.cap||1),now=S.sN*1e4,by=div(now,r.cap+now),me=q.P.N.cap,pure=raw>=.5?pc(div(now,raw+now)):'';
+ L={x,raw,use,fl,low,ok,q,now,by,me};
+ put('nN',S.N);put('sN',S.sN);put('hN',week(S.hN));put('jw',+(raw/1e4).toFixed(1));put('jf',S.jf);$('jfh').textContent=!S.jf?'0 就是不訂最低價，店值多少就算多少。':fl?`店估 ${w1(raw).replace('-','−')}，比最低價少，所以用 ${w1(low)}算。`:`店估 ${w1(raw)}，沒有比最低價少，照估的算。`;$('ja').hidden=!!S.ja;
  $('lset').textContent=`照主頁的設定算：${CN[r.ps.length]}個人共出 ${w1(r.cap)}，每月營業額 ${yen(S.rev)}，淨利 ${m(r.net)}。`;
- $('jwh').textContent=S.ja?'照上面自動估的。大家談好別的價錢，就自己填。':'你自己填的，加入和退出都用這個數字。';
+ $('jwh').textContent=S.ja?'照上面自動估的。大家談好別的價錢，就自己填。':'你自己填的，加入和退出都用這個數字，但加入時不會低於下面訂的最低價。';
  const ch=(a,b)=>`${a}<span class="ar">→</span><b>${b}</b>`;
  $('lt').innerHTML=q.ps.map(p=>{const a=r.P[p],b=q.P[p];return `<tr><td>${n(p)}</td><td>${ch(a?pc(a.cap):'—',pc(b.cap))}</td><td>${ch(a?m(a.t).replace(' 元',''):'—',m(b.t))}</td></tr>`}).join('');
- $('lhow').innerHTML=!r.cap?'主頁還沒有人出資，占比算不出來。':!ok?`<b class="bad">店估起來不值錢（${m(raw)}），沒辦法照價值算，表格先照出的錢算。</b>這種時候加入，要先講好欠款誰負責。`:`店值 ${w1(raw)}，加上新的錢 ${w1(now)}，變成 ${w1(raw+now)}。${n('N')}占 ${w1(now)} ÷ ${w1(raw+now)}＝<b>${pc(me)}</b>。如果是開店前就一起出錢，會占 ${pc(by)}。每月分到的錢，先當作淨利不變。`;
+ $('lhow').innerHTML=!r.cap?'主頁還沒有人出資，占比算不出來。':!ok?`<b class="bad">店估起來不值錢（${m(raw)}），沒辦法照價值算，表格先照出的錢算。</b>這種時候加入，要先講好欠款誰負責。`:`${fl?`店用最低價 ${w1(low)}算`:`店值 ${w1(raw)}`}，加上新的錢 ${w1(now)}，變成 ${w1(use+now)}。${n('N')}占 ${w1(now)} ÷ ${w1(use+now)}＝<b>${pc(me)}</b>。${fl&&pure?`沒有訂最低價的話，會占 ${pure}。`:''}如果是開店前就一起出錢，會占 ${pc(by)}。每月分到的錢，先當作淨利不變。${raw<=-.5?'<b class="bad">店欠的錢比有的多，加入前要先講好欠款誰負責。</b>':''}`;
  const row=(l,s,v,c='')=>`<tr class="${c}"><td>${l}${s?`<small>${s}</small>`:''}</td><td class="${v<=-.5?'bad':''}">${m(v)}</td></tr>`;
  $('lv').innerHTML=row('帳上現金',S.za?`開店後剩 ${m(r.left)}，每月${r.mon<0?'賠掉':'多留預備金'} ${yen(Math.abs(r.mon))}，過了 ${S.jm} 個月`:'你自己填的',x.cash)+row('押金','退租時拿得回來的',x.dep)+row('設備現在的價值',x.cost?`${yen(x.cost)}買的，${S.zl} 年折舊完，用了 ${S.jm} 個月`:'沒有勾設備',x.eq)+row('存貨','還沒用掉的',S.zs)+row('欠款',S.za&&x.est<0?'還沒付的帳，加上帳上不夠的錢':'還沒付的帳',-x.debt)+row('自動估，店值多少','',x.auto,'on');
- $('lm').innerHTML=[...new Set([6,12,24,36,60,S.jm])].sort((a,b)=>a-b).map(k=>{const y=worthAt(S,r,k);return `<tr class="${k===S.jm?'on':''}"><td>第 ${k} 個月</td><td>${w1(y.cash)}</td><td>${w1(y.eq)}</td><td>${w1(y.val).replace('-','−')}</td><td>${y.val>=.5&&r.cap?pc(div(now,y.val+now)):'算不出來'}</td><td>${w1(y.get)}</td></tr>`}).join('');
+ $('lm').innerHTML=[...new Set([6,12,24,36,60,S.jm])].sort((a,b)=>a-b).map(k=>{const y=worthAt(S,r,k);const z=Math.max(y.val,low);return `<tr class="${k===S.jm?'on':''}"><td>第 ${k} 個月</td><td>${w1(y.cash)}</td><td>${w1(y.eq)}</td><td>${w1(y.val).replace('-','−')}</td><td>${z>=.5&&r.cap?pc(div(now,z+now)):'算不出來'}</td><td>${w1(y.get)}</td></tr>`}).join('');
  $('lmx').textContent=`${S[x.w]}退出拿`;
- $('lmn').textContent=S.ja?`分紅每個月都發完，所以帳上只會多預備金。${S.zp<100?`前 ${S.zq} 個月退出只拿 ${S.zp}%，所以比較少。`:''}`:'這張表是自動估的，沒有用你自己填的店值。';
+ $('lmn').textContent=S.ja?`分紅每個月都發完，所以帳上只會多預備金。${S.jf?`新人占多少，店最少算 ${w1(low)}。`:''}${S.zp<100?`前 ${S.zq} 個月退出只拿 ${S.zp}%，所以比較少。`:''}`:'這張表是自動估的，沒有用你自己填的店值。';
  const up=calc({...S,rev:S.rev+5e4}).mon-r.mon,Q=[];
- Q.push(['為什麼開店前、開店後差那麼多',`同樣出 ${w1(now)}，開店前加入占 ${pc(by)}，開店第 ${S.jm} 個月加入占 ${ok?pc(me):'不出來'}。開店前大家的錢都還在，直接比誰出多少。開店後，錢已經拿去開店了，招牌、開幕這些花掉就賣不回來，設備也會變舊。`+(raw<r.cap*1&&ok?`當初出的 ${w1(r.cap)}，現在店值 ${w1(raw)}，所以新人同樣的錢會占比較多。`:ok?`現在店值 ${w1(raw)}，不比當初出的 ${w1(r.cap)}少，所以新人不會占比較多。`:'')]);
- Q.push(['為什麼營業額會影響店的價值',up>=1?`因為賺得多，每個月留在帳上的預備金就多。例如每月營業額多 5 萬，每月會多留 ${yen(up)}，到第 ${S.jm} 個月，帳上就多 ${yen(up*S.jm)}。看的是帳上留了多少錢，沒有算以後會賺多少。`:'因為賺錢時會留預備金在帳上，賠錢時會從帳上扣。你現在選每月固定留一筆錢，所以營業額再多，帳上也不會多留。這裡沒有算以後會賺多少。']);
+ Q.push(['開店前、開店後為什麼算法不一樣',`同樣出 ${w1(now)}，開店前加入占 ${pc(by)}，開店第 ${S.jm} 個月加入占 ${ok?pc(me):'不出來'}。開店前大家的錢都還在，直接比誰出多少。開店後，錢已經拿去開店了，招牌、開幕這些花掉就賣不回來，設備也會變舊。`+(!ok?'':fl?`店估起來只有 ${w1(raw).replace('-','−')}，${pure?`照這樣算新人會占 ${pure}，`:''}所以先約定最少算 ${w1(low)}，新人就占 ${pc(me)}。`:raw<r.cap?`當初出的 ${w1(r.cap)}，現在店值 ${w1(raw)}，所以新人同樣的錢會占比較多。`:`現在店值 ${w1(raw)}，不比當初出的 ${w1(r.cap)}少，所以新人不會占比較多。`)]);
+ Q.push(['為什麼營業額會影響店的價值',up>=1?`因為賺得多，每個月留在帳上的預備金就多。例如每月營業額多 5 萬，每月會多留 ${yen(up)}，到第 ${S.jm} 個月，帳上就多 ${yen(up*S.jm)}。看的是帳上留了多少錢，沒有算以後會賺多少。${fl?`不過店值還沒超過最低價 ${w1(low)}時，新人的占比不會變，只有退出拿的錢會變。`:''}`:'因為賺錢時會留預備金在帳上，賠錢時會從帳上扣。你現在選每月固定留一筆錢，所以營業額再多，帳上也不會多留。這裡沒有算以後會賺多少。']);
  Q.push(['為什麼第幾個月也有差',`每過一個月，帳上${r.mon<0?'會少':'會多'} ${yen(Math.abs(r.mon))}，設備${x.cost?`會少 ${yen(x.cost/12/S.zl)}的價值，算 ${S.zl} 年折舊完`:'沒有算'}。兩個加起來，店的價值就會變。`]);
  Q.push(['這個算法哪裡來的','這是「淨資產」算法：現金、押金、設備和存貨加起來，扣掉欠款。它是建議，不是官方公式，也還沒請會計師看過。店名、熟客和以後會賺的錢都沒有算進去，所以有人加入時，先開店的人比較吃虧；有人退出時，退出的人比較吃虧。']);
- if(r.cap)Q.push(['可以先講好最低算多少嗎',`可以。例如先約定店至少算 ${w1(r.cap)}，新人出 ${w1(now)}就占 ${pc(by)}，跟開店前加入一樣。要不要訂、訂多少，都還沒決定。想看結果，就在上面「店現在值多少」自己填 ${+(r.cap/1e4).toFixed(1)}。`]);
+ Q.push(['為什麼加入要訂最低價',S.jf?`店剛開時，估出來的價錢會比當初出的錢少很多，新人出一樣的錢就會占太多。所以先定最少算 ${w1(low)}，估出來更高就照高的。這是先定的數字，另一位合夥人還沒確認，可以改。`:'店剛開時，估出來的價錢會比當初出的錢少很多，新人出一樣的錢就會占太多。現在填 0，就是不訂。']);
+ Q.push(['為什麼退出不用最低價','退出要真的拿錢出來。假如店只剩 30 萬，卻照 70 萬算，留下來的人要付的錢比店裡有的還多，會付不出來。所以退出照實際估的算。這點也要先跟合夥人講好。']);
  $('lq').innerHTML=Q.map(([a,b])=>`<li><h3>${a}</h3><p>${esc(b)}</p></li>`).join('');
 }
 // 白話講解：數字跟著上面的設定變，可以直接念或複製。第一段在主頁，第二段在開店後那一頁
@@ -236,9 +237,9 @@ function how(r){
  P.push(['賠錢怎麼辦','不分紅，先用店裡的錢付。要算每個人賠多少，就照占比分攤。']);
  P.push(['開店前先寫下來','每個人出多少錢、顧店幾小時、錢怎麼分，還有只出錢的人能不能一起做決定，都先寫進合約。簽約前請找律師或會計師看過。']);
  Q.push(['先估店現在值多少','不管有人要加入還是退出，第一步都一樣：帳上現金、押金、設備現在的價值、還沒用的存貨，加起來再扣掉欠款。'+(x.val>=.5?`例如開店第 ${S.jm} 個月，店值 ${w1(x.val)}。`:'')+'店名、熟客和以後會賺的錢沒有算進去，要算的話大家先講好。']);
- Q.push(['有人要加入（建議）',L.ok?`看他拿多少錢進來。例如店值 ${w1(L.raw)}，${S.N}拿 ${w1(L.now)}進來，就變成 ${w1(L.raw+L.now)}，所以${S.N}占 ${pc(L.me)}。店越值錢，新人同樣的錢占得越少。`:'店如果欠的比有的多，算不出占比，要先講好欠款誰負責。']);
- Q.push(['有人要退出（建議）',`退的不是當初出的錢，是店那時值多少，乘上他的占比。例如現在${CN[r.ps.length]}個人，開店第 ${S.jm} 個月 ${S[x.w]} 要退出，占比 ${pc(r.P[x.w].cap)}，可以拿 ${yen(x.get)}。${S.zp<100?`${x.early?'這是打過折的，':''}開店 ${S.zq} 個月內就退的，只拿 ${S.zp}%。`:''}錢分 ${S.zn} 期付，店才不會一次被掏空。`]);
- Q.push(['先寫下來','新人要誰同意、店值多少誰來估、要不要訂最低價、退出要多久前講、錢分幾期，這些先寫進合約。上面的算法都是建議，不是已經談好的條件，簽約前請找律師或會計師看過。']);
+ Q.push(['有人要加入（建議）',L.ok?`看他拿多少錢進來。${S.jf?`店最少算 ${w1(L.low)}，估出來更高就照高的。`:''}例如店算 ${w1(L.use)}，${S.N}拿 ${w1(L.now)}進來，就變成 ${w1(L.use+L.now)}，所以${S.N}占 ${pc(L.me)}。店越值錢，新人同樣的錢占得越少。`:'店如果欠的比有的多，算不出占比，要先講好欠款誰負責。']);
+ Q.push(['有人要退出（建議）',`退的不是當初出的錢，是店那時實際估多少，乘上他的占比，不用最低價。例如現在${CN[r.ps.length]}個人，開店第 ${S.jm} 個月 ${S[x.w]} 要退出，占比 ${pc(r.P[x.w].cap)}，可以拿 ${yen(x.get)}。${S.zp<100?`${x.early?'這是打過折的，':''}開店 ${S.zq} 個月內就退的，只拿 ${S.zp}%。`:''}錢分 ${S.zn} 期付，店才不會一次被掏空。`]);
+ Q.push(['先寫下來','新人要誰同意、店值多少誰來估、最低價訂多少、退出要多久前講、錢分幾期，這些先寫進合約。上面的算法都是建議，不是已經談好的條件，簽約前請找律師或會計師看過。']);
  [['hows',P],['hows2',Q]].forEach(([id,A],i)=>{$(id).innerHTML=A.map(([a,b])=>`<li><h3>${a}</h3><p>${esc(b)}</p></li>`).join('');talk[i]=A.map(([a,b],k)=>`${k+1}. ${a}\n${b}`).join('\n\n')});
 }
 function draw(){
@@ -367,8 +368,9 @@ $('nN').addEventListener('input',e=>set({N:e.target.value.trim()||D.N},'nN'));
 $('sN').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>=0)set({sN:Math.min(9999,v)},'sN')});
 $('hN').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>=0)set({hN:Math.round(Math.min(168,v)*520/12)/10},'hN')});
 $('jw').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>=0&&v<1e5)set({jw:v,ja:0},'jw')});
-for(const k of ['nN','sN','hN','jw'])$(k).addEventListener('blur',()=>{tag='';setTimeout(draw)});
+for(const k of ['nN','sN','hN','jw','jf'])$(k).addEventListener('blur',()=>{tag='';setTimeout(draw)});
 $('ja').onclick=()=>set({ja:1});
+$('jf').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>=0&&v<1e5)set({jf:v},'jf')});
 for(const [b,t] of [['hcopy',0],['h2copy',1]])$(b).onclick=async()=>{const e=$(b).nextElementSibling;try{await navigator.clipboard.writeText(talk[t]);e.textContent='已複製'}catch{e.textContent='這裡不能複製，請改用截圖'}setTimeout(()=>e.textContent='',4000)};
 $('zw').onchange=e=>set({zw:+e.target.value});$('za').onclick=()=>set({za:1});
 $('addc').onclick=()=>{const i=K.find(i=>!S['k'+i]);if(!i)return;set({['k'+i]:'新項目',['c'+i]:0});$('k'+i).focus();$('k'+i).select()};

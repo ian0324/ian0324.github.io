@@ -127,9 +127,9 @@ body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;hei
 <div><table style="margin-top:0"><tbody id="lv"></tbody></table>
 <label class="zf vals"><span>店現在值多少</span><span><input type="number" inputmode="decimal" id="jw" min="0" step="any"> 萬</span><small id="jwh"></small></label><button type="button" id="ja">改回自動估</button></div></div></section>
 <section class="w"><h2>2. 有人加入，還是有人退出？</h2><div class="row" id="pick" role="group" aria-label="有人加入還是退出"><button type="button" id="lx0">有人加入</button><button type="button" id="lx1">有人退出</button></div>
-<div id="in"><div class="l2"><div class="lin"><label>名字<input id="nN" maxlength="8"></label><label>出資（萬）<input type="number" inputmode="decimal" id="sN" min="0" max="9999" step="any"></label><label>每週顧店（小時）<input type="number" inputmode="decimal" id="hN" min="0" max="168" step="any"></label></div>
+<div id="in"><div class="l2"><div class="lin"><label>名字<input id="nN" maxlength="8"></label><label>出資（萬）<input type="number" inputmode="decimal" id="sN" min="0" max="9999" step="any"></label><label>每週顧店（小時）<input type="number" inputmode="decimal" id="hN" min="0" max="168" step="any"></label><label>店最少算（萬）<input type="number" inputmode="decimal" id="jf" min="0" step="any"></label><small id="jfh"></small><small>最低價是先定的，另一位合夥人還沒確認。</small></div>
 <div><table style="margin-top:0"><thead><tr><th>加入前 → 加入後</th><th>占比</th><th>每月分到</th></tr></thead><tbody id="lt"></tbody></table><p id="lhow"></p></div></div></div>
-<div id="out"><div class="l2"><div id="zw0"></div><div><h3>店繼續開</h3><p id="za2"></p></div></div>
+<div id="out"><div class="l2"><div id="zw0"></div><div><h3>店繼續開</h3><p id="za2"></p><p>退出不用最低價，照實際估的算。不然店沒剩那麼多錢時，留下來的人會付不出來。</p></div></div>
 <details class="gp"><summary><b>不開了，直接收店</b><span>設備賣掉，還完欠款再分</span></summary><div class="l2"><div id="zcl"></div><div><table style="margin-top:0"><tbody id="zb1"></tbody></table><p id="zb2"></p></div></div><p>收店看的是真的賣得掉多少，不會用你自己填的店值。</p></details>
 <ul><li>建議順序：兩個月前書面通知，其他合夥人優先買，都不買才找外人，而且要大家同意。</li><li>之前領過的分紅和顧店的錢都不用還。店名和熟客沒有另外算錢。</li><li>合夥商號用店的財產結算。店的錢不夠還時，每個合夥人都要負連帶責任，債主可以找任何一個人要全部；退出的人，對退出前的欠款也還有責任（民法第 681、690 條）。</li><li>有限公司不能直接從公司拿錢退股，通常是其他人出錢買他的份。欠款原則上只賠到出資額，但自己作保的借款要自己還。</li></ul></div></section>
 <section class="w"><h2>看不懂的地方</h2><ol id="lq" class="hows"></ol>
@@ -147,5 +147,5 @@ body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;hei
 <button id="rp-send">送出回報</button>
 <div class="row"><button type="button" id="rp-share" hidden>分享到 LINE 等</button><button type="button" id="rp-copy">複製圖片</button><button type="button" id="rp-save">存成圖片</button></div>
 <p id="rp-msg" role="status"></p></form></dialog>
-<script type="module" src="shop-partner.js?v=0a27fd6f"></script>
+<script type="module" src="shop-partner.js?v=2c5cdaab"></script>
 <script type="module" src="shop-report.js?v=13e97fdd"></script></body></html>
