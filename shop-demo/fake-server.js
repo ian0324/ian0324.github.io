@@ -1,7 +1,7 @@
 // 測試店的假伺服器：整個後台在瀏覽器裡跑，規則照店裡的收銀台，不會連到真的店。
 // handle(方法, 'sync?day=…', 內容, 登入憑證) → {s:狀態碼, j:回覆, token?:新的登入憑證}
 (() => {
-const RULE = { lab: 70, pv: 205, res: 15, n1: 'A', c1: 35, h1: 173, n2: 'B', c2: 35, h2: 173, n3: 'C', c3: 35, h3: 0 };
+const RULE = { lab: 70, pv: 205, res: 15, n1: 'A', c1: 35, h1: 173, n2: 'B', c2: 35, h2: 173, n3: '', c3: 0, h3: 0 };
 const WAYS = ['cash', 'line', 'card', 'other'], COSTS = ['cogs', 'rent', 'util', 'misc', 'help', 'tax'], DUTY = { book: '記帳', audit: '審核', cash: '管錢' };
 const DAY = 86400e3, BACK = 12 * 3600e3;
 const TABLES = {
@@ -66,7 +66,10 @@ function create(S, opt = {}) {
   const duties = () => { const ok = new Set(S.users.filter((u) => u.role === 'owner' && !u.off).map((u) => u.id)); return Object.fromEntries(Object.entries(doc('duty')).filter(([, v]) => ok.has(v))); };
   const dutyOk = (k) => { const w = duties()[k]; return w ? w === me.id : true; };
   const duty = (k) => { if (!dutyOk(k)) throw new Bad(403, `「${DUTY[k]}」是 ${find(S.users, duties()[k])?.name || '別人'} 負責的`); };
-  const notMine = (by) => need(!duties().audit || by !== me.name, '自己記的不能自己審核', 403);
+  // 記帳和審核是同一個人：他記的帳直接算核可，月底結算換管錢的人拿銀行明細核對
+  const both = () => { const d = duties(); return !!d.book && d.book === d.audit; };
+  const crew = (r) => [1, 2, 3].filter((i) => r['n' + i]);
+  const notMine = (by) => need(both() || !duties().audit || by !== me.name, '自己記的不能自己審核', 403);
   const openMonth = (m) => need(!S.docs['settle/' + m], `${+m.slice(5)} 月已經送出結算，不能再改。要改的話請審核的人先退回結算`, 409);
   const step = (h, a) => [...h, { t: now(), u: me.name, a }];
   const twin = (r) => { const k = r.who === '0' ? 0 : 3, a = shift(r.day, -k), z = shift(r.day, k); return S.book.find((x) => x.id !== r.id && x.kind === r.kind && x.amt === r.amt && x.day >= a && x.day <= z && !['del', 'no'].includes(x.st) && (x.kind !== 'in' || x.who === r.who)); };
@@ -77,17 +80,17 @@ function create(S, opt = {}) {
   // 三個合夥人這個月的時數，從上班月曆加總，沒填就是 0。用帳號名字對分潤規則的名字
   const workHours = (m) => {
     const days = doc('work/' + m), r = splitRule(); if (!Object.keys(days).length && S.docs['hours/' + m]) return { h1: 0, h2: 0, h3: 0, ...doc('hours/' + m) };
-    return Object.fromEntries([1, 2, 3].map((i) => ['h' + i, sum(Object.values(days[S.users.find((u) => u.name === r['n' + i])?.id] || {}), (h) => h)]));
+    return Object.fromEntries([1, 2, 3].map((i) => ['h' + i, r['n' + i] ? sum(Object.values(days[S.users.find((u) => u.name === r['n' + i])?.id] || {}), (h) => h) : 0]));
   };
-  const workLost = () => [1, 2, 3].map((i) => splitRule()['n' + i]).filter((n) => !S.users.some((u) => u.name === n));
+  const workLost = () => crew(splitRule()).map((i) => splitRule()['n' + i]).filter((n) => !S.users.some((u) => u.name === n));
   function monthCalc(m) {
-    const rev = monthRev(m), book = bookCosts(m), hand = doc('month/' + m), r = { ...splitRule(), ...workHours(m) }, T = [1, 2, 3];
+    const rev = monthRev(m), book = bookCosts(m), hand = doc('month/' + m), r = { ...splitRule(), ...workHours(m) }, T = crew(r);
     const cost = COSTS.map((k) => ({ k, v: book[k] ?? hand[k] ?? 0, src: k in book ? 'book' : k in hand ? 'hand' : '' })), net = rev - sum(cost, (c) => c.v);
     const keep = net > 0 ? Math.round(net * Math.min(100, r.res) / 100) : 0, pool = net - keep, cap = sum(T, (i) => r['c' + i]), hours = sum(T, (i) => r['h' + i]);
     const lab = pool > 0 ? Math.min(hours * r.pv / pool, r.lab / 100) : 0;
     const got = T.map((i) => Math.round(pool * ((cap ? r['c' + i] / cap : 0) * (1 - lab) + (hours ? r['h' + i] / hours : 0) * lab)));
     if (cap) got[0] += pool - sum(got, (x) => x);
-    return { rev, cost, net, keep, share: T.map((i) => ({ n: r['n' + i], v: got[i - 1], h: r['h' + i] })) };
+    return { rev, cost, net, keep, share: T.map((i, k) => ({ n: r['n' + i], v: got[k], h: r['h' + i] })) };
   }
   const pettyMax = () => doc('bookset').petty ?? 2000;
   const pettyOut = (d) => sum(S.book.filter((r) => r.st !== 'del' && (r.who === '0' && r.day === d || r.till === d)), (r) => r.amt);
@@ -110,11 +113,17 @@ function create(S, opt = {}) {
     for (const n of [1, 2, 3]) { const m = addMonth(today().slice(0, 7), -n); if (!(m in have) && (monthRev(m) || Object.keys(bookCosts(m)).length)) { const a = logs[m]?.at(-1)?.a || ''; out[m] = a.startsWith('退回結算：') ? a.slice(5) : ''; } }
     return out;
   }
+  // 月底拿銀行明細核對時要對的幾個合計。轉帳看按下「付了／收到」的日子
+  function bankInOut(m) {
+    const o = { out: 0, in: 0 }, way = (w) => sum(S.orders.filter((x) => !x.void && x.day.startsWith(m) && x.way === w), (x) => x.total);
+    for (const r of S.book) { const h = r.hist.at(-1); if (r.st === 'paid' && ['已付（轉帳）', '已收到（轉帳）'].includes(h.a) && dayOf(h.t).startsWith(m)) o[r.kind === 'in' ? 'in' : 'out'] += r.amt; }
+    return { ...o, line: way('line'), card: way('card'), take: sum(takes(m), (t) => t.v) };
+  }
   function todoList() {
     const n = {}; for (const r of S.book) n[r.st] = (n[r.st] || 0) + 1;
     const s = Object.values(settles()), ms = Object.values(toSettle()), due = sum(s.filter((x) => x.st === 'done'), (x) => x.share.filter((h) => h.v && !h.paid).length);
     return [['book', ms.filter((w) => w).length, '個月的結算被退回了'], ['book', ms.filter((w) => !w).length, '個月可以結算了'], ['book', fixedDue().length, '筆固定支出到日子了'], ['book', n.no || 0, '筆被退回，要修改'],
-      ['audit', n.new || 0, '筆帳等你審核'], ['audit', n.post || 0, '筆從抽屜先付的等你看過'], ['audit', s.filter((x) => x.st === 'wait').length, '個月的結算等你確認'],
+      ['audit', n.new || 0, '筆帳等你審核'], ['audit', n.post || 0, '筆從抽屜先付的等你看過'], [both() ? 'cash' : 'audit', s.filter((x) => x.st === 'wait').length, both() ? '個月的帳等你拿銀行明細核對' : '個月的結算等你確認'],
       ['cash', n.ok || 0, '筆等你付款或收款'], ['cash', due, '個人的分潤還沒結清']].filter(([k, c]) => c && dutyOk(k)).map(([, c, t]) => [c, t]);
   }
   // 上一次關店：last 是收走後抽屜剩下的（沒記收走就用開店找零錢），keep0 是固定留多少找零金
@@ -133,14 +142,15 @@ function create(S, opt = {}) {
     if (old && !('upd' in b)) { need(old.amt === b.amt && old.day === b.day && old.who === (b.who ?? ''), `剛才那筆 ${old.amt} 元其實已經存進去了。要改的話，取消這張，到那一筆按「修改」`, 409); return; }
     if (old) { need(['new', 'post', 'no'].includes(old.st), '審核過的不能再改，請審核的人先退回', 409); need(b.upd === old.upd, '這筆剛剛被別人改過，請看過最新的再改', 409); }
     const day = b.day, { kind } = b, cat = b.cat ?? '', who = b.who ?? ''; need(isDay(day), '日期格式不對'); const real = new Date(day + 'T00:00Z'); need(!isNaN(real) && real.toISOString().slice(0, 10) === day, '沒有這一天'); need(day > '2020' && day <= today(), '日期不能填未來');
-    need(['cost', 'cap', 'in'].includes(kind), '種類不對'); need(kind === 'cost' ? COSTS.includes(cat) : cat === '', '分類不對'); need(['1', '2', '3'].includes(b.who === null ? null : who) || b.who !== null && ['', '0'].includes(who) && kind !== 'in', '請選是誰');
+    need(['cost', 'cap', 'in'].includes(kind), '種類不對'); need(kind === 'cost' ? COSTS.includes(cat) : cat === '', '分類不對'); need(b.who !== null && (crew(splitRule()).includes(+who) && /^[1-3]$/.test(who) || old?.who === who) || b.who !== null && ['', '0'].includes(who) && kind !== 'in', '請選是誰');
     const what = text(b.what ?? '', 40, '項目', kind === 'in' ? 0 : 1), amt = whole(b.amt, 1e8, '金額', 1); need(who !== '0' || amt <= pettyMax(), `從抽屜先付的一筆最多 ${pettyMax()} 元，超過的請改選「店裡的錢」，審核後再付`);
     need(who !== '0' || b.img || old?.pic, '從抽屜付的要拍收據才能送出');
     if (kind === 'cost' && !old) need(!S.docs['settle/' + day.slice(0, 7)], `${+day.slice(5, 7)} 月已經送出結算。收據比較晚拿到的話，把日期改成今天，算進這個月`, 410);
     if (kind === 'cost') openMonth(day.slice(0, 7)); if (old?.kind === 'cost') openMonth(old.day.slice(0, 7));
     if (!b.again) { const t = twin({ id: b.id, kind, amt, day, who }); need(!t, t && `跟 ${md(t.day)} 的「${t.what || '出資'}」金額一樣，是不是記過了？不是同一筆就再按一次送出`, 412); }
     let pic = old?.pic || 0; if (b.img) { S.receipts[b.id] = jpg(b.img, 15e5); pic = now(); }
-    const v = { id: b.id, day, kind, cat, what, amt, who, st: who === '0' ? 'post' : 'new', why: '', by: me.name, pic, hist: step(old?.hist || [], old ? `改成 ${day} ${what} ${amt} 元` : '記帳'), upd: Math.max(now(), old ? old.upd + 1 : 0), till: old?.till || '' };
+    const st = who === '0' ? 'post' : both() ? 'ok' : 'new';
+    const v = { id: b.id, day, kind, cat, what, amt, who, st, why: '', by: me.name, pic, hist: step(old?.hist || [], (old ? `改成 ${day} ${what} ${amt} 元` : '記帳') + (st === 'ok' ? '，記帳和審核同一人，直接核可' : '')), upd: Math.max(now(), old ? old.upd + 1 : 0), till: old?.till || '' };
     if (old) Object.assign(old, v); else S.book.push(v); log(old ? '修改帳目' : '記帳', `${day} ${what} ${amt} 元`);
     const fid = b.id.slice(4, -8), f = doc('fixed')[fid]; if (b.refix && !old && f) { patch('fixed', { [fid]: { ...f, amt } }); log('改固定支出', `${what} 以後每月 ${amt} 元`); }
     if (b.fixed && kind === 'cost' && !old) { patch('fixed', { [uid().slice(0, 8)]: { cat, what, amt, day: +day.slice(8), from: addMonth(day.slice(0, 7), 1) } }); log('新增固定支出', `每月 ${+day.slice(8)} 日 ${what} ${amt} 元`); }
@@ -153,7 +163,7 @@ function create(S, opt = {}) {
     'GET shopweb': () => ({ set: webSet(), menu: menu().filter((m) => !m.off).map(({ id, n, c, p }) => ({ id, n, c, p })), photos: doc('photos') }),
     'GET weborder': (b, q) => weborder(b, q, true), 'POST weborder': (b) => weborder(b),
     'GET partner': () => partner(), 'POST partner'(b) {
-      limit(['partner', 200]); const d = doc('partner'), s = b.v; need(isObj(s) && Object.keys(s).length > 0 && Object.keys(s).length <= 200, '資料格式不對');
+      limit(['partner', 200]); const d = doc('partner'), s = b.v; need(isObj(s) && Object.keys(s).length > 0 && Object.keys(s).length <= 300, '資料格式不對');
       for (const [k, v] of Object.entries(s)) { need(/^[A-Za-z]\w{0,9}$/.test(k), '資料格式不對'); need(typeof v === 'number' && v >= 0 && v < 1e9 || typeof v === 'string' && v.length <= 8, '數字太大或名字太長'); }
       need(b.base === (d.n || 0), '別人剛剛存過', 409); S.docs.partner = { n: (d.n || 0) + 1, t: now(), s }; return partner(); },
   };
@@ -245,7 +255,7 @@ function create(S, opt = {}) {
       const v = { n: text(b.n, 30, '品名', 1), c: text(b.c, 12, '分類', 1), p: whole(b.p, 1e6, '價格') }; if (m) Object.assign(m, v); else S.menu.push({ id: b.id, ...v, off: 0, s: now() }); log('改菜單', `${v.n} ${v.p} 元`);
     },
     'POST costs'(b) { need(isMonth(b.m), '月份格式不對'); openMonth(b.m); const p = money(b, COSTS); need(!duties().book || Object.values(p).every((v) => v === null), '成本請到「帳務」記，這裡只能清掉以前填的', 409); patch('month/' + b.m, p); log('改每月成本', b.m); },
-    'POST split'(b) { const p = {}; for (const [k, v] of Object.entries(b)) { need(/^(lab|res|pv|[nch][123])$/.test(k), '分潤欄位不對'); if (k[0] === 'n') p[k] = text(v, 8, '名字', 1); else { need(typeof v === 'number' && v >= 0 && v <= (['lab', 'res'].includes(k) ? 100 : 1e6), '分潤數字不對'); p[k] = v; } } patch('split', p); log('改分潤規則', Object.entries(p).map((x) => x.join('=')).join('、')); },
+    'POST split'(b) { const p = {}; for (const [k, v] of Object.entries(b)) { need(/^(lab|res|pv|[nch][123])$/.test(k), '分潤欄位不對'); if (k[0] === 'n') p[k] = text(v, 8, '名字', k === 'n3' ? 0 : 1); else { need(typeof v === 'number' && v >= 0 && v <= (['lab', 'res'].includes(k) ? 100 : 1e6), '分潤數字不對'); p[k] = v; } } patch('split', p); log('改分潤規則', Object.entries(p).map((x) => x.join('=')).join('、')); },
     'GET users': () => ({ users: S.users.map(({ id, name, role, off }) => ({ id, name, role, off })).sort((a, b) => a.role < b.role ? -1 : a.role > b.role ? 1 : a.name < b.name ? -1 : 1), duty: doc('duty'), petty: pettyMax(), log: S.log.slice(-50).reverse() }),
     'POST users'(b) {
       if (!b.id) { const name = text(b.name, 20, '名字', 1); need(['owner', 'staff'].includes(b.role), '身分不對'); need(!S.users.some((u) => u.name === name), '這個名字已經有人用', 409); S.newpw[makeUser(name, b.role, b.pw).id] = 1; log('新增帳號', name); return; }
@@ -268,7 +278,7 @@ function create(S, opt = {}) {
     'GET book'(b, q) {
       const m = q.get('m'); need(isMonth(m), '月份格式不對'); const td = todoList(), rev = monthRev(m);
       return { items: S.book.filter((r) => r.st !== 'del' && (r.day.startsWith(m) || r.kind !== 'cost' || r.st !== 'paid')).sort((a, b) => a.day < b.day ? 1 : a.day > b.day ? -1 : b.upd - a.upd).map(bookOut), duty: duties(), users: S.users.filter((u) => u.role === 'owner' && !u.off).map(({ id, name }) => ({ id, name })).sort((a, b) => a.name < b.name ? -1 : 1),
-        fixed: Object.entries(doc('fixed')).map(([id, x]) => ({ ...x, id })), due: fixedDue(), petty: pettyMax(), drawer: drawer(today()), drift: drift(), gap: cashGap(m), takes: takes(m), ready: toSettle(), calc: monthCalc(m), settle: settles(), split: splitRule(), lost: workLost(), todo: sum(td, (x) => x[0]), todos: td, late: rev - (S.docs['settle/' + m]?.rev ?? rev) };
+        fixed: Object.entries(doc('fixed')).map(([id, x]) => ({ ...x, id })), due: fixedDue(), petty: pettyMax(), drawer: drawer(today()), drift: drift(), gap: cashGap(m), takes: takes(m), ready: toSettle(), calc: monthCalc(m), both: both(), bank: bankInOut(m), settle: settles(), split: splitRule(), lost: workLost(), todo: sum(td, (x) => x[0]), todos: td, late: rev - (S.docs['settle/' + m]?.rev ?? rev) };
     },
     'POST book'(b) { duty('book'); saveBook(b); },
     'POST bookmove'(b) {
@@ -285,15 +295,15 @@ function create(S, opt = {}) {
         const w = fixedDue().filter((x) => x.day.startsWith(m)).map((x) => x.what); need(!w.length, `固定支出還沒處理：${w.join('、')}。先送出，或按「這個月沒有」`, 409); const c = monthCalc(m); need(c.rev || c.net, '這個月沒有營業額也沒有支出'); need(b.net === c.net, '數字剛剛變了，請看過最新的再送出', 409); s = { ...c, st: 'wait', by: me.name }; act = '送出結算';
       } else {
         need(s, '這個月還沒送出結算', 404);
-        if (to === 'ok') { duty('audit'); notMine(s.by); need(s.st === 'wait', '這個月已經確認過了', 409); s.st = 'done'; act = '確認結算'; }
-        else if (to === 'back') { duty('audit'); need(!s.share.some((h) => h.paid), '已經有人拿到錢了，請管錢的人先改回還沒付', 409); act = '退回結算：' + text(b.why ?? '', 40, '退回原因', 1); }
-        else if (to === 'paid' || to === 'unpaid') { duty('cash'); need(s.st === 'done', '審核的人還沒確認', 409); const h = s.share[whole(b.i, 2, '人')]; need(!!h.paid === (to === 'unpaid'), '剛剛有人處理過了', 409); if (to === 'paid') h.paid = now(); else delete h.paid; act = `${h.n} ${h.v} 元${to === 'paid' ? '結清' : '改回還沒結清'}`; }
+        if (to === 'ok') { const two = both(); duty(two ? 'cash' : 'audit'); need(!two || s.by !== me.name, '自己送出的不能自己核對，要管錢的人來對', 403); notMine(s.by); need(s.st === 'wait', '這個月已經確認過了', 409); need(!two || b.chk === true, '先拿銀行明細和收據對過，全部打勾再確認'); s.st = 'done'; act = two ? '拿銀行明細核對過，確認結算' : '確認結算'; }
+        else if (to === 'back') { duty(both() && s.st === 'wait' && dutyOk('cash') ? 'cash' : 'audit'); need(!s.share.some((h) => h.paid), '已經有人拿到錢了，請管錢的人先改回還沒付', 409); act = '退回結算：' + text(b.why ?? '', 40, '退回原因', 1); }
+        else if (to === 'paid' || to === 'unpaid') { duty('cash'); need(s.st === 'done', '審核的人還沒確認', 409); const h = s.share[whole(b.i, s.share.length - 1, '人')]; need(!!h.paid === (to === 'unpaid'), '剛剛有人處理過了', 409); if (to === 'paid') h.paid = now(); else delete h.paid; act = `${h.n} ${h.v} 元${to === 'paid' ? '結清' : '改回還沒結清'}`; }
         else throw new Bad(400, '動作不對');
       }
       log(act, m); patch('settlelog', { [m]: [...(doc('settlelog')[m] || []), { t: now(), u: me.name, a: act }] }); if (to === 'back') delete S.docs[k]; else S.docs[k] = { ...s, hist: doc('settlelog')[m] };
     },
     'POST duty'(b) {
-      const want = Object.fromEntries(Object.keys(DUTY).map((k) => [k, b[k] ?? ''])), picked = Object.values(want).filter(Boolean); for (const v of picked) need(S.users.some((u) => u.id === v && u.role === 'owner' && !u.off), '只能指派有老闆權限、沒停用的帳號'); need(new Set(picked).size === picked.length, '三個工作要給三個不同的人');
+      const want = Object.fromEntries(Object.keys(DUTY).map((k) => [k, b[k] ?? ''])), picked = Object.values(want).filter(Boolean); for (const v of picked) need(S.users.some((u) => u.id === v && u.role === 'owner' && !u.off), '只能指派有老闆權限、沒停用的帳號'); need(!want.cash || want.cash !== want.book && want.cash !== want.audit, '管錢的人不能同時記帳或審核，要給另一個人');
       if ('petty' in b) { patch('bookset', { petty: whole(b.petty, 1e5, '零用金上限') }); log('零用金一筆上限', b.petty + ' 元'); } patch('duty', Object.fromEntries(Object.entries(want).map(([k, v]) => [k, v || null]))); log('指派帳務分工', Object.entries(want).map(([k, v]) => `${DUTY[k]}：${v ? find(S.users, v).name : '還沒指派'}`).join('、'));
     },
     'GET receipt'(b, q) { const r = S.receipts[q.get('id')]; need(r, '找不到收據', 404); return { img: r }; },

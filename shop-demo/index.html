@@ -1,16 +1,15 @@
 <!DOCTYPE html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小店收銀台 測試店</title><meta name="description" content="不用登入，換身分就能試用小店收銀台。全部是假資料。"><meta name="robots" content="noindex"><link rel="icon" href="order/icon.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap"><link rel="stylesheet" href="pos/style.css?v=3bb7c167">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap"><link rel="stylesheet" href="pos/style.css?v=47957cfd">
 <style>main{max-width:640px;display:grid;gap:14px}h2{font-size:30px}.d{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding:12px 20px;border-radius:4px;text-decoration:none;color:var(--ink);background:var(--card)}.d b{font:700 23px/1.3 var(--kai);white-space:nowrap}.d span{color:var(--mut);text-align:right}.d.a{background:var(--c1)}#two{display:none}@media(min-width:1000px){#two{display:flex}}#re{width:100%;margin-top:10px}</style></head><body>
 <header><div><h1 style="display:block">小店收銀台 測試店</h1><a href="../shop-cashier.html" style="color:#fff;margin-left:auto;padding:8px">‹ 看介紹</a></div></header>
 <main><h2>要用誰的身分看？</h2><p>不用登入，隨便按都沒關係。裡面全是假資料，只存在你這個瀏覽器，不會送出去。</p>
 <a class="d a" id="two" href="both.html"><b>客人和店員一起看</b><span>左邊手機點餐，右邊收銀台跳單</span></a>
 <a class="d a" href="order/?t=4"><b>客人</b><span>坐 4 號桌，用手機點餐</span></a>
 <a class="d a" href="pos/?as=店員#web"><b>店員</b><span>接單、桌位、結帳</span></a>
-<a class="d" href="pos/?as=A#home"><b>老闆 A</b><span>首頁、記帳、報表、管理</span></a>
-<a class="d" href="pos/?as=C#home"><b>合夥人 C</b><span>審核帳目</span></a>
-<a class="d" href="pos/?as=B#home"><b>合夥人 B</b><span>付款、關店點鈔</span></a>
+<a class="d" href="pos/?as=A#home"><b>老闆 A</b><span>記帳加審核、報表、管理</span></a>
+<a class="d" href="pos/?as=B#home"><b>合夥人 B</b><span>管錢：付款、點鈔、月底核對</span></a>
 <p class="mut">放太久會要密碼，打 12345。要從頭玩，按下面這顆。</p>
 <button id="re">把資料恢復成一開始的樣子</button></main>
-<script src="fake-server.js?v=8334976d"></script><script src="fake-days.js?v=0bfaff81"></script><script src="boot.js?v=b4c80d6a"></script>
+<script src="fake-server.js?v=42f6ac57"></script><script src="fake-days.js?v=ebe9ad43"></script><script src="boot.js?v=b4c80d6a"></script>
 <script>document.getElementById('re').onclick=e=>{DEMO.reset();e.target.textContent='恢復好了'}</script></body></html>

@@ -18,21 +18,21 @@ function fill(S, real) {
   const pay = (R, webs, picks, kind, note = '') => { const m = {}; for (const p of picks) for (const [k, q] of Object.entries(p)) m[k] = (m[k] || 0) + q; const items = Object.entries(m).map(([k, q]) => ({ n: MENU[k][0], p: MENU[k][2], q })), total = items.reduce((a, x) => a + x.p * x.q, 0); return as('店員', 'order', { id: R.id(), items, disc: 0, way: R.pick(['cash', 'line', 'card', 'other'], [55, 30, 12, 3]), got: Math.ceil(total / 100) * 100, kind, note, tmp: String(R.int(1, 99)), ...(webs ? { web: webs } : {}) }).order; };
   const note = (R, d, cat, what, amt, who = '', kind = 'cost', x = {}) => as('A', 'book', { id: R.id().replaceAll('-', '').slice(0, 16), day: d, kind, cat, what, amt, who, again: 1, ...x });
   const spend = (R, cat, what, amt) => as('店員', 'spend', { id: R.id().replaceAll('-', '').slice(0, 16), cat, what, amt, img: RECEIPT, again: 1 }); // 店裡的人從抽屜付
-  const audit = (m) => { for (const i of as('C', 'book?m=' + m).items) if (['new', 'post'].includes(i.st) && i.day.startsWith(m)) as('C', 'bookmove', { id: i.id, upd: i.upd, to: i.st === 'new' ? 'ok' : 'seen' }); };
-  const clean = (m, d) => { at(d, '22:00'); for (const i of as('A', 'book?m=' + m).items) if (i.st === 'no' && i.day.startsWith(m)) as('A', 'book', { id: i.id, kind: i.kind, cat: i.cat, day: i.day, amt: i.amt, who: i.who, upd: i.upd, what: i.what + '（補收據）', again: 1 }); audit(m); };
+  const seen = (m) => { for (const i of as('A', 'book?m=' + m).items) if (i.st === 'post' && i.day.startsWith(m)) as('A', 'bookmove', { id: i.id, upd: i.upd, to: 'seen' }); };
+  const clean = (m, d) => { at(d, '22:00'); seen(m); };
   const START = addMonth(dayOf(real).slice(0, 7), -1) + '-01';
 
   function setup() {
     at(START, '09:00'); D.S.users.push({ id: 'u1', name: 'A', role: 'owner', pw: PW, off: 0 });
-    for (const [name, role] of [['B', 'owner'], ['C', 'owner'], ['店員', 'staff']]) as('A', 'users', { name, pw: PW, role });
-    const u = Object.fromEntries(D.S.users.map((x) => [x.name, x.id])); as('A', 'duty', { book: u.A, audit: u.C, cash: u.B, petty: 2000 });
+    for (const [name, role] of [['B', 'owner'], ['店員', 'staff']]) as('A', 'users', { name, pw: PW, role });
+    const u = Object.fromEntries(D.S.users.map((x) => [x.name, x.id])); as('A', 'duty', { book: u.A, audit: u.A, cash: u.B, petty: 2000 });
     MENU.forEach(([n, c, p], k) => { D.at(T += 1000); as('A', 'menu', { id: 'm' + k, n, c, p }); }); as('A', 'webset', { on: 1, tables: 8 });
     D.S.docs.photos = Object.fromEntries(MENU.map((_, k) => ['m' + k, `../photo/m${k}.jpg`]));
   }
   function books(R, d, now) {
     const day = +d.slice(8), m = d.slice(0, 7), k = Math.round(Date.parse(d) / 864e5); now ? when(Math.max(now - 5 * MIN, Date.parse(d + 'T00:00:01+08:00'))) : at(d, '20:40');
     if (d === START) {
-      for (const i of '123') note(R, d, '', '第一期', 350000, i, 'in');
+      for (const i of '12') note(R, d, '', '第一期', 350000, i, 'in');
       for (const [w, a] of [['二手冰箱', 28000], ['桌椅八組', 96000], ['烤箱', 42000], ['冷氣安裝', 68000], ['油漆和木作', 185000], ['茶具杯盤', 36500], ['招牌', 24000], ['廚房水電', 88000]]) note(R, d, '', w, a, '', 'cap');
       note(R, d, 'rent', '房租', 20000, '', 'cost', { fixed: 1 }); note(R, d, 'util', '網路費', 899, '', 'cost', { fixed: 1 });
     }
@@ -44,11 +44,11 @@ function fill(S, real) {
     if (day === 15) note(R, d, 'tax', '營業稅', 4500);
     if (day === 18) note(R, d, 'misc', '清潔用品和耗材', 1860, '2');
     if (now) { note(R, d, 'cogs', '茶葉兩斤', 2480); spend(R, 'misc', '燈泡', 260); return; }
-    // C 三天看一次，B 隔一下付款；最近幾天的留一兩筆沒附收據被退回的
-    const last = shift(d, 1).slice(0, 7) !== m, late = shift(d, 5) >= dayOf(real);
+    // A 記了就算核可，三天看一次店員從抽屜付的；B 隔一下付款
+    const last = shift(d, 1).slice(0, 7) !== m;
     if (k % 3 === 0 || last) {
       at(d, '21:30');
-      for (const i of as('C', 'book?m=' + m).items) if (['new', 'post'].includes(i.st)) { const no = i.st === 'new' && late && i.cat === 'cogs'; as('C', 'bookmove', { id: i.id, upd: i.upd, to: no ? 'no' : i.st === 'new' ? 'ok' : 'seen', ...(no ? { why: '沒有附收據' } : {}) }); }
+      seen(m);
       at(d, '21:50'); for (const i of as('B', 'book?m=' + m).items) if (i.st === 'ok') as('B', 'bookmove', { id: i.id, upd: i.upd, to: 'paid', way: i.amt > 1500 || i.kind === 'in' ? '轉帳' : '抽屜現金' });
     }
     if (last) clean(m, d);
@@ -57,7 +57,7 @@ function fill(S, real) {
       for (const f of as('A', 'book?m=' + pm).due) if (f.day.startsWith(pm)) as('A', 'book', { ...f, again: 1 });
       clean(pm, d); at(d, '22:10'); as('A', 'settle', { m: pm, to: 'send', net: as('A', 'book?m=' + pm).calc.net });
     }
-    if (day >= 4 && as('A', 'book?m=' + m).settle[pm]?.st === 'wait') { at(d, '22:20'); as('C', 'settle', { m: pm, to: 'ok' }); for (const i of [0, 1]) as('B', 'settle', { m: pm, to: 'paid', i }); }
+    if (day >= 4 && as('A', 'book?m=' + m).settle[pm]?.st === 'wait') { at(d, '22:20'); as('B', 'settle', { m: pm, to: 'ok', chk: true }); for (const i of [0, 1]) as('B', 'settle', { m: pm, to: 'paid', i }); }
   }
   function oneDay(d, now) {
     const R = rnd(d), w = wd(d); if (w === 1 && !now) return books(R, d, now); // 週一公休
@@ -74,8 +74,8 @@ function fill(S, real) {
       for (const [table, n, pick, staff, served, note] of [[3, 52, { 0: 1, 9: 1 }, 0, 1, ''], [7, 34, { 5: 2, 10: 1 }, 1, 1, ''], [3, 18, { 4: 1 }, 0, 0, ''], [5, 11, { 6: 1, 8: 1 }, 1, 0, '少冰'], [1, 6, { 3: 2, 6: 1 }, 0, 0, '']]) { ago(n); const [id] = put(R, table, pick, staff, note); if (!staff) as('店員', 'webstate', { id, state: 'ok' }); if (served) as('店員', 'webstate', { id, state: 'served' }); }
       ago(1); put(R, 6, { 10: 1, 5: 1 }, 0, '對花生過敏'); ago(.3); put(R, 2, { 1: 2 }, 0);
     }
-    if (!now) { // 上班月曆：A、B 輪班，店員假日幫忙，C 每月第一個週六來一次；今天的留給人自己填
-      at(d, '20:20'); const W = rnd('班' + d), on = [['A', [0, 2, 3, 5, 6], 8], ['B', [0, 2, 4, 5, 6], 8], ['店員', [0, 3, 6], 5], ['C', +d.slice(8) < 8 ? [6] : [], 4]];
+    if (!now) { // 上班月曆：A、B 輪班，店員假日幫忙，今天的留給人自己填
+      at(d, '20:20'); const W = rnd('班' + d), on = [['A', [0, 2, 3, 5, 6], 8], ['B', [0, 2, 4, 5, 6], 8], ['店員', [0, 3, 6], 5]];
       for (const [who, days, h] of on) if (days.includes(w) && W.r() > .06) as(who, 'work', { day: d, h: h + W.pick([0, 0, 0, .5, -.5, 1]) });
     }
     books(R, d, now);
@@ -86,6 +86,6 @@ function fill(S, real) {
   const until = dayOf(real); setup(); for (let d = START; d <= until; d = shift(d, 1)) oneDay(d, d === until ? real : 0);
   S.sess = {}; S.tries = []; S.newpw = {}; S.demo = until; S.ver = DemoShop.VER; return S;
 }
-DemoShop.VER = 5; // 假資料的內容有改就加一，大家的瀏覽器會重新產生
+DemoShop.VER = 6; // 假資料的內容有改就加一，大家的瀏覽器會重新產生
 DemoShop.fill = (real) => fill(empty(), real);
 })();
