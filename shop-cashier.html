@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>小店收銀台｜Ian</title>
-<meta name="description" content="自己做的小店收銀網頁：客人手機點餐、看桌位、整桌結帳、關店點鈔、三個人分工記帳。">
+<meta name="description" content="自己做的小店收銀網頁：客人手機點餐、看桌位、整桌結帳、關店點鈔、兩個人分工記帳。">
 <meta property="og:title" content="小店收銀台">
-<meta property="og:description" content="客人手機點餐、看桌位、整桌結帳、關店點鈔、三個人分工記帳。">
+<meta property="og:description" content="客人手機點餐、看桌位、整桌結帳、關店點鈔、兩個人分工記帳。">
 <meta property="og:image" content="https://ian0324.github.io/shop-pos-cover.jpg">
 <link rel="stylesheet" href="poker.css">
 <script src="theme.js"></script>
@@ -39,23 +39,23 @@ img{max-width:100%;height:auto;display:block;border-radius:4px}
 <div class="crumbs"><a href="index.html">首頁</a> › 小店收銀台</div>
 <div class="scene" id="scene"></div>
 <h1>小店收銀台</h1>
-<p class="src">微光造物所｜2026 年 12 月 27 日更新</p>
+<p class="src">微光造物所｜2026 年 12 月 28 日更新</p>
 <p class="big">「微光造物所」是一間禪風茶點店，每天要點餐、收錢、找零、關店對帳。我和 AI 做了一套自己的收銀網頁，平板、手機、電腦打開就能用。</p>
 <p><a class="layer go" href="https://weiguangatelier.com/pos/"><b>👉 打開小店收銀台</b><br><span class="desc">店裡自己用的正式版，要帳號密碼才能進去。</span></a></p>
-<p><a class="layer go" href="shop-demo/"><b>👉 試用測試店，不用登入</b><br><span class="desc">換身分看：客人、店員、老闆、合夥人。全是假資料，隨便按都沒關係。</span></a></p>
+<p><a class="layer go" href="shop-demo/"><b>👉 試用測試店，不用登入</b><br><span class="desc">換身分看：客人、店員、老闆、合夥人。一開始是空的，想看報表和帳務就按「載入範例資料」。隨便按都沒關係。</span></a></p>
 <p><a class="layer go" href="#flow"><b>👇 看整套流程圖</b><br><span class="desc">點餐、付款、關店到月底結帳，遇到狀況怎麼做。</span></a></p>
-<p class="note">下面的畫面都是最新版。品項、價格和金額是假資料，不是店裡真的帳。</p>
+<p class="note">下面的畫面都是最新版，只在測試店的新做法會另外寫明。品項、價格和金額是假資料，不是店裡真的帳。</p>
 
 <h2>一個網址，四個按鈕</h2>
 <p>以前收銀台和後台是兩個網址，現在合成一個。</p>
 <ul>
 <li><b>首頁：</b>今天賣多少，還有輪到你處理的事。</li>
 <li><b>點餐：</b>看桌位、幫客人點、查今天的單。</li>
-<li><b>帳務：</b>記帳、審核、付款和每月結算。</li>
+<li><b>帳務：</b>記帳、付款、月底核對和分錢。</li>
 <li><b>更多：</b>報表、合夥試算、菜單、管理和使用說明。</li>
 </ul>
 <p>店員登入只看得到「點餐」和「更多」，看不到營業額報表和帳務。</p>
-<figure class="shot"><a href="ps-home.jpg"><img src="ps-home.jpg" width="1280" height="819" loading="lazy" alt="首頁：今天賣了 2,730 元，下面列出三件輪到你的事和四個大按鈕"></a><figcaption>老闆登入先看到首頁，紅色數字是還有幾件事要處理</figcaption></figure>
+<figure class="shot"><a href="ps-home.jpg"><img src="ps-home.jpg" width="1280" height="819" loading="lazy" alt="首頁：今天賣了 5,490 元，下面列出三件輪到你的事和四個大按鈕"></a><figcaption>老闆登入先看到首頁，紅色數字是還有幾件事要處理</figcaption></figure>
 
 <h2>客人坐下來，到結帳離開</h2>
 <ol class="steps-list">
@@ -75,23 +75,33 @@ img{max-width:100%;height:auto;display:block;border-radius:4px}
 <figure class="shot"><a href="ps-pay.jpg"><img src="ps-pay.jpg" width="1280" height="1125" loading="lazy" alt="3 號桌結帳：應收 580 元，收 1,000 元，找零 420 元"></a><figcaption>結帳：收 1,000，找 420</figcaption></figure>
 </div>
 
-<h2>關店點鈔</h2>
-<p>系統會算出抽屜裡應該有多少錢。數一數，一樣就按「剛好」送出，不用打數字。不一樣再填實際點到的，它會告訴你多了還是少了，按「送出」才算存好。白天從抽屜拿錢買冰塊這種小支出，也會自動扣掉。</p>
-<figure class="shot"><a href="ps-close.jpg"><img src="ps-close.jpg" width="1280" height="850" loading="lazy" alt="關店點鈔：找零錢 2,000，付掉 260，應該要有 3,430 元，下面是剛好並送出的按鈕"></a><figcaption>還有桌子沒結帳，也會先提醒</figcaption></figure>
-
-<h2>三個人分工管帳</h2>
-<p>合夥最怕帳不清楚，所以記帳、審核、管錢分給三個人，自己記的帳不能自己核可。</p>
-<ol class="steps-list">
-<li><b>記帳的人</b>登記買了什麼、多少錢，拍下收據。</li>
-<li><b>審核的人</b>按核可，或寫原因退回。</li>
-<li><b>管錢的人</b>付款，再做記號。</li>
-<li><b>每月結算：</b>顧店時數從上班月曆自動加總，記帳的人送出後，那個月就鎖住。審核確認，再照<a href="shop.html">合夥規則</a>分錢。</li>
-</ol>
-<p><b>只有兩個人合夥也可以：</b>一個人記帳兼審核，另一個人管錢。月底反過來，由管錢的人拿銀行明細和收據核對，打勾確認後才分錢。這個做法現在先放在<a href="shop-demo/">測試店</a>試用。</p>
+<h2>從抽屜付錢、關店點鈔</h2>
+<p>廠商來收貨款、臨時買冰塊，2,000 元以下在店裡的人就能從抽屜付，記下金額就好，關店時會自動扣掉。</p>
+<p>關店時，系統會算出抽屜裡應該有多少錢。數一數，一樣就按「剛好」送出，不用打數字。不一樣再填實際點到的，它會告訴你多了還是少了，按「送出」才算存好。</p>
+<p><b>下面兩個新做法目前只在<a href="shop-demo/">測試店</a>，店裡的正式版還沒換：</b></p>
+<ul>
+<li><b>收據照片可以之後補：</b>來不及拍就先記，之後按「補照片」。沒補齊，月底結算送不出去。正式版現在要當場拍。</li>
+<li><b>找零金固定 2,000 元：</b>每天自動帶好，關店時多的收走。不夠的話，下次開店會提醒要補多少。</li>
+</ul>
 <div class="two big2">
-<figure class="shot"><a href="ps-book.jpg"><img src="ps-book.jpg" width="1280" height="1025" loading="lazy" alt="帳務頁：兩筆支出因為沒有附收據被退回，要修改"></a><figcaption>被退回的，看得到原因</figcaption></figure>
-<figure class="shot"><a href="ps-report.jpg"><img src="ps-report.jpg" width="1280" height="1025" loading="lazy" alt="12 月報表：營業額、訂單數、每天營業額和三個人各分多少"></a><figcaption>報表：每天賣多少、每個人分多少</figcaption></figure>
+<figure class="shot"><a href="ps-spend.jpg"><img src="ps-spend.jpg" width="1280" height="1025" loading="lazy" alt="從抽屜付錢：填金額和買了什麼，收據照片可以之後再補，下面一筆燈泡 260 元還缺照片"></a><figcaption>測試店：先記金額，照片之後補</figcaption></figure>
+<figure class="shot"><a href="ps-close.jpg"><img src="ps-close.jpg" width="1280" height="850" loading="lazy" alt="關店點鈔：開店找零錢 2,000 元，付掉 260 元，應該要有 4,280 元，下面是剛好並送出的按鈕"></a><figcaption>關店點鈔：還有桌子沒結帳，也會先提醒</figcaption></figure>
 </div>
+
+<h2>兩個人分工管帳</h2>
+<p>合夥最怕帳不清楚。我們是兩個人，一個人記帳兼審核，另一個人管錢，月底再換過來核對。</p>
+<ol class="steps-list">
+<li><b>記帳的人</b>登記買了什麼、多少錢，拍下收據。店員從抽屜付掉的，也由他看過。</li>
+<li><b>管錢的人</b>付款，再做記號。帳上沒有的不付。</li>
+<li><b>下個月開始後，記帳的人送出結算。</b>顧店時數從上班月曆自動加總，送出後那個月就鎖住。</li>
+<li><b>換管錢的人核對。</b>拿銀行明細和收據，三項都打勾才能確認，不對就退回。送出的人不能自己核對。</li>
+<li><b>分錢：</b>先留 20% 在店裡，剩下的 5 萬元以內兩人各半，超過的部分六四分。每週顧店沒滿 40 小時會自動扣錢給另一個人。這個分法還是提案，細節看<a href="shop.html">合夥規則</a>。</li>
+</ol>
+<div class="two big2">
+<figure class="shot"><a href="ps-book.jpg"><img src="ps-book.jpg" width="1280" height="1025" loading="lazy" alt="管錢的人打開帳務：茶葉兩斤 2,480 元已核可，等他付款"></a><figcaption>管錢的人看到輪到自己付的帳</figcaption></figure>
+<figure class="shot"><a href="ps-check.jpg"><img src="ps-check.jpg" width="1280" height="1025" loading="lazy" alt="月底核對：轉出去的錢、存進來的錢、收據三項，都打勾才能按對過了"></a><figcaption>月底核對：三項都打勾才能確認</figcaption></figure>
+</div>
+<figure class="shot"><a href="ps-report.jpg"><img src="ps-report.jpg" width="1280" height="1025" loading="lazy" alt="12 月報表：營業額、訂單數、每天營業額、可分紅金額和兩個人各分多少"></a><figcaption>報表：每天賣多少、兩個人各分多少</figcaption></figure>
 
 <h2>打錯、斷網怎麼辦</h2>
 <ul>
@@ -111,13 +121,20 @@ img{max-width:100%;height:auto;display:block;border-radius:4px}
 <li>前一天忘了結的桌，會列在桌位最上面。</li>
 <li>客人手機斷線後重送，不會漏掉，也不會變成兩張。</li>
 <li>關店點鈔多了「剛好」和「送出」按鈕，送出後會寫「已送出」。</li>
-<li>點完鈔可以記「把錢收走」：抽屜留多少找零金、收走多少、誰拿的，隔天的找零錢自動帶好。</li>
+<li>點完鈔可以記「把錢收走」：收走多少、誰拿的，隔天的找零錢自動帶好。</li>
 <li>記帳的每個選項下面都有一行說明，寫什麼時候用。</li>
-<li>2,000 元以下的貨款，店裡的人可以自己從抽屜付，拍收據當場記，審核的人之後再看。</li>
+<li>2,000 元以下的貨款，店裡的人可以自己從抽屜付，拍收據記下來，審核的人之後再看。</li>
 <li>多了「上班月曆」：看得到誰哪天上班，自己點日子填時數，結算會自動帶進去。</li>
 <li>店員可以自己改密碼。</li>
+<li>帳務從三個人分工改成兩個人，月底由管錢的人核對過才能分錢。</li>
+<li>月底分錢照新規則算：先留 20%，5 萬元以內各半，超過的部分六四。少顧店的時數照週扣。</li>
 </ul>
-<p>這些 12 月 27 日都已經換到店裡。想自己玩玩看，按<a href="shop-demo/">測試店</a>。</p>
+<p>上面這些，12 月 28 日都已經換到店裡。</p>
+<p><b>目前只在<a href="shop-demo/">測試店</a>，還沒換到店裡：</b></p>
+<ul>
+<li>從抽屜付錢，收據照片可以之後補。</li>
+<li>開店找零金固定 2,000 元，不夠會提醒補。</li>
+</ul>
 
 <h2>整個系統怎麼串</h2>
 <div class="flow"><div class="fork"><div class="node c-line"><span class="who b-line">客人</span><span class="t">用手機點餐</span><small>掃 QR code 或按 LINE 選單</small></div><div class="node c-staff"><span class="who b-staff">店員</span><span class="t">接單、收錢</span></div><div class="node c-boss"><span class="who b-boss">老闆</span><span class="t">帳務、報表、菜單</span></div></div><div class="arrow">↓</div><div class="node c-web"><span class="who b-web">網頁</span><span class="t">點餐頁和收銀台</span><small>放在自己租的 Google 主機，用店的網址</small></div><div class="arrow">↓<span>收銀台要登入，價格由後台核對</span></div><div class="node c-cloud"><span class="who b-cloud">資料</span><span class="t">訂單、菜單和帳務的資料庫</span><small>有人用的那天會自動備份，保留 30 天</small></div></div>
@@ -132,14 +149,14 @@ img{max-width:100%;height:auto;display:block;border-radius:4px}
 <li>先做一個只存在瀏覽器的試用版。</li>
 <li>加上登入、資料庫，多台可以一起點餐。</li>
 <li>讓客人自己用手機點。</li>
-<li>收銀台和後台合成一個，加上三個人分工的帳務。</li>
+<li>收銀台和後台合成一個，加上分工記帳，後來改成兩個人的版本。</li>
 <li>從免費空間搬到自己租的主機，換成店的網址。</li>
 <li>用假資料模擬一個月，再把卡住的地方改掉。</li>
 </ol>
 <!-- flow:start 流程圖，由執行緒「畫點餐到付款流程圖」產生 -->
 <h2 id="flow">從點餐到月底結帳的流程圖</h2>
 <p>照箭頭往下走，就是平常的一天到一個月。虛線框是中間會遇到的狀況，和遇到時怎麼做。顏色是誰負責。</p>
-<div class="legend"><span class="who b-line">客人</span><span class="who b-staff">店員</span><span class="who b-me">記帳的人</span><span class="who b-boss">審核的人</span><span class="who b-ai">管錢的人</span></div>
+<div class="legend"><span class="who b-line">客人</span><span class="who b-staff">店員</span><span class="who b-me">記帳兼審核的人</span><span class="who b-ai">管錢的人</span></div>
 <h3 id="flow-order">一、點餐</h3>
 <div class="flow fx">
 <div class="fr"><div class="fm"><div class="node c-line"><span class="who b-line">客人</span> <span class="t">掃桌上的 QR code，選好餐點</span><small>桌號會自動選好</small></div><div class="arrow">↓</div></div><ul class=fc><li><b>不想用手機</b><span>店員幫他點，選桌號，按「記到幾號桌」，直接跳到「做好送到桌上」。</span></li><li><b>外帶，或想先付錢</b><span>店員按「現在就收錢」，直接跳到「付款」。</span></li></ul></div>
@@ -156,22 +173,21 @@ img{max-width:100%;height:auto;display:block;border-radius:4px}
 <h3 id="flow-buy">三、買東西、付貨款</h3>
 <div class="flow fx">
 <div class="arrow fk">要付多少錢？</div><div class="fork"><div><p class="fq">2,000 元以下</p><div class="fr"><div class="fm"><div class="node c-staff"><span class="who b-staff">店員</span> <span class="t">從抽屜拿錢付，拍收據</span><small>在店裡的人自己決定就好</small></div><div class="arrow">↓</div></div></div>
-<div class="fr"><div class="fm"><div class="node c-boss"><span class="who b-boss">審核的人</span> <span class="t">事後看一眼</span></div></div></div>
-</div><div><p class="fq">超過 2,000 元</p><div class="fr"><div class="fm"><div class="node c-me"><span class="who b-me">記帳的人</span> <span class="t">按「記一筆」，拍收據</span></div><div class="arrow">↓</div></div></div>
-<div class="fr"><div class="fm"><div class="node c-boss"><span class="who b-boss">審核的人</span> <span class="t">核可</span></div><div class="arrow">↓</div></div></div>
+<div class="fr"><div class="fm"><div class="node c-me"><span class="who b-me">記帳兼審核的人</span> <span class="t">事後看收據，按「看過了」</span></div></div></div>
+</div><div><p class="fq">超過 2,000 元</p><div class="fr"><div class="fm"><div class="node c-me"><span class="who b-me">記帳兼審核的人</span> <span class="t">按「記一筆」，拍收據</span><small>記下來就算核可</small></div><div class="arrow">↓</div></div></div>
 <div class="fr"><div class="fm"><div class="node c-ai"><span class="who b-ai">管錢的人</span> <span class="t">付錢，做記號</span></div></div></div>
-</div></div><ul class="fc wide"><li><b>沒有收據</b><span>從抽屜付的送不出去，一定要拍。</span></li><li><b>審核退回</b><span>看退回原因，改好會重新送審。</span></li><li><b>同一筆記了兩次</b><span>金額和日期很像的，會先問是不是記過了。</span></li></ul></div>
+</div></div><ul class="fc wide"><li><b>來不及拍收據</b><span>測試店可以先記，之後按「補照片」，月底結算前要補齊。店裡的正式版還是要當場拍。</span></li><li><b>收據不見了</b><span>把買了什麼、多少錢寫在紙上，拍那張紙。</span></li><li><b>記錯了</b><span>寫原因退回，改好再送一次。</span></li><li><b>同一筆記了兩次</b><span>金額和日期很像的，會先問是不是記過了。</span></li></ul></div>
 <h3 id="flow-close">四、關店</h3>
 <div class="flow fx">
 <div class="fr"><div class="fm"><div class="node c-staff"><span class="who b-staff">店員</span> <span class="t">看每一桌都結了沒</span></div><div class="arrow">↓</div></div><ul class=fc><li><b>還有桌沒結</b><span>點鈔前會先提醒。</span></li><li><b>真的忘了結</b><span>隔天會列在桌位最上面，可以補結帳，或按「沒有收到」。</span></li></ul></div>
 <div class="fr"><div class="fm"><div class="node c-staff"><span class="who b-staff">店員</span> <span class="t">數抽屜裡的錢</span><small>系統先算好應該要有多少，從抽屜付掉的已經扣掉。一樣就按「剛好」。</small></div><div class="arrow">↓<span>看到「已送出」才算存好</span></div></div><ul class=fc><li><b>多了或少了</b><span>填實際點到的，按「送出」。那一天會列在帳務的「要處理」。</span></li><li><b>忘了點鈔</b><span>有收現金卻沒點的日子，也會列在「要處理」。</span></li></ul></div>
-<div class="fr"><div class="fm"><div class="node c-staff"><span class="who b-staff">店員</span> <span class="t">把錢收走，記下是誰拿的</span><small>抽屜留固定的找零金</small></div><div class="arrow">↓</div></div><ul class=fc><li><b>今天不收走</b><span>按「今天先不收走」，錢都留在抽屜。</span></li></ul></div>
-<div class="back fend">隔天的開店找零錢，會自動帶昨天留在抽屜的</div></div>
+<div class="fr"><div class="fm"><div class="node c-staff"><span class="who b-staff">店員</span> <span class="t">把錢收走，記下是誰拿的</span><small>抽屜留找零金，測試店固定 2,000 元</small></div><div class="arrow">↓</div></div><ul class=fc><li><b>抽屜剩不到 2,000 元</b><span>測試店下次開店會提醒要補多少，補進去按「補好了」。</span></li><li><b>今天不收走</b><span>按「今天先不收走」，錢都留在抽屜。</span></li></ul></div>
+<div class="back fend">隔天的開店找零錢會自動帶好，不用自己填</div></div>
 <h3 id="flow-month">五、月底結帳</h3>
 <div class="flow fx">
-<div class="fr"><div class="fm"><div class="node c-me"><span class="who b-me">記帳的人</span> <span class="t">下個月開始後，按「送出結算」</span><small>營業額扣掉支出，就是淨利。每個人的時數從上班月曆自動加總。送出後那個月會鎖住。</small></div><div class="arrow">↓</div></div><ul class=fc><li><b>有人忘了填上班時數</b><span>送出前補上，記帳的人也可以幫忙填。</span></li><li><b>還有支出沒審完</b><span>不能送，先處理完。</span></li><li><b>房租這種固定支出還沒記</b><span>按送出，或按「這個月沒有」。</span></li><li><b>有一類完全沒有支出</b><span>會再問一次是不是漏記。</span></li></ul></div>
-<div class="fr"><div class="fm"><div class="node c-boss"><span class="who b-boss">審核的人</span> <span class="t">看過數字，按「確認結算」</span></div><div class="arrow">↓</div></div><ul class=fc><li><b>數字不對</b><span>寫原因退回，改好再回到上一步重送。</span></li><li><b>送出後才補傳進來的單</b><span>會顯示差多少。要算進去，就退回重算。</span></li></ul></div>
-<div class="fr"><div class="fm"><div class="node c-ai"><span class="who b-ai">管錢的人</span> <span class="t">照結算的金額分錢，付一個做一個記號</span><small>先留預備金，再照<a href="shop.html">合夥規則</a>分</small></div></div><ul class=fc><li><b>這個月虧錢</b><span>會顯示每個人要分攤多少。</span></li><li><b>收據晚拿到</b><span>日期填今天，算進這個月的帳。</span></li></ul></div>
+<div class="fr"><div class="fm"><div class="node c-me"><span class="who b-me">記帳兼審核的人</span> <span class="t">下個月開始後，按「送出結算」</span><small>營業額扣掉支出，就是淨利。每個人的時數從上班月曆自動加總。送出後那個月會鎖住。</small></div><div class="arrow">↓</div></div><ul class=fc><li><b>有人忘了填上班時數</b><span>送出前補上，記帳的人也可以幫忙填。</span></li><li><b>還有支出沒看過，或缺收據照片</b><span>不能送，先處理完。</span></li><li><b>房租這種固定支出還沒記</b><span>按送出，或按「這個月沒有」。</span></li><li><b>有一類完全沒有支出</b><span>會再問一次是不是漏記。</span></li></ul></div>
+<div class="fr"><div class="fm"><div class="node c-ai"><span class="who b-ai">管錢的人</span> <span class="t">拿銀行明細和收據核對，打勾後按「對過了」</span><small>送出的人不能自己核對，所以換人看</small></div><div class="arrow">↓</div></div><ul class=fc><li><b>數字不對</b><span>寫原因退回，改好再回到上一步重送。</span></li><li><b>送出後才補傳進來的單</b><span>會顯示差多少。要算進去，就退回重算。</span></li></ul></div>
+<div class="fr"><div class="fm"><div class="node c-ai"><span class="who b-ai">管錢的人</span> <span class="t">照結算的金額分錢，付一個做一個記號</span><small>先留 20% 在店裡，剩下的 5 萬以內各半，超過的部分六四分。看<a href="shop.html">合夥規則</a></small></div></div><ul class=fc><li><b>有人少顧店</b><span>每週沒滿 40 小時，會自動扣錢給另一個人。生病或受傷可以不扣。</span></li><li><b>這個月虧錢</b><span>會顯示每個人要分攤多少。</span></li><li><b>收據晚拿到</b><span>日期填今天，算進這個月的帳。</span></li></ul></div>
 </div>
 <!-- flow:end -->
 <nav class="pn"><a class="prev" href="shop.html">← 開店合夥試算</a><a class="next" href="line-order-how.html">LINE 點餐教學 →</a></nav>
