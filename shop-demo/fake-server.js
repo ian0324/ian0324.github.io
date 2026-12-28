@@ -1,7 +1,7 @@
 // 測試店的假伺服器：整個後台在瀏覽器裡跑，規則照店裡的收銀台，不會連到真的店。
 // handle(方法, 'sync?day=…', 內容, 登入憑證) → {s:狀態碼, j:回覆, token?:新的登入憑證}
 (() => {
-const RULE = { lab: 70, pv: 205, res: 15, n1: 'A', c1: 35, h1: 173, n2: 'B', c2: 35, h2: 173, n3: '', c3: 0, h3: 0 };
+const RULE = { lab: 70, pv: 205, res: 15, n1: 'A', c1: 20, h1: 173, n2: 'B', c2: 20, h2: 173, n3: '', c3: 0, h3: 0 };
 const WAYS = ['cash', 'line', 'card', 'other'], COSTS = ['cogs', 'rent', 'util', 'misc', 'help', 'tax'], DUTY = { book: '記帳', audit: '審核', cash: '管錢' };
 const DAY = 86400e3, BACK = 12 * 3600e3;
 const TABLES = {

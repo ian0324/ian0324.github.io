@@ -8,7 +8,7 @@ const TRY=!!window.POS_TEST,PRE=TRY?'postea-':'try-';
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(PRE+k))??d}catch{return d}},set(k,v){try{localStorage.setItem(PRE+k,JSON.stringify(v))}catch{}}};
 const WAY={cash:'現金',line:'LINE Pay',card:'刷卡',other:'其他'};
 const COST=[['cogs','進貨（含損耗）',r=>r*.385],['rent','店租',()=>20000],['util','水電瓦斯網路',()=>12000],['misc','雜支',()=>20000],['help','小幫手',()=>14213],['tax','稅',r=>r*.03]];
-const RULE={lab:70,pv:205,res:15,n1:'A',c1:35,h1:173,n2:'B',c2:35,h2:173,n3:'',c3:0,h3:0};
+const RULE={lab:70,pv:205,res:15,n1:'A',c1:20,h1:173,n2:'B',c2:20,h2:173,n3:'',c3:0,h3:0};
 const cart0=()=>{const c=LS.get('cart',null);return Array.isArray(c?.lines)?c:{lines:[],way:'cash',kind:'內用'}};
 const RL=[['pv','出力每小時（元）'],['lab','出力最多拿（%）'],['res','預備金（%）'],...[1,2,3].flatMap(i=>[['n'+i,`第 ${i} 人名字${i===3?'（沒有就留白）':''}`],['c'+i,'出資（萬）']])];
 let me=LS.get('me',null),menu=LS.get('menu',[]),menuOk=false,cart=cart0(),got='',disc=cart.disc||'',note=cart.note||'',last=null,voiding='',waying='',day=ymd(),mon=day.slice(0,7),seenDay=day;

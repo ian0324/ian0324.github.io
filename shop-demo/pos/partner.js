@@ -3,7 +3,7 @@ const G=[
 ['每月營業額','左右拉，看生意好壞時每個人拿多少。',[['rev','營業額',0,600000,5000,'元',150000]]],
 ['每天要做多少生意','只用來換算每天要賣多少，不影響分紅。',[['od','每月營業天數',1,31,1,'天',30],['oh','每天營業幾小時',1,16,.5,'小時',8],['tk','每位客人平均消費',10,500,5,'元',100]]],
 ['誰出多少錢','不出錢就拉到 0。要多一個人，按「每人每月拿多少」下面的「＋ 新增合夥人」。',[
-['sI','{I} 出資',0,200,5,'萬',35],['sB','{B} 出資',0,200,5,'萬',35],...['C','D','E','F'].map(p=>['s'+p,`{${p}} 出資`,0,200,5,'萬',35])]],
+['sI','{I} 出資',0,200,5,'萬',20],['sB','{B} 出資',0,200,5,'萬',20],...['C','D','E','F'].map(p=>['s'+p,`{${p}} 出資`,0,200,5,'萬',20])]],
 ['分紅規則','分紅先切一塊給出力的人，剩下照出資分。',[['pv','每小時多少錢',0,1000,5,'元',205],['pf','出力最多拿（上限）',0,100,1,'%',70]]],
 ['每月成本','',[
 ['rent','店租',0,150000,1000,'元',20000],['cogs','進貨成本',0,80,1,'%',35],['waste','甜點損耗（占進貨）',0,50,1,'%',10],
@@ -14,11 +14,12 @@ const G=[
 ['dep','押金',0,6,1,'個月',2],['work','週轉金',0,200,1,'萬',30]]]];
 const N=[1,2,3,4,5,6,7,8,9],WHO=['','I','B','C','D','E','F'],JOB=[['進貨',20,1],['記帳',10,1],['行銷、回訊息',20,2],['設備維修',5,1]];
 const K=[...Array(30)].map((_,i)=>i+1),CAP=[['生財設備',450000],['首批進貨',100000],['招牌、開幕、登記',50000]];
+const PLAN=[[CAP,30],[[['冷氣',55000],['二手冰箱',25000],['烤箱',15000],['桌椅',20000],['杯盤和小器具',30000],['磨豆機、手沖壺',8000],['點餐平板',7000],['首批進貨',40000],['招牌、開幕、登記',20000]],14]];
 const Z=[['jm','開店後第幾個月','個月',12,1,360,''],['zc','那時公司現金','元',0,0,999999999,''],['zd','欠款、未付帳單','元',50000,0,999999999,''],
 ['zs','還沒用掉的存貨','元',20000,0,999999999,''],['zl','設備用幾年折舊完','年',5,1,20,'建議 5 年'],['zq','幾個月內算太早退','個月',12,0,120,'建議 12 個月'],['zp','太早退，只拿','%',80,0,100,'建議 80%，就是打 8 折'],['zn','分幾期付','期',12,1,60,'建議 6～12 期，一個月一期'],
 ['zr','設備賣掉，剩現值的','%',50,0,100,'先抓一半'],['zb','押金拿得回','%',0,0,100,'最壞當作拿不回來'],['zo','收店要花的錢','元',30000,0,999999999,'拆除、搬運、違約金']];
 const ALL=['I','B','C','D','E','F'],NEW=['C','D','E','F'],CN=['','一','兩','三','四','五','六'];
-const F=G.flatMap(g=>g[2]),D={v:15,rx:0,hI:173,hB:173,hC:0,hD:0,hE:0,hF:0,B:'B',C:'C',D:'D',E:'E',F:'F',I:'我',pts:0,xC:0,xD:0,xE:0,xF:0,N:'新的人',sN:35,hN:0,ja:1,jw:70,jf:70};
+const F=G.flatMap(g=>g[2]),D={v:16,rx:0,hI:173,hB:173,hC:0,hD:0,hE:0,hF:0,B:'B',C:'C',D:'D',E:'E',F:'F',I:'我',pts:0,xC:0,xD:0,xE:0,xF:0,N:'新的人',sN:20,hN:0,ja:1,jw:70,jf:70};
 const ppl=s=>ALL.filter(p=>!NEW.includes(p)||s['x'+p]),week=h=>Math.round(h*120/52)/10;
 for(const i of N)[D['n'+i],D['q'+i],D['w'+i]]=JOB[i-1]||['',10,0];for(const i of K)[D['k'+i],D['c'+i]]=CAP[i-1]||['',0];F.forEach(f=>D[f[0]]=f[6]);
 Z.forEach(z=>D[z[0]]=z[3]);D.zw=2;D.za=1;for(const i of K)D['e'+i]=2;
@@ -42,7 +43,8 @@ const clean=o=>{const r={...D};
  if(o&&!(o.v>=13))o={...o,pts:0};
  if(o&&!(o.v>=14))o={...o,xC:0,...(o.zw===3?{zw:2}:{})};
  if(o&&!(o.v>=15)&&o.zm>=1&&o.zm!==24&&!(o.jm>=1&&o.jm!==12))o={...o,jm:o.zm};
- o={...o,v:15};
+ if(o&&!(o.v>=16))for(const k of ['sI','sB','sC','sD','sE','sF','sN'])if(o[k]===35)o={...o,[k]:20};
+ o={...o,v:16};
  for(const k in D){if(/^[nk]\d+$/.test(k)&&o?.[k]===''){r[k]='';continue}const v=o?.[k];if(typeof D[k]==='number'?Number.isFinite(v)&&v>=0:typeof v==='string'&&(v.trim()||/^[nk]\d+$/.test(k)))r[k]=typeof v==='string'?v.slice(0,8):v}return r};
 const nm=t=>t.replace(/\{(\w)\}/g,(m,k)=>S[k]);
 
@@ -120,7 +122,8 @@ const mid=$('mid'),nar=matchMedia('(max-width:860px)'),wide=matchMedia('(min-wid
  else{$('ctl').append(...gs);$('ctl').after(nm);$('detail').append($('lab'),$('fc'),cp);if(!nar.matches)nm.after($('fc'));mid.remove()}};nar.addEventListener('change',place);wide.addEventListener('change',place);place();
 $('res').closest('.g').insertAdjacentHTML('beforebegin','<div class="row" role="group" aria-label="預備金怎麼留" style="margin-top:10px"><button type="button" id="rx0">照淨利的比例</button><button type="button" id="rx1">固定金額</button></div>');
 $('pieb').before($('rent').closest('details'));
-$('dep').closest('.g').insertAdjacentHTML('beforebegin','<div id="caps">'+K.map(i=>`<div class="job cap" id="i${i}"><input id="k${i}" maxlength="8" aria-label="項目名稱" placeholder="項目名稱"><span><input type="number" inputmode="decimal" id="c${i}" min="0" step="any" aria-label="金額"> 元</span><button type="button" id="d${i}" aria-label="刪除這一項">×</button></div>`).join('')+'</div><button type="button" id="addc" style="margin-top:10px">＋ 新增項目</button>');
+$('dep').closest('.g').insertAdjacentHTML('beforebegin','<div id="caps">'+K.map(i=>`<div class="job cap" id="i${i}"><input id="k${i}" maxlength="8" aria-label="項目名稱" placeholder="項目名稱"><span><input type="number" inputmode="decimal" id="c${i}" min="0" step="any" aria-label="金額"> 元</span><button type="button" id="d${i}" aria-label="刪除這一項">×</button></div>`).join('')+'</div><button type="button" id="addc" style="margin-top:10px">＋ 新增項目</button><div class="row" style="margin-top:14px"><button type="button" id="pl0">照原本估（94 萬）</button><button type="button" id="pl1">省著開（40 萬）</button><small style="flex-basis:100%">按了會換掉上面的項目和週轉金，按「復原」可以回來。省著開是不買義式咖啡機、冰箱買二手、先開一樓。水電、廁所和裝潢都不在裡面。</small></div>');
+const plan=j=>{const [a,w]=PLAN[j],o={work:w,dep:2};for(const i of K)[o['k'+i],o['c'+i],o['e'+i]]=[...(a[i-1]||['',0]),2];return o};
 const REF={pv:[205,205,250,'建議 205～250 元。205 是 2027 最低時薪，相當於請外人顧店；進貨、記帳沒有另外算時數時，可以往 250 調。'],pf:[70,50,70,'建議 50～70%，先用 70%。越高越偏向顧店的人，越低越偏向出資的人。']};
 for(const k in REF){const [,a,b,t]=REF[k],f=F.find(f=>f[0]===k),x=v=>(v-f[2])/(f[3]-f[2]);$(k).insertAdjacentHTML('afterend',`<i class="ref" style="--a:${x(a)};--w:${x(b)-x(a)}"></i>`);$(k+'-h').insertAdjacentHTML('afterend',`<small class="rt">${t}</small>`)}
 $('pv').closest('.g').insertAdjacentHTML('afterend','<div class="row" style="margin-top:14px"><button type="button" id="useref">套用參考值</button><small class="rk"><i></i>紫色線是建議的位置</small></div>');
@@ -188,13 +191,13 @@ function later(r){
  Q.push(['為什麼營業額會影響店的價值',up>=1?`因為賺得多，每個月留在帳上的預備金就多。例如每月營業額多 5 萬，每月會多留 ${yen(up)}，到第 ${S.jm} 個月，帳上就多 ${yen(up*S.jm)}。看的是帳上留了多少錢，沒有算以後會賺多少。${fl?`不過店值還沒超過最低價 ${w1(low)}時，新人的占比不會變，只有退出拿的錢會變。`:''}`:'因為賺錢時會留預備金在帳上，賠錢時會從帳上扣。你現在選每月固定留一筆錢，所以營業額再多，帳上也不會多留。這裡沒有算以後會賺多少。']);
  Q.push(['為什麼第幾個月也有差',`每過一個月，帳上${r.mon<0?'會少':'會多'} ${yen(Math.abs(r.mon))}，設備${x.cost?`會少 ${yen(x.cost/12/S.zl)}的價值，算 ${S.zl} 年折舊完`:'沒有算'}。兩個加起來，店的價值就會變。`]);
  Q.push(['這個算法哪裡來的','這是「淨資產」算法：現金、押金、設備和存貨加起來，扣掉欠款。它是建議，不是官方公式，也還沒請會計師看過。店名、熟客和以後會賺的錢都沒有算進去，所以有人加入時，先開店的人比較吃虧；有人退出時，退出的人比較吃虧。']);
- Q.push(['為什麼加入要訂最低價',S.jf?`店剛開時，估出來的價錢會比當初出的錢少很多，新人出一樣的錢就會占太多。所以先定最少算 ${w1(low)}，估出來更高就照高的。這是先定的數字，另一位合夥人還沒確認，可以改。`:'店剛開時，估出來的價錢會比當初出的錢少很多，新人出一樣的錢就會占太多。現在填 0，就是不訂。']);
+ Q.push(['為什麼加入要訂最低價',S.jf?`店剛開時，估出來的價錢會比當初出的錢少很多，新人出一樣的錢就會占太多。所以先定最少算 ${w1(low)}，估出來更高就照高的。${low>r.cap+.5?`大家一共只出 ${w1(r.cap)}，最低價比這個高，所以新人會比開店前就加入占得少。`:''}這是先定的數字，另一位合夥人還沒確認，可以改。`:'店剛開時，估出來的價錢會比當初出的錢少很多，新人出一樣的錢就會占太多。現在填 0，就是不訂。']);
  Q.push(['為什麼退出不用最低價','退出要真的拿錢出來。假如店只剩 30 萬，卻照 70 萬算，留下來的人要付的錢比店裡有的還多，會付不出來。所以退出照實際估的算。這點也要先跟合夥人講好。']);
  $('lq').innerHTML=Q.map(([a,b])=>`<li><h3>${a}</h3><p>${esc(b)}</p></li>`).join('');
 }
 const talk=['',''];
 function how(r){
- const ex=r.add.length?S:{...S,xC:1,sC:S.sC||35},q=r.add.length?r:calc(ex),p=q.add[0],nm=r.add.length?S[p]:'新的人',x=exit(S,r),P=[],Q=[];
+ const ex=r.add.length?S:{...S,xC:1,sC:S.sC||20},q=r.add.length?r:calc(ex),p=q.add[0],nm=r.add.length?S[p]:'新的人',x=exit(S,r),P=[],Q=[];
  P.push(['多一個人，要看哪兩件事','看他出多少錢，還有出多少力。出錢的照占比分，顧店的照時數分。只想出錢、不顧店的人，時數填 0 就好。']);
  P.push(['在這個網頁怎麼加','按「＋ 新增合夥人」，填名字、出資多少、每週顧店幾小時。下面會馬上列出每個人加入前和加入後的占比，還有每個月分到多少。不要了就按「拿掉」。']);
  P.push(['占比怎麼算',q.cap?`開店前一起出錢，就照大家出的錢算。例如${nm}出 ${w1(ex['s'+p]*1e4)}，全部一共 ${w1(q.cap)}，所以占 ${pc(q.P[p].cap)}。`:'開店前一起出錢，就照大家出的錢算。現在還沒有人出資，先填誰出多少錢。']);
@@ -221,6 +224,7 @@ function draw(){
  h('pv',!S.pv?'0 元：顧店的人沒有多拿，全部照出資分':r.pool>0?`${n1(r.qty)} 小時，一共 ${yen(r.want)}${hit?'，超過上限':''}${r.qty?`，每小時實際 ${u1(r.unit)} 元`:''}`:'這個月沒有可分紅，所以是 0');
  h('pf',S.pf?`最多 ${yen(r.top)}，沒拿完的都照出資分`:'0%：顧店的人沒有多拿，全部照出資分');
  for(const k of ['pv','pf'])$(k+'-h').classList.toggle('bad',!S[k]);
+ for(const j of [0,1])$('pl'+j).setAttribute('aria-pressed',Object.entries(plan(j)).every(([k,v])=>S[k]===v));
  $('useref').disabled=Object.keys(REF).every(k=>S[k]===REF[k][0]);
  $('pts').checked=!!S.pts;
  document.querySelector('label[for=pv]').closest('details').querySelector('p').textContent=`每小時以請外人顧店的時薪為準（2027 年最低時薪 205 元）。還賺不到那麼多時，出力分 ${S.pf}%、出資分 ${+(100-S.pf).toFixed(1)}%；發滿之後，多賺的照出資分。`;
@@ -298,6 +302,7 @@ $('more').onclick=()=>{const on=$('who').classList.toggle('more');$('more').setA
 $('pts').onchange=e=>set({pts:+e.target.checked});
 for(const p of ALL){$('hr'+p).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>=0)set({['h'+p]:Math.min(744,v)},'hr'+p)});$('hr'+p).addEventListener('blur',()=>{tag='';setTimeout(draw)})}
 for(const i of [0,1])$('rx'+i).onclick=()=>set({rx:i});
+for(const j of [0,1])$('pl'+j).onclick=()=>set(plan(j));
 $('useref').onclick=()=>set(Object.fromEntries(Object.entries(REF).map(([k,v])=>[k,v[0]])));
 for(const i of N){
  $('n'+i).addEventListener('input',e=>set({['n'+i]:e.target.value.trim()||' '},'n'+i));
