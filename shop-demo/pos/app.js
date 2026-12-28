@@ -82,7 +82,7 @@ const sig=l=>l.map(x=>[x.i,x.p,x.q].join()).sort().join('|');
 const loose=()=>count()&&!(cart.web&&sig(cart.lines)===sig(cart.orig||[]));
 let billAt=0,popAt=0;
 const cats=()=>[...new Set(menu.map(m=>m.c||'其他'))];
-const shot=m=>{const v=photos[m.id];return v?`<img src="${v.startsWith?.('data:')?v:`${API}photo/${m.id}?${v}`}" alt="" loading="lazy">`:pic(m)};
+const shot=m=>{const v=photos[m.id];return v?`<img src="${/^(data:|\.\.\/photo)/.test(v)?v:`${API}photo/${m.id}?${v}`}" alt="" loading="lazy">`:pic(m)};
 function tiles(){const on=menu.filter(m=>!m.off);
  H('tiles',(cart.web&&count()?`<div class="billing"><b>正在結 ${esc(cart.table)} 號桌</b><span>現在點品項會加進這張帳單。</span><button data-hold>先放著，去做別的</button></div>`:'')+(on.length?cats().map((c,ci)=>{const l=on.filter(m=>(m.c||'其他')===c);return l.length?`<h3>${esc(c)}</h3><div class="grid" style="--t:var(--c${ci%6})">${l.map(m=>{const q=cart.lines.find(x=>x.i===m.id)?.q;return `<button class="tile" data-add="${esc(m.id)}"><div class="ph">${shot(m)}</div><em>${esc(m.n)}</em><span>${nf(m.p)} 元</span>${q?`<b>${q}</b>`:''}</button>`}).join('')}</div>`:''}).join(''):`<div class="empty"><h3>${menuOk||menu.length?'菜單還是空的':'正在讀菜單…'}</h3><p>${boss()?'到「菜單」新增品項，就能開始點餐。</p><p><a href="#menu">去新增品項</a>':'請老闆先新增品項。'}</p></div>`))}
 function drawCart(){const d=due(),g=num(got),short=cart.way==='cash'&&got!==''&&(g===null||g<d);

@@ -16,10 +16,10 @@ const mock={shopweb(){const m=db('menu',null)||SAMPLE.map(([n,c,p],i)=>({id:'s'+
 const load=()=>TEST?mock.shopweb():net('shopweb'),place=b=>TEST?mock.place(b):net('weborder',b),look=i=>TEST?mock.look(i):net('weborder?id='+encodeURIComponent(i));
 
 const lines=()=>menu.filter(m=>cart[m.id]).map(m=>({...m,q:cart[m.id]})),total=()=>lines().reduce((a,l)=>a+l.p*l.q,0),count=()=>lines().reduce((a,l)=>a+l.q,0);
-const shot=m=>{const v=photos[m.id];return v?`<img src="${String(v).startsWith('data:')?esc(v):`${API}photo/${esc(m.id)}?${esc(v)}`}" alt="" loading="lazy">`:pic(m)};
+const shot=m=>{const v=photos[m.id];return v?`<img src="${/^(data:|\.\.\/photo)/.test(v)?esc(v):`${API}photo/${esc(m.id)}?${esc(v)}`}" alt="" loading="lazy">`:pic(m)};
 const step=m=>cart[m.id]?`<div class="q"><button type="button" data-id="${esc(m.id)}" data-d="-1" aria-label="${esc(m.n)} 少一份">−</button><span>${cart[m.id]}</span><button type="button" data-id="${esc(m.id)}" data-d="1" aria-label="${esc(m.n)} 多一份">＋</button></div>`:`<button type="button" class="add" data-id="${esc(m.id)}" data-d="1" aria-label="加入 ${esc(m.n)}">＋</button>`;
 function draw(){const open=set.on&&menu.length,cats=[...new Set(menu.map(m=>m.c||'其他'))];
- $('tip').textContent=(TEST?'測試版，品項和價格都是範例，不會送到真的店裡。':'')+(open?'選好送出，我們送到你的桌上，吃完到櫃台結帳。':'現在沒有開放手機點餐，請直接跟店員點。');
+ $('tip').textContent=(TEST?'測試版，品項和價格都是範例，不會送到真的店裡。':'')+(open?'選好送出，我們送到你的桌上，吃完到櫃台結帳。照片是示意，實際以店裡為準。':'現在沒有開放手機點餐，請直接跟店員點。');
  if(table&&!(+table>=1&&+table<=set.tables))table='';$('info').hidden=false;$('cn').hidden=!menu.length;$('cn').innerHTML=cats.map((c,i)=>`<a href="#c${i}">${esc(c)}</a>`).join('');tables();lock();before();
  $('list').innerHTML=cats.map((c,i)=>`<h3 id="c${i}">${esc(c)}</h3><div class="rows" style="--t:var(--c${i%6})">${menu.filter(m=>(m.c||'其他')===c).map(m=>`<article class="it"><div><em>${esc(m.n)}</em><p>${nf(m.p)} 元</p></div><div class="ph">${shot(m)}</div><div class="st" data-s="${esc(m.id)}">${open?step(m):''}</div></article>`).join('')}</div>`).join('');bar();spy()}
 // 選單頁和購物車的桌號是同一個，掃桌上的 QR code 進來會先選好
