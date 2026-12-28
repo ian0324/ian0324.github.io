@@ -19,7 +19,7 @@ button:hover{border-color:var(--ink)}button[aria-pressed=true]{background:var(--
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
 table td:first-child{overflow-wrap:anywhere}
 .band{background:var(--band);color:var(--bandink);position:sticky;top:0;z-index:5}
-.band .w{display:grid;grid-template-columns:repeat(var(--n,2),1.2fr) 1fr 1fr;gap:16px;padding-block:14px;align-items:end}
+.band .w{display:grid;grid-template-columns:repeat(var(--n,2),1.3fr) repeat(3,1fr);gap:16px;padding-block:14px;align-items:end}
 .band span{display:block;font-size:14px}.band b{display:block;font-size:clamp(17px,2.4vw,26px);line-height:1.2;white-space:nowrap}.band .big b{font-size:clamp(19px,3vw,36px)}.band .big span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #warn{margin-top:14px;min-height:3.1em;font-size:15px}#warn p{font-weight:500}#warn .ok{font-weight:400;color:var(--mut)}html{overflow-anchor:none}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:48px;padding-block:32px 56px;align-items:start}
@@ -72,12 +72,13 @@ body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;hei
 #join{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}#jadd{font-weight:700}.jc{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-bottom:10px}.jc label,.jval label{font-size:14px;color:var(--mut)}#join input{display:block;width:100%;height:44px;font-size:16px;color:var(--ink);border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:0 10px}#join input[type=number]{text-align:right;appearance:textfield;-moz-appearance:textfield}#jset{margin-top:12px}#jset h3{font-size:16px}#jset p{font-size:15px;margin-top:10px}#jset .bad{color:var(--bad)}.jval{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:10px;max-width:26em}.jval small{grid-column:1/-1;font-size:14px;color:var(--mut)}#ja{font-size:14px;margin-top:6px}.ar{color:var(--mut);margin-inline:6px}#join td:not(:first-child){white-space:nowrap}#join .mut{color:var(--mut)}#lab td small{display:block;color:var(--mut);font-size:13px}#lab th,#lab td{overflow-wrap:anywhere}
 #pick{margin-top:16px}#pick button{font-weight:700;padding-inline:20px}#later .vals{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}#later .q{margin-top:32px}.go{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border:1px solid var(--line);border-radius:4px;text-decoration:none;margin-top:14px}.go:hover{border-color:var(--ink)}#later header .go{margin:0 0 16px}#later>section{padding-bottom:48px}#later>section>h2{border-top:1px solid var(--line);padding-top:32px}#later>section+section{margin-top:0}.l2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 56px;margin-top:16px;align-items:start}.lin{display:grid;grid-template-columns:1fr 1fr;gap:12px}.lin label{font-size:14px;color:var(--mut)}.lin input{display:block;width:100%;height:44px;font-size:16px;color:var(--ink);border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:0 10px;appearance:textfield;-moz-appearance:textfield}.lin small{grid-column:1/-1;font-size:14px;color:var(--mut)}#later .bad{color:var(--bad)}#later .l2 p{margin-top:10px;font-size:15px}.l2 h3{font-size:18px}.l2 td:not(:first-child){white-space:nowrap}.l2 td small{display:block;font-size:13px;color:var(--mut)}#ja{font-size:14px;margin-top:8px}@media(max-width:860px){.l2{grid-template-columns:minmax(0,1fr)}}
 .fr.f2{grid-template-columns:repeat(2,minmax(0,1fr))}.how{padding-bottom:56px}.how>h2{border-top:1px solid var(--line);padding-top:32px}.hows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 48px;padding:0;margin:20px 0 0;list-style:none;counter-reset:a}.hows li{counter-increment:a}.hows h3::before{content:counter(a) ". "}.hows p{margin-top:6px;font-size:16px;line-height:1.7}
+@media(min-width:521px) and (max-width:1000px){.band .many .net:nth-last-child(2){display:none}.band .many{grid-template-columns:repeat(var(--n,2),1.3fr) repeat(2,1fr)}}
 .band .many .big b{font-size:clamp(16px,1.7vw,26px)}
 @media(max-width:1100px){.hows{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.hows{grid-template-columns:minmax(0,1fr)}.jc{grid-template-columns:1fr 1fr}.jc button{min-height:44px}#join table{font-size:14px}.ar{margin-inline:3px}}
 </style></head><body>
 <div id="home">
 <header class="w"><h1>開店合夥分潤試算</h1>
-<p>拉下面的滑桿，結果馬上跟著變。不領薪水，只分淨利：每月先留 20% 在店裡，剩下的甲方六成、乙方四成。預設數字都是假設，請換成你們談好的數字。你改的數字只會存在自己的瀏覽器，別人看不到；只有按「送出回報」時，截圖才會傳給 ian。</p>
+<p>拉下面的滑桿，結果馬上跟著變。不領薪水，只分淨利：每月先留 20% 在店裡，剩下的是可分紅金額，5 萬以內兩人各半，超過 5 萬的部分才甲方六成、乙方四成。預設數字都是假設，請換成你們談好的數字。你改的數字只會存在自己的瀏覽器，別人看不到；只有按「送出回報」時，截圖才會傳給 ian。</p>
 <div class="row"><a class="jump" href="#detail">看完整明細</a> <a class="jump" href="index.html#works">回首頁</a></div></header>
 <div class="band"><div class="w" id="top"></div></div>
 <main class="w">
@@ -105,13 +106,13 @@ body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;hei
 <section class="w how"><h2>開店以後才會用到</h2><p>店開了才有人要加入，或有人要退出，算法不一樣，都放在另一頁。</p><a class="go" href="#later">開店之後：有人加入、有人退出 →</a></section>
 <footer><details class="w"><summary><h2>算法和要注意的事</h2></summary><ul>
 <li>淨利＝營業額－進貨－甜點損耗－店租－水電－雜支－收銀系統－小幫手－稅。先留預備金，剩下才分紅。設備折舊沒有算進去。</li>
-<li>可分紅直接照比例分，預設甲方 60%、乙方 40%，跟誰出多少錢無關。每週沒顧滿的，少一小時扣 200 元給另一個人，一個月用 52÷12 週算，分到的錢不夠扣就扣到 0。</li>
-<li>協議書只寫兩個人。新增合夥人時，先當作新人照占比拿，剩下的甲方、乙方再照比例分，這是假設，要另外談。</li>
+<li>可分紅金額先各半，預設 5 萬以內兩人一樣多，超過 5 萬的部分才甲方 60%、乙方 40%，跟誰出多少錢無關。5 萬是兩個人加起來的錢，在「分紅規則」可以改，拉到 0 就是全部六四分。協議書草稿現在寫的是全部六四分，還沒改成這樣。每週沒顧滿的，少一小時扣 200 元給另一個人，一個月用 52÷12 週算，分到的錢不夠扣就扣到 0。</li>
+<li>協議書只寫兩個人。新增合夥人時，先當作新人照占比拿，剩下的甲方、乙方再照上面的方式分，這是假設，要另外談。</li>
 <li>「都回本」是拿回最慢的那個人，出資除以每月分到的錢。</li>
 <li>顧店的人沒有固定收入，生意差的月份可能一毛都沒有。</li>
 <li>虧錢時不分紅，店先用帳上的錢付。畫面上每個人「賠多少」，是把這筆虧損照股權算給你看，兩人出一樣多就是各半，不是要另外拿錢出來。民法第 677 條：契約只寫獲利怎麼分，虧損也會照同樣比例，所以「虧損各半」要寫進協議書。對外欠債時，依第 681 條，店的財產不夠還，合夥人要負連帶責任。</li>
 <li>公司帳目：假設出資一次到齊，分紅每個月都發完，所以帳上每月只多預備金。半年、一年後的數字假設每個月都一樣，也沒有先扣之前的虧損再分紅。</li>
-<li>開公司的話，分紅要照出資比例，也不能每月發。六四分能不能這樣做，要問會計師。</li>
+<li>開公司的話，分紅要照出資比例，也不能每月發。這樣分能不能做，要問會計師。</li>
 <li>稅只用營業額的百分比粗抓，實際看店怎麼登記、開不開發票。押金退租會拿回來，帳上剩的錢也還在，但回本月數保守算，都當成要賺回來。簽約前請找記帳士確認。</li>
 </ul></details></footer>
 </div>
@@ -142,5 +143,5 @@ body{font-variant-numeric:tabular-nums}body::before{content:"";display:block;hei
 <button id="rp-send">送出回報</button>
 <div class="row"><button type="button" id="rp-share" hidden>分享到 LINE 等</button><button type="button" id="rp-copy">複製圖片</button><button type="button" id="rp-save">存成圖片</button></div>
 <p id="rp-msg" role="status"></p></form></dialog>
-<script type="module" src="shop-partner.js?v=ada04a02"></script>
+<script type="module" src="shop-partner.js?v=9ab3ad6f"></script>
 <script type="module" src="shop-report.js?v=13e97fdd"></script></body></html>
