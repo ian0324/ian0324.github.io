@@ -1,4 +1,4 @@
-// 測試店的假營業：從上個月 1 號補到今天，每天打開都是最新的。全部亂數產生，沒有真的帳
+// 測試店一打開是空白的；按「載入範例資料」才有假營業：從上個月 1 號補到今天，每天打開都是最新的。全部亂數產生，沒有真的帳
 (() => {
 const PW = '12345', { create, empty, dayOf, shift, addMonth } = DemoShop;
 const MENU = [['一人茶席套餐', '套餐', 300], ['紅烏龍（一壺）', '茶', 220], ['蜜香紅茶（一壺）', '茶', 220], ['高山烏龍（一壺）', '茶', 240], ['冷泡茶', '冷飲', 130], ['洛神花茶', '冷飲', 130], ['紅烏龍鮮奶茶', '冷飲', 150], ['手沖咖啡', '咖啡', 160], ['紅烏龍茶凍', '甜點', 90], ['羊羹（兩片）', '甜點', 90], ['洛神磅蛋糕', '甜點', 120], ['池上米戚風', '甜點', 140], ['池上米茶泡飯', '鹹點', 160], ['梅酒蘇打', '酒', 150], ['梅酒（一杯）', '酒', 150], ['梅酒（小壺）', '酒', 350]]; // 照片是 photo/m0.jpg…，順序一樣，見 photos.py
@@ -10,7 +10,7 @@ const rnd = (seed) => { let a = [...seed].reduce((h, c) => Math.imul(h ^ c.charC
   const o = { r, int: (a, b) => a + Math.floor(r() * (b - a)), pick: (l, w) => { if (!w) return l[Math.floor(r() * l.length)]; let x = r() * w.reduce((p, q) => p + q, 0); return l[w.findIndex((v) => (x -= v) < 0)] ?? l.at(-1); }, id: () => Array.from({ length: 36 }, (_, i) => i % 9 === 8 ? '-' : '0123456789abcdef'[Math.floor(r() * 16)]).join('') }; return o; };
 const wd = (d) => new Date(d + 'T00:00Z').getUTCDay(), MIN = 60e3;
 
-function fill(S, real) {
+function fill(S, real, blank) {
   const D = create(S, { free: true }), toks = {}; let T = 0;
   const at = (d, hm) => D.at(T = Date.parse(`${d}T${hm}:00+08:00`)), when = (t) => D.at(T = t);
   const as = (who, path, body) => { const go = () => D.handle(body ? 'POST' : 'GET', path, body, toks[who]); let a = go(); if (who && (a.s === 401 || a.s === 423)) { toks[who] = D.tokenFor(who); a = go(); } if (a.s !== 200) throw Error(`${who} ${path} ${a.s} ${a.j.error}`); return a.j; };
@@ -83,9 +83,11 @@ function fill(S, real) {
   }
   const put0 = (R) => { const p = {}; for (let k = R.pick([1, 1, 2, 3]); k--;) { const i = R.pick(MENU.map((_, i) => i), WEIGHT); p[i] = (p[i] || 0) + 1; } return p; };
 
-  const until = dayOf(real); setup(); for (let d = START; d <= until; d = shift(d, 1)) oneDay(d, d === until ? real : 0);
+  const until = dayOf(real); setup();
+  if (blank) S.log = []; // 空白店：只有菜單、照片、桌號和三個帳號
+  else for (let d = START; d <= until; d = shift(d, 1)) oneDay(d, d === until ? real : 0);
   S.sess = {}; S.tries = []; S.newpw = {}; S.demo = until; S.ver = DemoShop.VER; return S;
 }
-DemoShop.VER = 6; // 假資料的內容有改就加一，大家的瀏覽器會重新產生
-DemoShop.fill = (real) => fill(empty(), real);
+DemoShop.VER = 7; // 假資料的內容有改就加一，大家的瀏覽器會重新產生
+DemoShop.fill = (real, blank) => fill(empty(), real, blank);
 })();
