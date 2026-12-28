@@ -31,7 +31,7 @@ h2.s{display:flex;gap:12px;align-items:center;font-size:1.45rem;line-height:1.35
 <div class="crumbs"><a href="index.html">首頁</a> › 讓客人用 LINE 點餐</div>
 <h1>讓客人用 LINE 點餐</h1>
 <p class="src">微光造物所｜圖文教學｜2026 年 12 月 27 日更新</p>
-<figure class="cover"><img src="lo-cover.jpg" width="1280" height="720" alt="左邊手機的 LINE 選單有點餐按鈕，右邊收銀台跳出三號桌的新訂單"></figure>
+<figure class="cover"><img src="lo-cover.jpg" width="1280" height="720" alt="左邊手機的 LINE 選單有點餐按鈕，右邊收銀台跳出四號桌的新訂單"></figure>
 <p class="big">很多人以為要串什麼 API。其實 LINE 上那顆「點餐」，就只是一個連結。</p>
 <p>我不會寫程式，網頁和後台是請 AI（Claude）寫的。這頁把整套做法拆成 6 步，照著做就能有自己的 LINE 點餐。</p>
 
@@ -60,20 +60,20 @@ h2.s{display:flex;gap:12px;align-items:center;font-size:1.45rem;line-height:1.35
 <h2 class="s" id="s1"><span class="step">1</span>做點餐網頁</h2>
 <p>客人看到的就是這四個畫面。這裡的品項和價格都是範例。</p>
 <div class="ph">
-<figure class="shot"><a href="lo-1.jpg"><img src="lo-1.jpg" width="640" height="1247" loading="lazy" alt="點餐頁：上面選桌號，下面是茶席、熱茶等分類"></a><figcaption>① 選桌號，看菜單</figcaption></figure>
+<figure class="shot"><a href="lo-1.jpg"><img src="lo-1.jpg" width="640" height="1247" loading="lazy" alt="點餐頁：上面選桌號，下面是套餐、茶、冷飲等分類"></a><figcaption>① 選桌號，看菜單</figcaption></figure>
 <figure class="shot"><a href="lo-2.jpg"><img src="lo-2.jpg" width="640" height="1247" loading="lazy" alt="按加號加入餐點，底部出現查看購物車 540 元"></a><figcaption>② 按＋加入</figcaption></figure>
 <figure class="shot"><a href="lo-3.jpg"><img src="lo-3.jpg" width="640" height="1247" loading="lazy" alt="購物車：桌號、兩樣餐點、備註和送出訂單按鈕"></a><figcaption>③ 確認，寫備註</figcaption></figure>
-<figure class="shot"><a href="lo-4.jpg"><img src="lo-4.jpg" width="640" height="1247" loading="lazy" alt="訂單送出了，顯示三號桌和單號"></a><figcaption>④ 送出，等店員確認</figcaption></figure>
+<figure class="shot"><a href="lo-4.jpg"><img src="lo-4.jpg" width="640" height="1247" loading="lazy" alt="訂單送出了，顯示四號桌和單號"></a><figcaption>④ 送出，等店員確認</figcaption></figure>
 </div>
 <p>可以這樣跟 AI 講：</p>
 <p class="say">「幫我做一個手機點餐網頁，給坐在店裡的客人用，不用登入。上面選桌號，中間照分類列出菜單，底部是購物車，可以寫備註。先用範例菜單，只做畫面。」</p>
 
 <h2 class="s" id="s2"><span class="step">2</span>做後台和收銀台</h2>
 <p>只有網頁的話，客人按了送出，訂單沒有地方去。後台負責把單存下來，收銀台負責叫店員看。</p>
-<figure class="shot"><a href="lo-pop.jpg"><img src="lo-pop.jpg" width="1280" height="819" loading="lazy" alt="收銀台右上角跳出：有新的線上訂單，3 號桌，540 元，可以直接按接單"></a><figcaption>新單會跳出來，還會響一聲</figcaption></figure>
+<figure class="shot"><a href="lo-pop.jpg"><img src="lo-pop.jpg" width="1280" height="819" loading="lazy" alt="收銀台右上角跳出：有新的線上訂單，4 號桌，540 元，可以直接按接單"></a><figcaption>新單會跳出來，還會響一聲</figcaption></figure>
 <div class="two">
-<figure class="shot"><a href="lo-web.jpg"><img src="lo-web.jpg" width="1280" height="765" loading="lazy" alt="桌位頁，3 號桌的單可以按接單或不接"></a><figcaption>直接按「接單」。做不來就到「桌位」按「不接」</figcaption></figure>
-<figure class="shot"><a href="lo-pay.jpg"><img src="lo-pay.jpg" width="1280" height="1025" loading="lazy" alt="按結帳後，3 號桌的餐點自動帶進來，應收 540 元"></a><figcaption>吃完點那一桌按「結帳」，餐點自動帶進來</figcaption></figure>
+<figure class="shot"><a href="lo-web.jpg"><img src="lo-web.jpg" width="1280" height="765" loading="lazy" alt="桌位頁，4 號桌的單可以按接單或不接"></a><figcaption>直接按「接單」。做不來就到「桌位」按「不接」</figcaption></figure>
+<figure class="shot"><a href="lo-pay.jpg"><img src="lo-pay.jpg" width="1280" height="1025" loading="lazy" alt="按結帳後，4 號桌的餐點自動帶進來，應收 540 元"></a><figcaption>吃完點那一桌按「結帳」，餐點自動帶進來</figcaption></figure>
 </div>
 <p>可以這樣跟 AI 講：</p>
 <p class="say">「幫我做後台和收銀台。客人送出後把訂單存進資料庫，收銀台每幾秒檢查一次，有新單就跳出來讓店員接單，結帳時把餐點帶進去。收銀台要登入才能用。」</p>
@@ -124,7 +124,7 @@ h2.s{display:flex;gap:12px;align-items:center;font-size:1.45rem;line-height:1.35
 <li>測完把那張單取消，免得混進營業額。</li>
 </ol>
 <div class="two">
-<figure class="shot"><a href="lo-ok.jpg"><img src="lo-ok.jpg" width="1280" height="920" loading="lazy" alt="收銀台：3 號桌的明細，還沒結帳，整桌 540 元"></a><figcaption>收銀台：3 號桌變成「還沒結帳」</figcaption></figure>
+<figure class="shot"><a href="lo-ok.jpg"><img src="lo-ok.jpg" width="1280" height="920" loading="lazy" alt="收銀台：4 號桌的明細，還沒結帳，整桌 540 元"></a><figcaption>收銀台：4 號桌變成「還沒結帳」</figcaption></figure>
 <figure class="shot"><a href="lo-qr.jpg"><img src="lo-qr.jpg" width="1120" height="710" loading="lazy" alt="每桌一張 QR code，可以列印"></a><figcaption>加碼：每桌一張 QR code，掃了桌號就選好（圖中是範例碼，不能點餐）</figcaption></figure>
 </div>
 
