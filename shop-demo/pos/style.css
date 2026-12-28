@@ -139,3 +139,4 @@ div#more{max-width:640px;margin:auto}#more h2{margin-bottom:16px}#more section{b
 .tile .ph{grid-template-rows:100%;overflow:hidden}
 #cshort:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;margin-bottom:14px;background:#ecca84;color:#251f1c;border-radius:4px}
 #tdone{white-space:pre-line}
+.bchk .seg button{flex:1 0 auto;width:auto;padding-inline:12px}
