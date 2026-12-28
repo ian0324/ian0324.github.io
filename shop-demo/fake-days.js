@@ -10,7 +10,7 @@ const rnd = (seed) => { let a = [...seed].reduce((h, c) => Math.imul(h ^ c.charC
   const o = { r, int: (a, b) => a + Math.floor(r() * (b - a)), pick: (l, w) => { if (!w) return l[Math.floor(r() * l.length)]; let x = r() * w.reduce((p, q) => p + q, 0); return l[w.findIndex((v) => (x -= v) < 0)] ?? l.at(-1); }, id: () => Array.from({ length: 36 }, (_, i) => i % 9 === 8 ? '-' : '0123456789abcdef'[Math.floor(r() * 16)]).join('') }; return o; };
 const wd = (d) => new Date(d + 'T00:00Z').getUTCDay(), MIN = 60e3;
 
-function fill(S, real, blank) {
+function fill(S, real, blank, more) {
   const D = create(S, { free: true }), toks = {}; let T = 0;
   const at = (d, hm) => D.at(T = Date.parse(`${d}T${hm}:00+08:00`)), when = (t) => D.at(T = t);
   const as = (who, path, body) => { const go = () => D.handle(body ? 'POST' : 'GET', path, body, toks[who]); let a = go(); if (who && (a.s === 401 || a.s === 423)) { toks[who] = D.tokenFor(who); a = go(); } if (a.s !== 200) throw Error(`${who} ${path} ${a.s} ${a.j.error}`); return a.j; };
@@ -21,7 +21,7 @@ function fill(S, real, blank) {
   const spend = (R, cat, what, amt, bare) => as('店員', 'spend', { id: R.id().replaceAll('-', '').slice(0, 16), cat, what, amt, ...(bare ? {} : { img: RECEIPT }), again: 1 }); // 店裡的人從抽屜付
   const seen = (m) => { for (const i of as('A', 'book?m=' + m).items) if (i.st === 'post' && i.day.startsWith(m)) as('A', 'bookmove', { id: i.id, upd: i.upd, to: 'seen' }); };
   const clean = (m, d) => { at(d, '22:00'); seen(m); };
-  const START = addMonth(dayOf(real).slice(0, 7), -1) + '-01';
+  const START = addMonth((more ? real : dayOf(real)).slice(0, 7), -1) + '-01';
 
   function setup() {
     at(START, '09:00'); D.S.users.push({ id: 'u1', name: 'A', role: 'owner', pw: PW, off: 0 });
@@ -37,6 +37,7 @@ function fill(S, real, blank) {
       for (const [w, a] of [['二手冰箱', 25000], ['桌椅', 20000], ['烤箱', 15000], ['冷氣安裝', 55000], ['押金兩個月', 20000], ['茶具杯盤', 30000], ['招牌和開幕', 20000], ['磨豆機和平板', 15000]]) note(R, d, '', w, a, '', 'cap');
       note(R, d, 'rent', '房租', 10000, '', 'cost', { fixed: 1 }); note(R, d, 'util', '網路費', 899, '', 'cost', { fixed: 1 });
     }
+    if (d === more && !S.book.some((x) => x.what === '房租')) { note(R, d, 'rent', '房租', 10000, '', 'cost', { fixed: 1 }); note(R, d, 'util', '網路費', 899, '', 'cost', { fixed: 1 }); }
     if (!now) for (const f of as('A', 'book?m=' + m).due) as('A', 'book', { ...f, again: 1 });
     if (k % 2 === 0) { const [w, a] = R.pick(GOODS); note(R, d, 'cogs', w, a + R.int(-300, 1200)); }
     if ([3, 6].includes(wd(d))) { const [w, a] = R.pick(SMALL); spend(R, 'misc', w, a); }
@@ -84,11 +85,13 @@ function fill(S, real, blank) {
   }
   const put0 = (R) => { const p = {}; for (let k = R.pick([1, 1, 2, 3]); k--;) { const i = R.pick(MENU.map((_, i) => i), WEIGHT); p[i] = (p[i] || 0) + 1; } return p; };
 
+  if (more) { for (let d = more; d <= real; d = shift(d, 1)) oneDay(d, 0); S.sess = {}; S.tries = []; return S; } // 示範一整個月：接著補到 real 那天
   const until = dayOf(real); setup();
   if (blank) S.log = []; // 空白店：只有菜單、照片、桌號和三個帳號
   else for (let d = START; d <= until; d = shift(d, 1)) oneDay(d, d === until ? real : 0);
   S.sess = {}; S.tries = []; S.newpw = {}; S.demo = until; S.ver = DemoShop.VER; return S;
 }
 DemoShop.VER = 11; // 假資料的內容有改就加一，大家的瀏覽器會重新產生
+DemoShop.more = (S, from, to) => fill(S, to, 0, from);
 DemoShop.fill = (real, blank) => fill(empty(), real, blank);
 })();

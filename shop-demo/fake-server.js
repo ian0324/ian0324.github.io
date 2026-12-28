@@ -1,7 +1,7 @@
 // 測試店的假伺服器：整個後台在瀏覽器裡跑，規則照店裡的收銀台，不會連到真的店。
 // handle(方法, 'sync?day=…', 內容, 登入憑證) → {s:狀態碼, j:回覆, token?:新的登入憑證}
 (() => {
-const RULE = { res: 20, pe: 50000, pa: 40, fw: 40, fy: 200, n1: 'A', c1: 20, n2: 'B', c2: 20, n3: '', c3: 0 };
+const RULE = { res: 20, pe: 50000, pi: 45, pa: 40, fw: 40, fy: 200, n1: 'A', c1: 20, n2: 'B', c2: 20, n3: '', c3: 0 };
 const WAYS = ['cash', 'line', 'card', 'other'], COSTS = ['cogs', 'rent', 'util', 'misc', 'help', 'tax'], DUTY = { book: '記帳', audit: '審核', cash: '管錢' };
 const DAY = 86400e3, BACK = 12 * 3600e3;
 const TABLES = {
@@ -97,12 +97,12 @@ function create(S, opt = {}) {
     const rev = monthRev(m), book = bookCosts(m), hand = doc('month/' + m), r = { ...splitRule(), ...workHours(m) }, T = crew(r);
     const cost = COSTS.map((k) => ({ k, v: book[k] ?? hand[k] ?? 0, src: k in book ? 'book' : k in hand ? 'hand' : '' })), net = rev - sum(cost, (c) => c.v);
     const keep = net > 0 ? Math.round(net * Math.min(100, r.res) / 100) : 0, pool = net - keep, cap = sum(T, (i) => r['c' + i]), part = (i) => cap ? r['c' + i] / cap : 1 / T.length;
-    // 可分紅金額 pe 元以內前兩個人各半，超過的部分第 1 人分 pa%；第三個人先照出資分
+    // 可分紅金額 pe 元以內第 1 人分 pi%，超過的部分第 1 人分 pa%；第三個人先照出資分
     const two = pool > 0 ? pool - sum(T.filter((i) => i > 2), (i) => pool * part(i)) : 0, half = Math.min(two, r.pe);
-    const got = T.map((i) => Math.round(pool > 0 && i < 3 ? half / 2 + (two - half) * (i === 1 ? r.pa / 100 : 1 - r.pa / 100) : pool * part(i))); got[0] += pool - sum(got, (x) => x);
+    const got = T.map((i) => Math.round(pool > 0 && i < 3 ? half * (i === 1 ? r.pi : 100 - r.pi) / 100 + (two - half) * (i === 1 ? r.pa : 100 - r.pa) / 100 : pool * part(i))); got[0] += pool - sum(got, (x) => x);
     const skip = doc('waive/' + m), fine = T.map((i, k) => i < 3 && !skip[i] ? Math.min(Math.max(0, got[k]), Math.round(r['l' + i] * r.fy)) : 0);
     const share = T.map((i, k) => ({ n: r['n' + i], h: r['h' + i], v: got[k], base: got[k], lack: r['l' + i] || 0, fine: fine[k], skip: !!skip[i] })); share[0].v += fine[1] - fine[0]; share[1].v += fine[0] - fine[1];
-    return { rev, cost, net, keep, share, two: Math.round(two), half: Math.round(half), rule: Object.fromEntries(['res', 'pe', 'pa', 'fw', 'fy'].map((k) => [k, r[k]])) };
+    return { rev, cost, net, keep, share, two: Math.round(two), half: Math.round(half), rule: Object.fromEntries(['res', 'pe', 'pi', 'pa', 'fw', 'fy'].map((k) => [k, r[k]])) };
   }
   const pettyMax = () => doc('bookset').petty ?? 2000;
   const pettyOut = (d) => sum(S.book.filter((r) => r.st !== 'del' && (r.who === '0' && r.day === d || r.till === d)), (r) => r.amt);
@@ -279,7 +279,7 @@ function create(S, opt = {}) {
       const v = { n: text(b.n, 30, '品名', 1), c: text(b.c, 12, '分類', 1), p: whole(b.p, 1e6, '價格') }; if (m) Object.assign(m, v); else S.menu.push({ id: b.id, ...v, off: 0, s: now() }); log('改菜單', `${v.n} ${v.p} 元`);
     },
     'POST costs'(b) { need(isMonth(b.m), '月份格式不對'); openMonth(b.m); const p = money(b, COSTS); need(!duties().book || Object.values(p).every((v) => v === null), '成本請到「帳務」記，這裡只能清掉以前填的', 409); patch('month/' + b.m, p); log('改每月成本', b.m); },
-    'POST split'(b) { const p = {}; for (const [k, v] of Object.entries(b)) { need(/^(res|pe|pa|fw|fy|[nc][123])$/.test(k), '分潤欄位不對'); if (k[0] === 'n') p[k] = text(v, 8, '名字', k === 'n3' ? 0 : 1); else { need(typeof v === 'number' && v >= 0 && v <= ({ res: 100, pa: 100, fw: 168 }[k] ?? 1e6), '分潤數字不對'); p[k] = v; } } patch('split', p); log('改分潤規則', Object.entries(p).map((x) => x.join('=')).join('、')); },
+    'POST split'(b) { const p = {}; for (const [k, v] of Object.entries(b)) { need(/^(res|pe|pi|pa|fw|fy|[nc][123])$/.test(k), '分潤欄位不對'); if (k[0] === 'n') p[k] = text(v, 8, '名字', k === 'n3' ? 0 : 1); else { need(typeof v === 'number' && v >= 0 && v <= ({ res: 100, pi: 100, pa: 100, fw: 168 }[k] ?? 1e6), '分潤數字不對'); p[k] = v; } } patch('split', p); log('改分潤規則', Object.entries(p).map((x) => x.join('=')).join('、')); },
     'GET users': () => ({ users: S.users.map(({ id, name, role, off }) => ({ id, name, role, off })).sort((a, b) => a.role < b.role ? -1 : a.role > b.role ? 1 : a.name < b.name ? -1 : 1), duty: doc('duty'), petty: pettyMax(), fix: fixFloat(), log: S.log.slice(-50).reverse() }),
     'POST users'(b) {
       if (!b.id) { const name = text(b.name, 20, '名字', 1); need(['owner', 'staff'].includes(b.role), '身分不對'); need(!S.users.some((u) => u.name === name), '這個名字已經有人用', 409); S.newpw[makeUser(name, b.role, b.pw).id] = 1; log('新增帳號', name); return; }

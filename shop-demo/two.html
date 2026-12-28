@@ -1,16 +1,20 @@
 <!DOCTYPE html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>兩個老闆對照看｜測試店</title><meta name="robots" content="noindex"><link rel="icon" href="order/icon.svg">
-<style>*{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;display:grid;grid-template:auto minmax(0,1fr)/repeat(2,minmax(0,1fr));gap:0 12px;background:#cfc7bb;color:#251f1c;font:16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+<style>*{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;display:grid;grid-template:auto auto minmax(0,1fr)/repeat(2,minmax(0,1fr));gap:0 12px;background:#cfc7bb;color:#251f1c;font:16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 nav{grid-column:1/-1;background:#ecca84;padding:7px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-weight:700}nav>a{margin-left:auto}nav div{display:flex;flex-wrap:wrap;align-items:center;gap:6px}a{color:inherit}
 button{font:inherit;font-weight:500;min-height:38px;padding:3px 12px;border:1px solid #a08a5c;border-radius:4px;background:#fbfaf5;color:#251f1c;cursor:pointer}button:hover{border-color:#251f1c}
-section{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0}header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:7px 12px;background:#fbfaf5;border-top:5px solid var(--c)}header p{margin:0}header b{font-size:20px;margin-right:8px}header div{display:flex;gap:4px}header button{min-height:36px;padding:2px 9px;border-color:#cbc3b7}header [aria-pressed=true]{background:#3b1d14;color:#fff;border-color:#3b1d14}
+section{grid-row:3;display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0}header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:7px 12px;background:#fbfaf5;border-top:5px solid var(--c)}header p{margin:0}header b{font-size:20px;margin-right:8px}header div{display:flex;gap:4px}header button{min-height:36px;padding:2px 9px;border-color:#cbc3b7}header [aria-pressed=true]{background:#3b1d14;color:#fff;border-color:#3b1d14}
+#tour{grid-column:1/-1;background:#3b1d14;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:16px;min-height:84px}#tour[hidden]{display:none}#tour p{margin:0;flex:1;font-size:23px;line-height:1.45;font-weight:700}#tour p small{display:block;font-size:17px;font-weight:700;color:#ecca84}#tour select{font:inherit;min-height:38px;border-radius:4px;max-width:15em}.rec nav,.rec #tour div{display:none}.rec #tour{min-height:118px;padding:10px 28px}.rec #tour p{font-size:32px}.rec #tour p small{font-size:22px}.rec header div{display:none}.rec #card{font-size:44px}
+#card{position:fixed;inset:0;z-index:20;background:#251816;color:#fff;display:grid;place-content:center;text-align:center;font-size:34px;font-weight:700;line-height:1.5;white-space:pre-line;padding:30px}#card[hidden]{display:none}#card small{display:block;font-size:.6em;font-weight:400;color:#ecca84}#tour div{display:flex;gap:6px;flex:none}
+#ring{position:fixed;z-index:9;border:5px solid #e02418;border-radius:8px;box-shadow:0 0 0 4px #fff9;pointer-events:none;transition:all .25s}#ring[hidden]{display:none}#play{background:#8e2c20;color:#fff;border-color:#8e2c20;font-weight:700}
 iframe{width:100%;height:100%;border:0;background:#e3dfd8}
-@media(max-width:999px){body{height:auto;grid-template:none/minmax(0,1fr);gap:0}section{height:88vh;margin-bottom:12px}}</style></head><body>
+@media(max-width:699px){body{height:auto;grid-template:none/minmax(0,1fr);gap:0}section{grid-row:auto;height:88vh;margin-bottom:12px}}</style></head><body>
 <nav><span id="say">測試店，不是真的店</span><div id="go">兩邊一起看<button data-h="home">首頁</button><button data-h="book">帳務</button><button data-h="close">關店點鈔</button><button data-h="report">報表</button></div>
-<div id="data">資料<button data-r="0">清空</button><button data-r="1">載入範例</button><button data-r="2">月底核對範例</button></div><a href="./">換身分 ›</a></nav>
+<div id="data">資料<button data-r="0">清空</button><button data-r="1">載入範例</button><button data-r="2">月底核對範例</button></div><button id="play">▶ 示範：一週接月底</button><a href="./">換身分 ›</a></nav>
+<div id="tour" hidden><p role="status"></p><div><select id="seg" aria-label="選段落"></select><button data-t="pause">暫停</button><button data-t="next">下一步</button><button data-t="again">這段重看</button><button data-t="stop">結束</button></div></div><div id="ring" hidden></div><div id="card" hidden></div>
 <section id="L"><header><p><b></b><span></span></p><div></div></header><iframe name="side-L" title="左邊"></iframe></section>
 <section id="R"><header><p><b></b><span></span></p><div></div></header><iframe name="side-R" title="右邊"></iframe></section>
-<script src="fake-server.js?v=6c962fef"></script><script src="fake-days.js?v=6c962fef"></script><script src="boot.js?v=6c962fef"></script><script>
+<script src="fake-server.js?v=3a1e42e7"></script><script src="fake-days.js?v=3a1e42e7"></script><script src="boot.js?v=3a1e42e7"></script><script>
 const WHO = {
   A: ['老闆 A', '記帳＋審核', 'pos/?as=A#home', '#5d5666'], B: ['合夥人 B', '管錢＋月底核對', 'pos/?as=B#home', '#8e2c20'],
   店員: ['店員', '接單、收錢、點鈔', 'pos/?as=店員#web', '#6d8747'], 客人: ['客人手機', '坐 4 號桌點餐', 'order/?t=4', '#4c7f86'],
@@ -26,4 +30,4 @@ $('#go').onclick = (e) => { const h = e.target.dataset.h; if (!h) return; for (c
 $('#data').onclick = (e) => { const r = e.target.dataset.r; if (!r) return; $('#say').textContent = '準備中…'; setTimeout(() => { DEMO.reset(+r, r === '2'); location.hash = r === '2' ? 'book' : ''; location.reload(); }, 50); };
 if (window.DEMO_SHIFT) { const d = new Date(); $('#say').textContent = `測試店，現在假裝是 ${d.getMonth() + 1}/${d.getDate()}`; }
 show('L', 'A', location.hash.slice(1)); show('R', 'B', location.hash.slice(1));
-</script></body></html>
+</script><script src="tour.js?v=51c3fd46"></script></body></html>

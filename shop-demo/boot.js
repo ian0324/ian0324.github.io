@@ -4,12 +4,18 @@ if (!/^side-[LR]$/.test(window.name)) return;
 const P = Storage.prototype, SAME = ['try-db', 'try-sample', 'try-shift', 'try-partner'], at = (s, k) => s === localStorage && String(k).startsWith('try-') && !SAME.includes(k) ? window.name + ':' + k : k;
 for (const f of ['getItem', 'setItem', 'removeItem']) { const old = P[f]; P[f] = function (k, ...a) { return old.call(this, at(this, k), ...a); }; }
 })();
-// 「看月底核對」：把這個網站的今天往後推到下個月 3 號，只有當天有效
+// 「月底核對範例」和「示範一整個月」：假裝今天是別天，只有當天有效
 (() => {
-let v = ''; try { v = localStorage.getItem('try-shift') || ''; } catch {}
-const [ms, day] = v.split('|'), R = Date; if (!+ms || day !== new R(R.now() + 288e5).toISOString().slice(0, 10)) return;
-window.Date = class extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + +ms); } static now() { return R.now() + +ms; } };
-window.DEMO_SHIFT = +ms;
+let v = ''; const R = Date; try { v = localStorage.getItem('try-shift') || ''; } catch {}
+const [ms, day] = v.split('|');
+window.DEMO_SET = (n) => { // n：跟真的時間差幾毫秒，0 就是不假裝
+  if (window.DEMO_SHIFT === undefined) window.Date = class extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + window.DEMO_SHIFT); } static now() { return R.now() + window.DEMO_SHIFT; } };
+  window.DEMO_SHIFT = n;
+};
+window.DEMO_KEEP = (n) => { localStorage.setItem('try-shift', n + '|' + new R(R.now() + 288e5).toISOString().slice(0, 10)); window.DEMO_SET(n); };
+window.DEMO_REAL = () => R.now();
+if (!+ms || day !== new R(R.now() + 288e5).toISOString().slice(0, 10)) return;
+window.DEMO_SET(+ms);
 addEventListener('DOMContentLoaded', () => { const b = document.querySelector('.demobar'), d = new Date(); if (b) b.textContent = `測試店，假裝今天是 ${d.getMonth() + 1}/${d.getDate()}　換身分 ›`; });
 })();
 // 把網頁要連後台的動作接到假伺服器。資料存在這個瀏覽器，別人看不到，也不會送出去
@@ -28,7 +34,18 @@ const enter = (name) => { load(); wipe(); const t = D.tokenFor(name); ls.set('tr
 window.DEMO = { sample: () => !!ls.get(SAMPLE), reset(sample, next) { // next：假裝到了下個月 3 號
     if (next && !window.DEMO_SHIFT) { const t = new Date(Date.now() + 288e5), to = Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 3) - Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()); ls.set('try-shift', to + '|' + t.toISOString().slice(0, 10)); }
     if (!next) ls.del('try-shift');
-    sample ? ls.set(SAMPLE, '1') : ls.del(SAMPLE); ls.del(KEY); ls.del('try-tok'); ls.del('try-partner'); wipe(); D = raw = null; full = false; if (!!next === !!window.DEMO_SHIFT) load(); }, pic: (id) => { load(); return D.S.receipts[id] || ''; } };
+    sample ? ls.set(SAMPLE, '1') : ls.del(SAMPLE); ls.del(KEY); ls.del('try-tok'); ls.del('try-partner'); wipe(); D = raw = null; full = false; if (!!next === !!window.DEMO_SHIFT) load(); },
+  // 示範用：換到另一個時間，店裡的資料留著；fill 是「把中間的日子補滿」
+  goto(t, start, fill) {
+    if (start) { ls.del(SAMPLE); ls.del(KEY); ls.del('try-partner'); wipe(); D = raw = null; full = false; } else load();
+    window.DEMO_KEEP(t - window.DEMO_REAL()); if (start) { load(); if (start !== true) D.S = start; }
+    if (fill) DemoShop.more(D.S, ...fill); D.S.demo = DemoShop.dayOf(Date.now()); D = DemoShop.create(D.S); save(); wipe();
+  },
+  // 示範用：直接叫後台做一件事，at 是假裝的時間；S 是現在的資料
+  api(who, path, body, at) {
+    load(); const d = DemoShop.create(D.S, { free: true }), tok = who ? d.tokenFor(who) : ''; if (at) { d.at(at); if (who) D.S.sess[tok].boss = at + 6e5; }
+    const a = d.handle(body ? 'POST' : 'GET', path, body, tok); if (a.s !== 200) throw Error(`${path} ${a.s} ${a.j.error}`); D = DemoShop.create(D.S); save(); return a.j;
+  }, S: () => { load(); return D.S; }, put(f) { load(); f(D.S); save(); }, pic: (id) => { load(); return D.S.receipts[id] || ''; } };
 if (load()) wipe(); // 資料重新開始時，舊訂單、購物車也一起清掉
 let mem = '';
 function api(method, url, body) {
