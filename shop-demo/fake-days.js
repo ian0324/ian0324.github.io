@@ -17,7 +17,7 @@ function fill(S, real, blank) {
   const put = (R, table, pick, staff, note = '') => { if (!pick) { pick = {}; for (let k = R.pick([1, 2, 2, 3, 3, 4]); k--;) { const i = R.pick(MENU.map((_, i) => i), WEIGHT); pick[i] = (pick[i] || 0) + 1; } } const id = R.id(), l = Object.entries(pick); as(staff ? '店員' : '', staff ? 'tableorder' : 'weborder', { id, table, note, total: l.reduce((a, [k, q]) => a + MENU[k][2] * q, 0), items: l.map(([k, q]) => ({ id: 'm' + k, q })) }); return [id, pick]; };
   const pay = (R, webs, picks, kind, note = '') => { const m = {}; for (const p of picks) for (const [k, q] of Object.entries(p)) m[k] = (m[k] || 0) + q; const items = Object.entries(m).map(([k, q]) => ({ n: MENU[k][0], p: MENU[k][2], q })), total = items.reduce((a, x) => a + x.p * x.q, 0); return as('店員', 'order', { id: R.id(), items, disc: 0, way: R.pick(['cash', 'line', 'card', 'other'], [55, 30, 12, 3]), got: Math.ceil(total / 100) * 100, kind, note, tmp: String(R.int(1, 99)), ...(webs ? { web: webs } : {}) }).order; };
   const note = (R, d, cat, what, amt, who = '', kind = 'cost', x = {}) => as('A', 'book', { id: R.id().replaceAll('-', '').slice(0, 16), day: d, kind, cat, what, amt, who, again: 1, ...x });
-  const spend = (R, cat, what, amt) => as('店員', 'spend', { id: R.id().replaceAll('-', '').slice(0, 16), cat, what, amt, img: RECEIPT, again: 1 }); // 店裡的人從抽屜付
+  const spend = (R, cat, what, amt, bare) => as('店員', 'spend', { id: R.id().replaceAll('-', '').slice(0, 16), cat, what, amt, ...(bare ? {} : { img: RECEIPT }), again: 1 }); // 店裡的人從抽屜付
   const seen = (m) => { for (const i of as('A', 'book?m=' + m).items) if (i.st === 'post' && i.day.startsWith(m)) as('A', 'bookmove', { id: i.id, upd: i.upd, to: 'seen' }); };
   const clean = (m, d) => { at(d, '22:00'); seen(m); };
   const START = addMonth(dayOf(real).slice(0, 7), -1) + '-01';
@@ -43,7 +43,7 @@ function fill(S, real, blank) {
     if (day === 26) note(R, d, 'help', '小幫手薪水', 13800 + R.int(0, 9) * 100);
     if (day === 15) note(R, d, 'tax', '營業稅', 4500);
     if (day === 18) note(R, d, 'misc', '清潔用品和耗材', 1860, '2');
-    if (now) { note(R, d, 'cogs', '茶葉兩斤', 2480); spend(R, 'misc', '燈泡', 260); return; }
+    if (now) { note(R, d, 'cogs', '茶葉兩斤', 2480); spend(R, 'misc', '燈泡', 260, 1); return; }
     // A 記了就算核可，三天看一次店員從抽屜付的；B 隔一下付款
     const last = shift(d, 1).slice(0, 7) !== m;
     if (k % 3 === 0 || last) {
@@ -88,6 +88,6 @@ function fill(S, real, blank) {
   else for (let d = START; d <= until; d = shift(d, 1)) oneDay(d, d === until ? real : 0);
   S.sess = {}; S.tries = []; S.newpw = {}; S.demo = until; S.ver = DemoShop.VER; return S;
 }
-DemoShop.VER = 9; // 假資料的內容有改就加一，大家的瀏覽器會重新產生
+DemoShop.VER = 10; // 假資料的內容有改就加一，大家的瀏覽器會重新產生
 DemoShop.fill = (real, blank) => fill(empty(), real, blank);
 })();
