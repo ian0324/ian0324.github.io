@@ -1,7 +1,7 @@
 // 測試店的假伺服器：整個後台在瀏覽器裡跑，規則照店裡的收銀台，不會連到真的店。
 // handle(方法, 'sync?day=…', 內容, 登入憑證) → {s:狀態碼, j:回覆, token?:新的登入憑證}
 (() => {
-const RULE = { lab: 70, pv: 205, res: 15, n1: 'A', c1: 20, h1: 173, n2: 'B', c2: 20, h2: 173, n3: '', c3: 0, h3: 0 };
+const RULE = { res: 20, pe: 50000, pa: 40, fw: 40, fy: 200, n1: 'A', c1: 20, n2: 'B', c2: 20, n3: '', c3: 0 };
 const WAYS = ['cash', 'line', 'card', 'other'], COSTS = ['cogs', 'rent', 'util', 'misc', 'help', 'tax'], DUTY = { book: '記帳', audit: '審核', cash: '管錢' };
 const DAY = 86400e3, BACK = 12 * 3600e3;
 const TABLES = {
@@ -77,20 +77,31 @@ function create(S, opt = {}) {
   const bookCosts = (m) => { const o = {}; for (const r of S.book) if (r.kind === 'cost' && ['post', 'ok', 'paid'].includes(r.st) && r.day.startsWith(m)) o[r.cat] = (o[r.cat] || 0) + r.amt; return o; };
   const monthRev = (m) => sum(S.orders.filter((o) => !o.void && o.day.startsWith(m)), (o) => o.total);
   const splitRule = () => ({ ...RULE, ...doc('split') });
-  // 三個合夥人這個月的時數，從上班月曆加總，沒填就是 0。用帳號名字對分潤規則的名字
+  // 每個合夥人這個月的時數 h，從上班月曆加總；l 是每週沒顧滿、一共少幾小時（週一到週日，週日在哪個月就算哪個月）
+  const partnerIds = (r) => Object.fromEntries(crew(r).map((i) => [i, S.users.find((u) => u.name === r['n' + i])?.id]));
+  const workLack = (m, r, ids) => {
+    const out = { l1: 0, l2: 0 }; if (!ids[1] || !ids[2]) return out;
+    const before = doc('work/' + shift(m + '-01', -1).slice(0, 7)), here = doc('work/' + m), hour = (i) => ({ ...before[ids[i]], ...here[ids[i]] }), H = { 1: hour(1), 2: hour(2) };
+    for (let d = m + '-01'; d.slice(0, 7) === m && d < today(); d = shift(d, 1)) if (new Date(d + 'T00:00Z').getUTCDay() === 0) {
+      const got = [1, 2].map((i) => sum([0, 1, 2, 3, 4, 5, 6], (k) => H[i][shift(d, -k)] || 0)); if (got[0] || got[1]) got.forEach((h, k) => out['l' + (k + 1)] += Math.max(0, r.fw - h));
+    }
+    return out;
+  };
   const workHours = (m) => {
-    const days = doc('work/' + m), r = splitRule(); if (!Object.keys(days).length && S.docs['hours/' + m]) return { h1: 0, h2: 0, h3: 0, ...doc('hours/' + m) };
-    return Object.fromEntries([1, 2, 3].map((i) => ['h' + i, r['n' + i] ? sum(Object.values(days[S.users.find((u) => u.name === r['n' + i])?.id] || {}), (h) => h) : 0]));
+    const days = doc('work/' + m), r = splitRule(); if (!Object.keys(days).length && S.docs['hours/' + m]) return { h1: 0, h2: 0, h3: 0, ...doc('hours/' + m), l1: 0, l2: 0 };
+    const ids = partnerIds(r); return { ...Object.fromEntries([1, 2, 3].map((i) => ['h' + i, sum(Object.values(days[ids[i]] || {}), (h) => h)])), ...workLack(m, r, ids) };
   };
   const workLost = () => crew(splitRule()).map((i) => splitRule()['n' + i]).filter((n) => !S.users.some((u) => u.name === n));
   function monthCalc(m) {
     const rev = monthRev(m), book = bookCosts(m), hand = doc('month/' + m), r = { ...splitRule(), ...workHours(m) }, T = crew(r);
     const cost = COSTS.map((k) => ({ k, v: book[k] ?? hand[k] ?? 0, src: k in book ? 'book' : k in hand ? 'hand' : '' })), net = rev - sum(cost, (c) => c.v);
-    const keep = net > 0 ? Math.round(net * Math.min(100, r.res) / 100) : 0, pool = net - keep, cap = sum(T, (i) => r['c' + i]), hours = sum(T, (i) => r['h' + i]);
-    const lab = pool > 0 ? Math.min(hours * r.pv / pool, r.lab / 100) : 0;
-    const got = T.map((i) => Math.round(pool * ((cap ? r['c' + i] / cap : 0) * (1 - lab) + (hours ? r['h' + i] / hours : 0) * lab)));
-    if (cap) got[0] += pool - sum(got, (x) => x);
-    return { rev, cost, net, keep, share: T.map((i, k) => ({ n: r['n' + i], v: got[k], h: r['h' + i] })) };
+    const keep = net > 0 ? Math.round(net * Math.min(100, r.res) / 100) : 0, pool = net - keep, cap = sum(T, (i) => r['c' + i]), part = (i) => cap ? r['c' + i] / cap : 1 / T.length;
+    // 可分紅金額 pe 元以內前兩個人各半，超過的部分第 1 人分 pa%；第三個人先照出資分
+    const two = pool > 0 ? pool - sum(T.filter((i) => i > 2), (i) => pool * part(i)) : 0, half = Math.min(two, r.pe);
+    const got = T.map((i) => Math.round(pool > 0 && i < 3 ? half / 2 + (two - half) * (i === 1 ? r.pa / 100 : 1 - r.pa / 100) : pool * part(i))); got[0] += pool - sum(got, (x) => x);
+    const skip = doc('waive/' + m), fine = T.map((i, k) => i < 3 && !skip[i] ? Math.min(Math.max(0, got[k]), Math.round(r['l' + i] * r.fy)) : 0);
+    const share = T.map((i, k) => ({ n: r['n' + i], h: r['h' + i], v: got[k], base: got[k], lack: r['l' + i] || 0, fine: fine[k], skip: !!skip[i] })); share[0].v += fine[1] - fine[0]; share[1].v += fine[0] - fine[1];
+    return { rev, cost, net, keep, share, two: Math.round(two), half: Math.round(half), rule: Object.fromEntries(['res', 'pe', 'pa', 'fw', 'fy'].map((k) => [k, r[k]])) };
   }
   const pettyMax = () => doc('bookset').petty ?? 2000;
   const pettyOut = (d) => sum(S.book.filter((r) => r.st !== 'del' && (r.who === '0' && r.day === d || r.till === d)), (r) => r.amt);
@@ -255,7 +266,7 @@ function create(S, opt = {}) {
       const v = { n: text(b.n, 30, '品名', 1), c: text(b.c, 12, '分類', 1), p: whole(b.p, 1e6, '價格') }; if (m) Object.assign(m, v); else S.menu.push({ id: b.id, ...v, off: 0, s: now() }); log('改菜單', `${v.n} ${v.p} 元`);
     },
     'POST costs'(b) { need(isMonth(b.m), '月份格式不對'); openMonth(b.m); const p = money(b, COSTS); need(!duties().book || Object.values(p).every((v) => v === null), '成本請到「帳務」記，這裡只能清掉以前填的', 409); patch('month/' + b.m, p); log('改每月成本', b.m); },
-    'POST split'(b) { const p = {}; for (const [k, v] of Object.entries(b)) { need(/^(lab|res|pv|[nch][123])$/.test(k), '分潤欄位不對'); if (k[0] === 'n') p[k] = text(v, 8, '名字', k === 'n3' ? 0 : 1); else { need(typeof v === 'number' && v >= 0 && v <= (['lab', 'res'].includes(k) ? 100 : 1e6), '分潤數字不對'); p[k] = v; } } patch('split', p); log('改分潤規則', Object.entries(p).map((x) => x.join('=')).join('、')); },
+    'POST split'(b) { const p = {}; for (const [k, v] of Object.entries(b)) { need(/^(res|pe|pa|fw|fy|[nc][123])$/.test(k), '分潤欄位不對'); if (k[0] === 'n') p[k] = text(v, 8, '名字', k === 'n3' ? 0 : 1); else { need(typeof v === 'number' && v >= 0 && v <= ({ res: 100, pa: 100, fw: 168 }[k] ?? 1e6), '分潤數字不對'); p[k] = v; } } patch('split', p); log('改分潤規則', Object.entries(p).map((x) => x.join('=')).join('、')); },
     'GET users': () => ({ users: S.users.map(({ id, name, role, off }) => ({ id, name, role, off })).sort((a, b) => a.role < b.role ? -1 : a.role > b.role ? 1 : a.name < b.name ? -1 : 1), duty: doc('duty'), petty: pettyMax(), log: S.log.slice(-50).reverse() }),
     'POST users'(b) {
       if (!b.id) { const name = text(b.name, 20, '名字', 1); need(['owner', 'staff'].includes(b.role), '身分不對'); need(!S.users.some((u) => u.name === name), '這個名字已經有人用', 409); S.newpw[makeUser(name, b.role, b.pw).id] = 1; log('新增帳號', name); return; }
@@ -293,6 +304,8 @@ function create(S, opt = {}) {
       if (to === 'send') {
         duty('book'); need(!s, '這個月已經送出結算了', 409); need(m < today().slice(0, 7), '這個月還沒過完，下個月才能結算'); const n = S.book.filter((r) => r.kind === 'cost' && ['new', 'post', 'no'].includes(r.st) && r.day.startsWith(m)).length; need(!n, `還有 ${n} 筆支出沒審核完，先處理完才能結算`, 409);
         const w = fixedDue().filter((x) => x.day.startsWith(m)).map((x) => x.what); need(!w.length, `固定支出還沒處理：${w.join('、')}。先送出，或按「這個月沒有」`, 409); const c = monthCalc(m); need(c.rev || c.net, '這個月沒有營業額也沒有支出'); need(b.net === c.net, '數字剛剛變了，請看過最新的再送出', 409); s = { ...c, st: 'wait', by: me.name }; act = '送出結算';
+      } else if (to === 'waive') {
+        duty('book'); need(!s, '這個月已經送出結算了', 409); const i = whole(b.i, 1, '人') + 1; patch('waive/' + m, { [i]: b.on === true ? true : null }); log(b.on === true ? '少顧店不扣錢' : '少顧店照扣', `${m} ${splitRule()['n' + i]}`); return;
       } else {
         need(s, '這個月還沒送出結算', 404);
         if (to === 'ok') { const two = both(); duty(two ? 'cash' : 'audit'); need(!two || s.by !== me.name, '自己送出的不能自己核對，要管錢的人來對', 403); notMine(s.by); need(s.st === 'wait', '這個月已經確認過了', 409); need(!two || b.chk === true, '先拿銀行明細和收據對過，全部打勾再確認'); s.st = 'done'; act = two ? '拿銀行明細核對過，確認結算' : '確認結算'; }

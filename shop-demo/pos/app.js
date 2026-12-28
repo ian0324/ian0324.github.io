@@ -7,10 +7,10 @@ if(location.search)history.replaceState(null,'','./'+location.hash);if(!window.P
 const TRY=!!window.POS_TEST,PRE=TRY?'postea-':'try-';
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(PRE+k))??d}catch{return d}},set(k,v){try{localStorage.setItem(PRE+k,JSON.stringify(v))}catch{}}};
 const WAY={cash:'現金',line:'LINE Pay',card:'刷卡',other:'其他'};
-const COST=[['cogs','進貨（含損耗）',r=>r*.385],['rent','店租',()=>20000],['util','水電瓦斯網路',()=>12000],['misc','雜支',()=>20000],['help','小幫手',()=>14213],['tax','稅',r=>r*.03]];
-const RULE={lab:70,pv:205,res:15,n1:'A',c1:20,h1:173,n2:'B',c2:20,h2:173,n3:'',c3:0,h3:0};
+const COST=[['cogs','進貨（含損耗）',r=>r*.385],['rent','店租',()=>10000],['util','水電瓦斯網路',()=>12000],['misc','雜支',()=>20000],['help','小幫手',()=>14213],['tax','稅',r=>r*.03]];
+const RULE={res:20,pe:50000,pa:40,fw:40,fy:200,n1:'A',c1:20,n2:'B',c2:20,n3:'',c3:0};
 const cart0=()=>{const c=LS.get('cart',null);return Array.isArray(c?.lines)?c:{lines:[],way:'cash',kind:'內用'}};
-const RL=[['pv','出力每小時（元）'],['lab','出力最多拿（%）'],['res','預備金（%）'],...[1,2,3].flatMap(i=>[['n'+i,`第 ${i} 人名字${i===3?'（沒有就留白）':''}`],['c'+i,'出資（萬）']])];
+const RL=[['res','先留在店裡（%）'],['pe','可分紅金額多少以內各半（元）'],['pa','超過的部分，第 1 人分（%）'],['fw','每週至少顧店（小時）'],['fy','少顧一小時扣（元）'],...[1,2,3].flatMap(i=>[['n'+i,`第 ${i} 人名字${i===3?'（沒有就留白）':''}`],['c'+i,'出資（萬）']])];
 let me=LS.get('me',null),menu=LS.get('menu',[]),menuOk=false,cart=cart0(),got='',disc=cart.disc||'',note=cart.note||'',last=null,voiding='',waying='',day=ymd(),mon=day.slice(0,7),seenDay=day;
 const bring=/^#bring=(.+)/.exec(location.hash);
 if(bring){try{const old=JSON.parse(decodeURIComponent(bring[1])),has=new Set(LS.get('box',[]).map(e=>JSON.stringify([e.p,e.b,e.t]))),add=old.filter(e=>e&&typeof e.p==='string'&&/^[a-z]{1,20}$/.test(e.p)&&e.b&&typeof e.b==='object'&&!has.has(JSON.stringify([e.p,e.b,e.t]))).map(e=>{delete e.held;return e});
@@ -205,9 +205,10 @@ function drawMon(){const a=orders(mon),l=live(a),[y,m]=mon.split('-');$('mt').te
  const bc=docs['book/'+mon]||{},c={...docs['months/'+mon],...bc},st=docs['settle/'+mon],s={...RULE,...docs.split},hh=docs['hours/'+mon]||{};let cost=0;
  for(const [k,,f] of COST){const e=$('c-'+k);if(document.activeElement!==e)e.value=c[k]??'';e.placeholder=nf(f(rev));e.disabled=k in bc||!!st?.st||!!docs.duty&&c[k]==null;e.title=k in bc?'帳務裡核可的合計':'';cost+=c[k]??f(rev)}
  for(const [k] of RL)if(document.activeElement!==$('r-'+k))$('r-'+k).value=s[k];
- const net=rev-cost,pool=net>0?net*(1-Math.min(100,s.res)/100):net,T=[1,2,3].filter(i=>s['n'+i]),cap=T.reduce((a,i)=>a+s['c'+i],0),hr=i=>hh['h'+i]??0,dd=T.reduce((a,i)=>a+hr(i),0),L=pool>0?Math.min(dd*s.pv/pool,s.lab/100):0;
+ const net=rev-cost,pool=net>0?net*(1-Math.min(100,s.res)/100):net,T=[1,2,3].filter(i=>s['n'+i]),cap=T.reduce((a,i)=>a+s['c'+i],0),pt=i=>cap?s['c'+i]/cap:1/T.length,
+  two=pool*(1-(T.includes(3)?pt(3):0)),half=Math.min(two,s.pe),bs=i=>pool<=0||i===3?pool*pt(i):half/2+(two-half)*(i===1?s.pa:100-s.pa)/100,fine=i=>pool>0&&i<3?Math.min(bs(i),(hh['l'+i]??0)*s.fy):0,get=i=>bs(i)-fine(i)+(i<3?fine(3-i):0);
  $('cbook').hidden=!Object.keys(bc).length&&!docs.duty;if(st?.st){$('split').innerHTML=`<p class="mut">這個月已經送出結算，以<a href="#book">帳務</a>的數字為準。</p><div class="pp"><span>淨利</span><b>${nf(st.net)}</b></div>`+st.share.map(h=>`<div class="pp"><span>${esc(h.n)}${h.v<0?' 要分攤':''}</span><b>${nf(h.v)} 元</b></div>`).join('');return}
- $('split').innerHTML=l.length?`<div class="pp"><span>淨利（營業額扣掉成本）</span><b>${nf(net)}</b></div>`+T.map(i=>{const v=pool*((cap?s['c'+i]/cap:0)*(1-L)+(dd?hr(i)/dd:0)*L);return `<div class="pp"><span>${esc(s['n'+i])}${pool<0?' 要分攤':''}</span><b>${nf(v)} 元</b></div>`}).join('')+(mon===ymd().slice(0,7)?'<p class="mut" style="margin-top:8px">這個月還沒過完，成本是用整個月算，月底看才準。</p>':''):'<p class="mut">這個月有訂單後就會算出來。</p>'}
+ $('split').innerHTML=l.length?`<div class="pp"><span>淨利（營業額扣掉成本）</span><b>${nf(net)}</b></div>`+(pool>0?`<div class="pp"><span>可分紅金額（先留 ${s.res}% 在店裡）</span><b>${nf(pool)}</b></div>`:'')+T.map(i=>{const v=get(i);return `<div class="pp"><span>${esc(s['n'+i])}${pool<0?' 要分攤':''}</span><b>${nf(v)} 元</b></div>`}).join('')+(mon===ymd().slice(0,7)?'<p class="mut" style="margin-top:8px">這個月還沒過完，成本是用整個月算，月底看才準。</p>':''):'<p class="mut">這個月有訂單後就會算出來。</p>'}
 function drawMenu(){$('cats').innerHTML=cats().map(c=>`<option value="${esc(c)}">`).join('');const L=$('mlist');
  for(const e of [...L.children])if(!e.dataset.id||!menu.some(m=>m.id===e.dataset.id))e.remove();
  if(!menu.length){L.innerHTML=`<div class="empty">${menuOk?'還沒有品項，從上面新增第一個。':'正在讀菜單…'}</div>`;return}

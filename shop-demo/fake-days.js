@@ -33,8 +33,8 @@ function fill(S, real, blank) {
     const day = +d.slice(8), m = d.slice(0, 7), k = Math.round(Date.parse(d) / 864e5); now ? when(Math.max(now - 5 * MIN, Date.parse(d + 'T00:00:01+08:00'))) : at(d, '20:40');
     if (d === START) {
       for (const i of '12') note(R, d, '', '第一期', 200000, i, 'in');
-      for (const [w, a] of [['二手冰箱', 25000], ['桌椅', 20000], ['烤箱', 15000], ['冷氣安裝', 55000], ['押金兩個月', 40000], ['茶具杯盤', 30000], ['招牌和開幕', 20000], ['磨豆機和平板', 15000]]) note(R, d, '', w, a, '', 'cap');
-      note(R, d, 'rent', '房租', 20000, '', 'cost', { fixed: 1 }); note(R, d, 'util', '網路費', 899, '', 'cost', { fixed: 1 });
+      for (const [w, a] of [['二手冰箱', 25000], ['桌椅', 20000], ['烤箱', 15000], ['冷氣安裝', 55000], ['押金兩個月', 20000], ['茶具杯盤', 30000], ['招牌和開幕', 20000], ['磨豆機和平板', 15000]]) note(R, d, '', w, a, '', 'cap');
+      note(R, d, 'rent', '房租', 10000, '', 'cost', { fixed: 1 }); note(R, d, 'util', '網路費', 899, '', 'cost', { fixed: 1 });
     }
     if (!now) for (const f of as('A', 'book?m=' + m).due) as('A', 'book', { ...f, again: 1 });
     if (k % 2 === 0) { const [w, a] = R.pick(GOODS); note(R, d, 'cogs', w, a + R.int(-300, 1200)); }
@@ -88,6 +88,6 @@ function fill(S, real, blank) {
   else for (let d = START; d <= until; d = shift(d, 1)) oneDay(d, d === until ? real : 0);
   S.sess = {}; S.tries = []; S.newpw = {}; S.demo = until; S.ver = DemoShop.VER; return S;
 }
-DemoShop.VER = 8; // 假資料的內容有改就加一，大家的瀏覽器會重新產生
+DemoShop.VER = 9; // 假資料的內容有改就加一，大家的瀏覽器會重新產生
 DemoShop.fill = (real, blank) => fill(empty(), real, blank);
 })();
