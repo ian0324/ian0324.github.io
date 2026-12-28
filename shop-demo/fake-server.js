@@ -55,6 +55,7 @@ function create(S, opt = {}) {
     need(Array.isArray(want) && want.length > 0 && want.length <= 30 && want.every((i) => isObj(i) && isId(i.id)), '還沒選品項');
     const gone = [...new Set(want.map((i) => i.id))].map((i) => find(S.menu, i)).filter((m) => !m || m.off).map((m) => m ? m.n : '有一樣');
     need(!gone.length, gone.join('、') + (staff ? '剛賣完，請從這張單拿掉，再按一次' : '剛賣完，已經幫你拿掉。看一下再按一次送出'), 409);
+    need(staff || !want.some((i) => find(S.menu, i.id).c.includes('酒')), '酒類請直接跟店員點，已經幫你拿掉。看一下再按一次送出', 409);
     const items = want.map((i) => { const m = find(S.menu, i.id); return { i: m.id, n: m.n, p: m.p, q: whole(i.q, 20, '數量', 1) }; });
     need(sum(items, (i) => i.p * i.q) === b.total, '價格剛改過，已經換成新的價格。看一下再按一次', 409);
     if (!staff) limit(['webtable:' + table, 10], ['weball', 60]);

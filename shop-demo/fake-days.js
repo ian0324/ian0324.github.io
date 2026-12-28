@@ -14,7 +14,8 @@ function fill(S, real, blank) {
   const D = create(S, { free: true }), toks = {}; let T = 0;
   const at = (d, hm) => D.at(T = Date.parse(`${d}T${hm}:00+08:00`)), when = (t) => D.at(T = t);
   const as = (who, path, body) => { const go = () => D.handle(body ? 'POST' : 'GET', path, body, toks[who]); let a = go(); if (who && (a.s === 401 || a.s === 423)) { toks[who] = D.tokenFor(who); a = go(); } if (a.s !== 200) throw Error(`${who} ${path} ${a.s} ${a.j.error}`); return a.j; };
-  const put = (R, table, pick, staff, note = '') => { if (!pick) { pick = {}; for (let k = R.pick([1, 2, 2, 3, 3, 4]); k--;) { const i = R.pick(MENU.map((_, i) => i), WEIGHT); pick[i] = (pick[i] || 0) + 1; } } const id = R.id(), l = Object.entries(pick); as(staff ? '店員' : '', staff ? 'tableorder' : 'weborder', { id, table, note, total: l.reduce((a, [k, q]) => a + MENU[k][2] * q, 0), items: l.map(([k, q]) => ({ id: 'm' + k, q })) }); return [id, pick]; };
+  const put = (R, table, pick, staff, note = '') => { if (!pick) { pick = {}; for (let k = R.pick([1, 2, 2, 3, 3, 4]); k--;) { const i = R.pick(MENU.map((_, i) => i), WEIGHT); pick[i] = (pick[i] || 0) + 1; } } const id = R.id(), l = Object.entries(pick); staff ||= l.some(([k]) => MENU[k][1] === '酒'); // 酒只能由店員點
+     as(staff ? '店員' : '', staff ? 'tableorder' : 'weborder', { id, table, note, total: l.reduce((a, [k, q]) => a + MENU[k][2] * q, 0), items: l.map(([k, q]) => ({ id: 'm' + k, q })) }); return [id, pick]; };
   const pay = (R, webs, picks, kind, note = '') => { const m = {}; for (const p of picks) for (const [k, q] of Object.entries(p)) m[k] = (m[k] || 0) + q; const items = Object.entries(m).map(([k, q]) => ({ n: MENU[k][0], p: MENU[k][2], q })), total = items.reduce((a, x) => a + x.p * x.q, 0); return as('店員', 'order', { id: R.id(), items, disc: 0, way: R.pick(['cash', 'line', 'card', 'other'], [55, 30, 12, 3]), got: Math.ceil(total / 100) * 100, kind, note, tmp: String(R.int(1, 99)), ...(webs ? { web: webs } : {}) }).order; };
   const note = (R, d, cat, what, amt, who = '', kind = 'cost', x = {}) => as('A', 'book', { id: R.id().replaceAll('-', '').slice(0, 16), day: d, kind, cat, what, amt, who, again: 1, ...x });
   const spend = (R, cat, what, amt, bare) => as('店員', 'spend', { id: R.id().replaceAll('-', '').slice(0, 16), cat, what, amt, ...(bare ? {} : { img: RECEIPT }), again: 1 }); // 店裡的人從抽屜付
@@ -88,6 +89,6 @@ function fill(S, real, blank) {
   else for (let d = START; d <= until; d = shift(d, 1)) oneDay(d, d === until ? real : 0);
   S.sess = {}; S.tries = []; S.newpw = {}; S.demo = until; S.ver = DemoShop.VER; return S;
 }
-DemoShop.VER = 10; // 假資料的內容有改就加一，大家的瀏覽器會重新產生
+DemoShop.VER = 11; // 假資料的內容有改就加一，大家的瀏覽器會重新產生
 DemoShop.fill = (real, blank) => fill(empty(), real, blank);
 })();

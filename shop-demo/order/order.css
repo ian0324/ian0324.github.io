@@ -25,3 +25,5 @@ dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(100%
 
 #tn,#tc,#bar span{white-space:nowrap}.it{cursor:pointer}.ok .bad,.ok .nt{color:var(--bad);font-weight:700}@media(max-height:500px){#hero{height:90px}}
 @media(max-width:360px){#tc{padding-inline:8px;font-size:15px}}
+.st .ask{display:block;padding:5px 9px;background:#fffdf8ee;color:#251f1c;border-radius:4px;font-size:14px}
+.age{margin:4px 0 0;font-size:14px;color:var(--mut,#6b625b)}

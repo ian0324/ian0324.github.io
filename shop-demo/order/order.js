@@ -15,13 +15,15 @@ const mock={shopweb(){const m=db('menu',null)||SAMPLE.map(([n,c,p],i)=>({id:'s'+
  look(i){const o=db('web',[]).find(x=>x.id===i);if(!o)throw Object.assign(new Error('找不到這張訂單'),{status:404});return{order:o}}};
 const load=()=>TEST?mock.shopweb():net('shopweb'),place=b=>TEST?mock.place(b):net('weborder',b),look=i=>TEST?mock.look(i):net('weborder?id='+encodeURIComponent(i));
 
+// 酒看得到但不能自己點，要請店員確認滿 18 歲。伺服器也會擋
+const booze=m=>(m.c||'').includes('酒');
 const lines=()=>menu.filter(m=>cart[m.id]).map(m=>({...m,q:cart[m.id]})),total=()=>lines().reduce((a,l)=>a+l.p*l.q,0),count=()=>lines().reduce((a,l)=>a+l.q,0);
 const shot=m=>{const v=photos[m.id];return v?`<img src="${/^(data:|\.\.\/photo)/.test(v)?esc(v):`${API}photo/${esc(m.id)}?${esc(v)}`}" alt="" loading="lazy">`:pic(m)};
 const step=m=>cart[m.id]?`<div class="q"><button type="button" data-id="${esc(m.id)}" data-d="-1" aria-label="${esc(m.n)} 少一份">−</button><span>${cart[m.id]}</span><button type="button" data-id="${esc(m.id)}" data-d="1" aria-label="${esc(m.n)} 多一份">＋</button></div>`:`<button type="button" class="add" data-id="${esc(m.id)}" data-d="1" aria-label="加入 ${esc(m.n)}">＋</button>`;
 function draw(){const open=set.on&&menu.length,cats=[...new Set(menu.map(m=>m.c||'其他'))];
  $('tip').textContent=(TEST?'測試版，品項和價格都是範例，不會送到真的店裡。':'')+(open?'選好送出，我們送到你的桌上，吃完到櫃台結帳。照片是示意，實際以店裡為準。':'現在沒有開放手機點餐，請直接跟店員點。');
  if(table&&!(+table>=1&&+table<=set.tables))table='';$('info').hidden=false;$('cn').hidden=!menu.length;$('cn').innerHTML=cats.map((c,i)=>`<a href="#c${i}">${esc(c)}</a>`).join('');tables();lock();before();
- $('list').innerHTML=cats.map((c,i)=>`<h3 id="c${i}">${esc(c)}</h3><div class="rows" style="--t:var(--c${i%6})">${menu.filter(m=>(m.c||'其他')===c).map(m=>`<article class="it"><div><em>${esc(m.n)}</em><p>${nf(m.p)} 元</p></div><div class="ph">${shot(m)}</div><div class="st" data-s="${esc(m.id)}">${open?step(m):''}</div></article>`).join('')}</div>`).join('');bar();spy()}
+ $('list').innerHTML=cats.map((c,i)=>`<h3 id="c${i}">${esc(c)}</h3>${c.includes('酒')?'<p class="age">未滿 18 歲不得飲酒，店員會確認年齡。禁止酒駕，飲酒過量有害健康。</p>':''}<div class="rows" style="--t:var(--c${i%6})">${menu.filter(m=>(m.c||'其他')===c).map(m=>`<article class="it"><div><em>${esc(m.n)}</em><p>${nf(m.p)} 元</p></div><div class="ph">${shot(m)}</div><div class="st" data-s="${esc(m.id)}">${booze(m)?'<b class="ask">請跟店員點</b>':open?step(m):''}</div></article>`).join('')}</div>`).join('');bar();spy()}
 // 選單頁和購物車的桌號是同一個，掃桌上的 QR code 進來會先選好
 function tables(){for(const e of[$('t0'),$('table')])e.innerHTML='<option value="">請選桌號</option>'+Array.from({length:set.tables},(_,i)=>`<option value="${i+1}"${String(i+1)===table?' selected':''}>${i+1} 號桌</option>`).join('')}
 // 掃桌上的碼進來就直接顯示幾號桌，坐錯了才按換桌
@@ -51,7 +53,7 @@ $('f').onsubmit=async e=>{e.preventDefault();if(busy||!count())return;busy=true;
  catch(x){say(x.status?x.message:'網路不穩，沒有收到回覆。請再按一次，不會重複送出。');if(x.status){localStorage.removeItem(TRYID);await refresh()}}
  busy=false;bar();if(!$('list').querySelector('.it'))$('bar').hidden=true};
 const TRYID='try-try',sent=i=>{localStorage.removeItem(TRYID);LS.set(MINE,i);if(!mine().some(x=>x.id===i))LS.set('try-mine',[...mine(),{id:i,d:today()}])};
-async function refresh(){try{const r=await load();menu=r.menu;photos=r.photos;set=r.set;for(const k in cart)if(!menu.some(m=>m.id===k))delete cart[k];store();draw()}catch{}}
+async function refresh(){try{const r=await load();menu=r.menu;photos=r.photos;set=r.set;for(const k in cart)if(!menu.some(m=>m.id===k&&!booze(m)))delete cart[k];store();draw()}catch{}}
 // 這支手機今天在同一桌點過、還沒結帳的單，加起來給客人看
 const mine=()=>LS.get('try-mine',[]).filter(x=>x.d===tw(Date.now()).slice(0,10));
 async function past(t,not,st=['new','ok']){const l=await Promise.all(mine().filter(x=>x.id!==not).map(x=>look(x.id).then(r=>r.order).catch(()=>null)));return l.filter(o=>o&&o.pick===String(t)&&st.includes(o.state))}
@@ -74,6 +76,6 @@ $('hero').innerHTML=scene('茶點');
  // 今天點過就直接看那張；掃了別桌的碼、被退回的、結完帳的就從菜單開始
  const old=LS.get(MINE,'');
  if(old)try{const {order:o}=await look(old);if(o.day===today()&&['new','ok'].includes(o.state)&&(!table||table===o.pick)&&!count())return await show(o)}catch{}
- try{const r=await load();menu=r.menu;photos=r.photos;set=r.set;for(const k in cart)if(!menu.some(m=>m.id===k))delete cart[k];draw()}catch{$('list').innerHTML='<div class="empty">連不上店家，請重新整理再試一次。</div>'}})();
+ try{const r=await load();menu=r.menu;photos=r.photos;set=r.set;for(const k in cart)if(!menu.some(m=>m.id===k&&!booze(m)))delete cart[k];draw()}catch{$('list').innerHTML='<div class="empty">連不上店家，請重新整理再試一次。</div>'}})();
 
 addEventListener('demo',()=>{clearTimeout(poll);if(LS.get(MINE,'')&&document.querySelector('#list .ok'))follow()});

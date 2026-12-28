@@ -11,5 +11,5 @@
 <a class="d" href="pos/?as=B#home"><b>合夥人 B</b><span>管錢：付款、點鈔、月底核對</span></a>
 <p class="mut">放太久會要密碼，打 12345。隔天打開會重新開始。</p>
 <div class="rs"><button id="re">全部清空，從頭開始</button><button id="sa">載入範例資料（假的營業額和帳務，看報表用）</button></div><p id="ok" role="status"></p></main>
-<script src="fake-server.js?v=b5ed3fcc"></script><script src="fake-days.js?v=10aed304"></script><script src="boot.js?v=15ad19a1"></script>
+<script src="fake-server.js?v=750ebb9c"></script><script src="fake-days.js?v=ad75d684"></script><script src="boot.js?v=15ad19a1"></script>
 <script>const $=i=>document.getElementById(i),say=t=>$('ok').textContent=t;$('re').onclick=()=>{DEMO.reset();say('清空了，現在沒有訂單也沒有帳。')};$('sa').onclick=()=>{say('載入中…');setTimeout(()=>{DEMO.reset(1);say('範例資料好了，全部是假的。要變回空白，按「全部清空」。')},50)}</script></body></html>
