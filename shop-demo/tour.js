@@ -66,7 +66,7 @@ async function play(from) {
     } else DEMO.goto(when(1, 2, 10), JSON.parse(base));
     D = 99; return DEMO.api('A', 'book?m=' + MON).calc;
   };
-  const cost = (what, amt) => { const r = { id: ID().replaceAll('-', '').slice(0, 16), kind: 'cost', cat: 'misc', day: day(0, last), what, amt, who: '', again: 1 }; DEMO.api('A', 'book', r); const x = DEMO.api('B', 'book?m=' + MON).items.find((y) => y.id === r.id); DEMO.api('B', 'bookmove', { id: x.id, upd: x.upd, to: 'paid', way: '轉帳' }); };
+  const cost = (what, amt, bare) => { const r = { id: ID().replaceAll('-', '').slice(0, 16), kind: 'cost', cat: 'misc', day: day(0, last), what, amt, who: '', again: 1, ...(bare ? {} : { img: img(what, `合計 ${nf(amt)} 元`) }) }; DEMO.api('A', 'book', r); const x = DEMO.api('B', 'book?m=' + MON).items.find((y) => y.id === r.id); DEMO.api('B', 'bookmove', { id: x.id, upd: x.upd, to: 'paid', way: '轉帳' }); };
   const settled = () => DEMO.S().docs['settle/' + MON];
   const send = async (t) => { for (let i = 0; i < 2 && !settled(); i++) await press('L', '[data-send]', '', i ? '有一類沒有支出，會再問一次是不是漏記。' : t, '老闆 A'); };
   const check = async (full) => {
@@ -176,10 +176,11 @@ async function play(from) {
       await tell('一週過完了。後面的日子用範例資料補滿，直接到月底。', '快轉');
     },
     '月底 1　收據沒補齊，送不出去': async () => {
-      month(); const r = ID().replaceAll('-', '').slice(0, 16); DEMO.api('店員', 'spend', { id: r, cat: 'misc', what: '燈泡', amt: 260 }, when(0, last, 19)); stage(`${m2}/2　月底結算`); await sides('A', 'B', 'book', 'book');
+      month(); const r = ID().replaceAll('-', '').slice(0, 16); DEMO.api('店員', 'spend', { id: r, cat: 'misc', what: '燈泡', amt: 260 }, when(0, last, 19)); cost('清潔公司', 1200, 1); stage(`${m2}/2　月底結算`); await sides('A', 'B', 'book', 'book');
       await press('L', `[data-month="${MON}"]`, '', `新的月份開始，A 打開 ${m1} 月的結算。`, '老闆 A');
-      await look('L', '.bwhy', '缺收據', '有一筆燈泡沒有收據照片，擋下來，送不出去。', '老闆 A'); await quick('L', '#btabs [data-tab=todo]');
-      await aim('L', '[data-snap]'); await tell('回到「要處理」，補拍收據。', '老闆 A'); await snap('L', '[data-snap]', '#bsnap', '燈泡', '合計 260 元'); await press('L', '[data-go=seen]', '', '看過了，就可以結算。', '老闆 A');
+      await look('L', '.bwhy', '缺收據', '有兩筆沒有收據照片，擋下來，送不出去。', '老闆 A'); await quick('L', '#btabs [data-tab=todo]');
+      const fix = async (what, amt, t) => { const b = [...doc('L').querySelectorAll('.bi')].find((x) => x.textContent.includes(what)).querySelector('[data-snap]'); b.scrollIntoView({ block: 'center' }); target = b; await tell(t, '老闆 A'); await snap('L', `[data-snap="${b.dataset.snap}"]`, '#bsnap', what, `合計 ${amt} 元`); };
+      await find('L', '[data-snap]'); await fix('清潔公司', '1,200', '回到「要處理」。這筆轉帳已經付了，一樣要補收據。'); await fix('燈泡', '260', '從抽屜付的燈泡，也補拍收據。'); await press('L', '[data-go=seen]', '', '看過了，就可以結算。', '老闆 A');
       await quick('L', '#btabs [data-tab=settle]'); await look('L', '[data-send]', '', '現在「送出結算」可以按了。', '老闆 A');
     },
     '月底 2　可分紅超過 5 萬': async () => { month(); stage(`${m2}/2　月底結算`); await sides('A', 'B', 'book', 'book'); await tell('第一種：這個月生意好。', '超過 5 萬'); await press('L', `[data-month="${MON}"]`, '', `A 打開 ${m1} 月的結算。`, '老闆 A'); await look('L', '#bbody section', '', '營業額扣掉每一筆支出，就是淨利。', '老闆 A'); await send('A 按「送出結算」。這個月就鎖住，不能再改。'); await check(true); await share('超過 5 萬'); for (const i of [0, 1]) await press('R', `[data-set=paid][data-i="${i}"]`, '', i ? '兩個人都給了，這個月就結清。' : 'B 把錢給 A，按「已經給了」。', '合夥人 B'); },

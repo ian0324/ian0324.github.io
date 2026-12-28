@@ -14,7 +14,7 @@ iframe{width:100%;height:100%;border:0;background:#e3dfd8}
 <div id="tour" hidden><p role="status"></p><div><select id="seg" aria-label="選段落"></select><button data-t="pause">暫停</button><button data-t="next">下一步</button><button data-t="again">這段重看</button><button data-t="stop">結束</button></div></div><div id="ring" hidden></div><div id="card" hidden></div>
 <section id="L"><header><p><b></b><span></span></p><div></div></header><iframe name="side-L" title="左邊"></iframe></section>
 <section id="R"><header><p><b></b><span></span></p><div></div></header><iframe name="side-R" title="右邊"></iframe></section>
-<script src="fake-server.js?v=3a1e42e7"></script><script src="fake-days.js?v=3a1e42e7"></script><script src="boot.js?v=3a1e42e7"></script><script>
+<script src="fake-server.js?v=e7f11a12"></script><script src="fake-days.js?v=e7f11a12"></script><script src="boot.js?v=e7f11a12"></script><script>
 const WHO = {
   A: ['老闆 A', '記帳＋審核', 'pos/?as=A#home', '#5d5666'], B: ['合夥人 B', '管錢＋月底核對', 'pos/?as=B#home', '#8e2c20'],
   店員: ['店員', '接單、收錢、點鈔', 'pos/?as=店員#web', '#6d8747'], 客人: ['客人手機', '坐 4 號桌點餐', 'order/?t=4', '#4c7f86'],
@@ -30,4 +30,4 @@ $('#go').onclick = (e) => { const h = e.target.dataset.h; if (!h) return; for (c
 $('#data').onclick = (e) => { const r = e.target.dataset.r; if (!r) return; $('#say').textContent = '準備中…'; setTimeout(() => { DEMO.reset(+r, r === '2'); location.hash = r === '2' ? 'book' : ''; location.reload(); }, 50); };
 if (window.DEMO_SHIFT) { const d = new Date(); $('#say').textContent = `測試店，現在假裝是 ${d.getMonth() + 1}/${d.getDate()}`; }
 show('L', 'A', location.hash.slice(1)); show('R', 'B', location.hash.slice(1));
-</script><script src="tour.js?v=51c3fd46"></script></body></html>
+</script><script src="tour.js?v=2ef0607a"></script></body></html>
