@@ -30,4 +30,4 @@ $('#go').onclick = (e) => { const h = e.target.dataset.h; if (!h) return; for (c
 $('#data').onclick = (e) => { const r = e.target.dataset.r; if (!r) return; $('#say').textContent = '準備中…'; setTimeout(() => { DEMO.reset(+r, r === '2'); location.hash = r === '2' ? 'book' : ''; location.reload(); }, 50); };
 if (window.DEMO_SHIFT) { const d = new Date(); $('#say').textContent = `測試店，現在假裝是 ${d.getMonth() + 1}/${d.getDate()}`; }
 show('L', 'A', location.hash.slice(1)); show('R', 'B', location.hash.slice(1));
-</script><script src="tour.js?v=2ef0607a"></script></body></html>
+</script><script src="tour.js?v=d6998bcb"></script></body></html>
